@@ -1,0 +1,1 @@
+Artwork check passed: 43 approved textures, sources verified, 4.59 MB of 14 MB, colour drift ≤ ΔE 1.08.

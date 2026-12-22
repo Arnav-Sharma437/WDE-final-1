@@ -1,0 +1,12 @@
+/* Shared canvas for Concept 02 concept boards (rendered by scripts/c2-render.mjs at 1600 x 1600). */
+@font-face { font-family: 'CG'; src: url('../../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
+@font-face { font-family: 'CG'; font-style: italic; src: url('../../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2') format('woff2'); font-weight: 300 700; }
+@font-face { font-family: 'SC'; src: url('../../../node_modules/@fontsource/cormorant-sc/files/cormorant-sc-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'MR'; src: url('../../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1600px; height: 1600px; overflow: hidden; }
+body { position: relative; font-family: 'MR', sans-serif; background: radial-gradient(70% 60% at 70% 20%, #dfe9fb 0%, transparent 70%), radial-gradient(60% 50% at 10% 90%, #d9f3fb 0%, transparent 70%), #eef2f8; }
+.plinth { position: absolute; left: 50%; bottom: 250px; width: 1250px; height: 300px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, #ffffff 0%, #f3f6fb 60%, rgba(243,246,251,0) 100%); }
+.shadow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(7,21,46,.34), rgba(7,21,46,0)); filter: blur(6px); }
+.tag { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; top: 300px; font: 600 26px 'SC'; letter-spacing: .22em; text-transform: uppercase; color: #123fa8; }
+.ribbon { position: absolute; inset: 0; }

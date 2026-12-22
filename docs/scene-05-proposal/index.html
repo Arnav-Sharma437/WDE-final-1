@@ -1,0 +1,366 @@
+<meta charset="utf-8">
+<title>Scene 05 Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Cormorant+SC:wght@500&family=Manrope:wght@400;600&display=swap">
+<style>
+/* Layout: the decision first (the hold, built from the real artwork), then the scrubbable storyboard, the inventory, the selection, transitions, camera and layouts. */
+:root {
+  --ink: #050609; --navy: #07152E; --sapphire: #123FA8; --electric: #087BEE; --cyan: #00C8F0; --white: #FFFFFF; --grey: #B8BCC5;
+  --muted: #8F96A6; --rule: rgba(184,188,197,.16); --panel: #0A1326;
+  --display: "Cormorant Garamond", Georgia, serif; --caps: "Cormorant SC", Georgia, serif; --body: "Manrope", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--white); font: 15px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { padding-block: 52px 36px; display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(46px, 7.5vw, 92px); line-height: .92; }
+h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; }
+h3 { font-size: 21px; line-height: 1.2; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font-family: var(--caps); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); }
+.lead { font-size: 18px; color: var(--grey); }
+.muted { color: var(--muted); }
+section { border-top: 1px solid var(--rule); padding-block: 52px; display: grid; gap: 22px; }
+code { font-size: 12.5px; color: var(--grey); word-break: break-word; }
+.callout { border-left: 2px solid var(--cyan); padding: 2px 0 2px 18px; display: grid; gap: 8px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; align-content: start; }
+figure img { width: 100%; height: auto; display: block; border-radius: 2px; }
+figcaption { font-size: 13px; color: var(--muted); }
+figcaption b { color: var(--white); font-weight: 600; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--rule); color: var(--grey); white-space: nowrap; margin: 2px 4px 0 0; }
+.pill.pick { color: var(--cyan); border-color: rgba(0,200,240,.55); }
+.pill.no { color: var(--muted); }
+
+/* ── Hold composition: front elevation at true proportions (container width = 1000 mm) ── */
+.elev { position: relative; container-type: inline-size; width: 100%; max-width: 980px; aspect-ratio: 1000 / 560; background: radial-gradient(70% 80% at 45% 60%, #0E1B38, var(--ink) 80%); border-radius: 3px; overflow: hidden; }
+.elev .mm { position: absolute; }
+.elev img.mm { box-shadow: 0 0.4cqw 1.2cqw rgba(0,0,0,.55); }
+.elev .sheet { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.025); }
+.elev .base { background: #0B0E15; border-top: 1px solid rgba(184,188,197,.35); }
+.elev .tag { position: absolute; font-size: clamp(9px, 1.2cqw, 12px); color: var(--grey); background: rgba(5,6,9,.7); padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+
+/* ── Storyboard: CSS 3D (1 mm = var(--k) px) ── */
+.board { display: grid; gap: 12px; }
+.stage { position: relative; height: 500px; perspective: 1600px; perspective-origin: 50% 35%; overflow: hidden; border-radius: 3px; background: radial-gradient(60% 70% at 50% 62%, #0E1B38, var(--ink) 78%); }
+.thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.thumbs .stage { height: 150px; perspective: 900px; }
+.world { position: absolute; left: 50%; top: 66%; width: 0; height: 0; transform-style: preserve-3d; }
+.world * { transform-style: preserve-3d; }
+.f { position: absolute; left: 0; top: 0; backface-visibility: visible; }
+.statement { position: absolute; left: 4%; top: 12%; font-family: var(--display); font-size: clamp(28px, 4.4vw, 56px); line-height: .98; pointer-events: none; }
+.statement span { display: block; transition: opacity .25s; }
+.thumbs .statement { font-size: 15px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.controls input { flex: 1 1 280px; accent-color: var(--cyan); }
+.readout { font-variant-numeric: tabular-nums; color: var(--grey); font-size: 13px; min-width: 260px; }
+.btn { font: 600 13px/1 var(--body); color: var(--ink); background: var(--white); border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+.btn.ghost { color: var(--white); background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+
+/* ── Inventory ── */
+.grid-inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.grid-inv figure img { aspect-ratio: auto; background: #111; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 720px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px 11px 0; border-top: 1px solid var(--rule); }
+th { font-family: var(--caps); font-weight: 500; letter-spacing: .18em; font-size: 12px; text-transform: uppercase; color: var(--grey); }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cyan); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
+ol.dec { margin: 0; padding: 0; list-style: none; }
+ol.dec li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.rec { color: var(--cyan); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-block: 32px 56px; font-size: 13px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); } ol.dec li { grid-template-columns: minmax(0, 1fr); gap: 6px; } .stage { height: 380px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Scene 05 · Graphic &amp; Creative Design · Revised proposal for review</span>
+    <h1>Layer by layer</h1>
+    <p class="lead">A layered display of WDE's own graphic design: the A3 poster as the hero, the campaign banner, the A5 flyer and the typographic post "A logo isn't a brand.", each face-mounted on one of three clear acrylic layers. The layers rise one after another and lock into a single composition. The pitch deck supports it at the side, as the presentation that goes with the work.</p>
+  </header>
+
+  <section>
+    <span class="eyebrow">The hold</span>
+    <h2>What the scene ends on, from the real artwork</h2>
+    <div class="elev" id="elev" aria-label="Front elevation of the hold composition at true proportions">
+    </div>
+    <p class="muted">Front view at true proportions. Three clear acrylic layers 660 × 480 mm, 40 mm apart in depth, in a black plinth. Back layer: the banner. Middle layer: the flyer and the square post. Front layer: the poster. To the right, the pitch deck on a small acrylic stand. Every piece is the supplied file, scaled uniformly; nothing is cropped or retouched.</p>
+  </section>
+
+  <section class="board">
+    <span class="eyebrow">Storyboard</span>
+    <h2>Scrub through the scene</h2>
+    <div class="stage" id="main-stage" aria-label="Interactive 3D storyboard of Scene 05; use the slider to scrub"></div>
+    <div class="controls">
+      <label for="t" class="eyebrow" style="letter-spacing:.2em">Scroll</label>
+      <input id="t" type="range" min="0" max="1000" value="1000" aria-describedby="readout">
+      <span class="readout" id="readout"></span>
+      <button class="btn ghost" id="play" type="button">Play through</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="muted">A browser mock-up in CSS 3D to show the motion and the real artwork; the production version is the 3D scene with acrylic, light and shadow as in Scenes 03 and 04.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Storyboard in screens</span>
+    <h2>From the print room to the design wall</h2>
+    <p class="muted">Scene 05 runs 10.1–12.3 with the recommended 0.8-screen hold (decision 4).</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Screens</th><th>Phase</th><th>The work</th><th>Camera</th></tr>
+        <tr><td class="n">10.1–10.6</td><td>Transform (Tilt)</td><td>Scene 04's brochure easel tilts upright (locked, unchanged). In sector 05 the three acrylic layers lie folded forward on their plinth, face down, the pitch deck's stand folded flat beside them.</td><td>Leaves the 04 hold (looking down 58°), orbits 40° to sector 05 and comes down to 26°: the camera tilts up with the easel.</td></tr>
+        <tr><td class="n">10.6–10.8</td><td>Develop 0–0.2</td><td>The pitch deck tilts up on its stand at the right: the cover slide, "A Creative Partnership for Your Brand".</td><td>Keeps descending toward eye level.</td></tr>
+        <tr><td class="n">10.75–11.0</td><td>0.15–0.42</td><td>Back layer rises: the banner, "We Don't Just Create. We Help Your Brand Grow." <b>"Layer"</b> appears.</td><td>"</td></tr>
+        <tr><td class="n">10.95–11.2</td><td>0.37–0.66</td><td>Middle layer rises: the A5 flyer and "A logo isn't a brand." <b>"by"</b> appears.</td><td>"</td></tr>
+        <tr><td class="n">11.15–11.45</td><td>0.6–0.92</td><td>Front layer rises last: the A3 poster, "Be the Brand. They All Notice." It locks in front of the other two and completes the composition. <b>"layer."</b> appears as it settles.</td><td>Arrives at the hold.</td></tr>
+        <tr><td class="n">11.5–12.3</td><td>Hold</td><td>Still: the finished composition.</td><td>Still; nothing renders.</td></tr>
+        <tr><td class="n">12.3 →</td><td>Exit to 06</td><td>"A logo isn't a brand." is a 1:1 social post. The camera moves in on it, and Scene 06 opens on the same post in the phone's feed: the design goes out into social media.</td><td>Push-in on the square post (completed with Scene 06).</td></tr>
+      </table>
+    </div>
+    <div class="two">
+      <div class="callout">
+        <p><b>Why the layers rise in this order.</b> Each layer is hinged at its foot in the plinth and lies folded forward over the ones in front. The back one, which is on top, lifts first, then the middle, then the front. Each lifts away from the layers still lying below it, so nothing passes through anything. The same tilt as the brochure easel in Scene 04, so the scene continues the last movement of the one before.</p>
+      </div>
+      <div class="callout">
+        <p><b>Why acrylic layers.</b> Clear 6 mm acrylic all but disappears; you see the artwork standing in depth, and only the polished edges catch the light. That is the physical meaning of "layer by layer", it repeats the acrylic of the Scene 04 card, and the presentation stays behind the work instead of competing with it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">1 · Inventory</span>
+    <h2>WDE's graphic-design work, as found</h2>
+    <p class="muted">Every original folder was checked: <code>Downloads/WDE/</code> (including the brand book's 16 pages), <code>Downloads/We Do Effects Brand Book (1)/</code>, <code>Downloads/WE DO EFFECTS/</code>, <code>Downloads/portfolio/</code>, <code>Downloads/Canva/</code> and the loose files in <code>Downloads/</code>. The brand book's application pages (12 Print &amp; Marketing Collaterals, 13 Presentation System, 14 Digital Identity) were built from the files below; no further original artwork exists behind them.</p>
+    <h3>Posters, flyers and banners</h3>
+    <div class="grid-inv">
+      <figure><img src="img/poster.webp" alt="Poster: Be the Brand. They All Notice."><figcaption><b>Poster, A3</b> · <code>Downloads/WDE/Poster.png</code> (4420 × 6250; master <code>Poster.pdf</code>, 297 × 420 mm) <br><span class="pill pick">Selected · hero</span></figcaption></figure>
+      <figure><img src="img/flyer.webp" alt="Flyer: Creative Production & Digital Marketing Studio"><figcaption><b>Flyer, A5</b> · <code>Downloads/WDE/Flyer.png</code> (4405 × 6250; <code>Flyer.pdf</code>, 148 × 210 mm) <br><span class="pill pick">Selected</span></figcaption></figure>
+      <figure style="grid-column: span 2"><img src="img/banner.webp" alt="Banner: We Don't Just Create. We Help Your Brand Grow."><figcaption><b>Banner</b> · <code>Downloads/WDE/Banner.png</code> (6250 × 3521; <code>Banner.pdf</code>, 300 × 169 mm) <br><span class="pill pick">Selected</span></figcaption></figure>
+    </div>
+    <h3>Social and campaign graphics</h3>
+    <div class="grid-inv">
+      <figure><img src="img/post-logo.webp" alt="A logo isn't a brand."><figcaption><b>"A logo isn't a brand."</b> · <code>5f078e63-….png</code> 1254² <br><span class="pill pick">Selected · link to 06</span></figcaption></figure>
+      <figure><img src="img/post-vision.webp" alt="Your vision. Our execution."><figcaption><b>"Your vision. Our execution."</b> · <code>976991cc-….png</code> 1254² <br><span class="pill">Alternative</span></figcaption></figure>
+      <figure><img src="img/post-parts.webp" alt="Too many moving parts?"><figcaption><b>"Too many moving parts?"</b> · <code>ad1364b9-….png</code> 1254² <br><span class="pill">Alternative</span></figcaption></figure>
+      <figure><img src="img/post-icon-pen.webp" alt="Service icon post: pen tool"><figcaption>Service icon, design · <code>2a1f2b34-….png</code> <br><span class="pill no">Scene 06</span></figcaption></figure>
+      <figure><img src="img/post-icon-megaphone.webp" alt="Service icon post: megaphone and growth"><figcaption>Service icon, marketing · <code>7299c412-….png</code> <br><span class="pill no">Scene 06</span></figcaption></figure>
+      <figure><img src="img/post-icon-web.webp" alt="Service icon post: web and ads"><figcaption>Service icon, digital · <code>791c7134-….png</code> <br><span class="pill no">Scene 06</span></figcaption></figure>
+      <figure><img src="img/post-icon-clapper.webp" alt="Service icon post: clapperboard"><figcaption>Service icon, production · <code>34f4a9fc-….png</code> <br><span class="pill no">Not proposed</span></figcaption></figure>
+      <figure><img src="img/post-icon-camera.webp" alt="Service icon post: film camera"><figcaption>Service icon, production · <code>8ea0e735-….png</code> <br><span class="pill no">Not proposed</span></figcaption></figure>
+      <figure><img src="img/story-ideas.webp" alt="Story: Ideas that move brands"><figcaption>Story "Ideas that move brands" · <code>9466fedf-….png</code> 941 × 1671 <br><span class="pill no">Scene 06</span></figcaption></figure>
+      <figure><img src="img/story-concept.webp" alt="Story: Concept to campaign"><figcaption>Story "Concept to campaign" · <code>f2e979fd-….png</code> <br><span class="pill no">Scene 06</span></figcaption></figure>
+      <figure><img src="img/story-frame-a.webp" alt="Story: What goes into the frame?"><figcaption>Story "What goes into the frame?" · <code>a1b15c8c-….png</code> <br><span class="pill no">Scene 06</span></figcaption></figure>
+      <figure><img src="img/story-frame-b.webp" alt="Story: What goes into the frame?, variant"><figcaption>Story, variant · <code>b7fab725-….png</code> <br><span class="pill no">Scene 06</span></figcaption></figure>
+    </div>
+    <p class="muted">All twelve social files are in <code>Downloads/WDE/</code> under their original (generated) names, shortened here.</p>
+    <h3>Presentation design</h3>
+    <div class="grid-inv">
+      <figure style="grid-column: span 2"><img src="img/deck-1.webp" alt="Pitch deck slide 1"><figcaption><b>Pitch deck, slide 1</b> · <code>Downloads/WDE/We Do Effects Client Pitch Deck.pdf</code> (10 pp., 508 × 286 mm) <br><span class="pill pick">Selected · supporting</span></figcaption></figure>
+      <figure><img src="img/deck-3.webp" alt="Pitch deck slide 3"><figcaption>Slide 3 <br><span class="pill">Alternative cover</span></figcaption></figure>
+      <figure><img src="img/deck-6.webp" alt="Pitch deck slide 6"><figcaption>Slide 6</figcaption></figure>
+      <figure><img src="img/deck-9.webp" alt="Pitch deck slide 9"><figcaption>Slide 9</figcaption></figure>
+      <figure><img src="img/deck-10.webp" alt="Pitch deck slide 10"><figcaption>Slide 10</figcaption></figure>
+    </div>
+    <h3>Reference, and where these pieces already appear</h3>
+    <div class="grid-inv">
+      <figure style="grid-column: span 2"><img src="img/bb-12.webp" alt="Brand book page 12, Print and Marketing Collaterals"><figcaption>Brand book p. 12 · <code>We Do Effects Brand Book/12.png</code>: the poster, flyer and banner as WDE's own collateral set.</figcaption></figure>
+      <figure style="grid-column: span 2"><img src="img/bb-14.webp" alt="Brand book page 14, Digital Identity"><figcaption>Brand book p. 14 · <code>14.png</code>: the social posts and stories.</figcaption></figure>
+      <figure><img src="img/visual-direction.webp" alt="Brand identity visual direction board"><figcaption><code>We Do Effects - Brand Identity Visual Direction.pdf</code>: a reference board (palette, type, rules), not showcase work.</figcaption></figure>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Also checked</th><th>Finding</th></tr>
+        <tr><td>Brand book pages 1–16</td><td>Pages 11–15 present the existing pieces as mockups; no extra original artwork. Pages already used: 03, 05, 06, 07, 09 (Scene 01).</td></tr>
+        <tr><td>Print set (Scene 04, locked)</td><td>Business card, letterhead, envelopes, tri-fold brochure: not repeated here.</td></tr>
+        <tr><td><code>Downloads/ChatGPT Image Nov 18, 2026, …png</code> (19)</td><td>Logo and identity references for other brands; not WDE work. Excluded.</td></tr>
+        <tr><td><code>Downloads/WE DO EFFECTS/</code>, <code>Downloads/portfolio/</code>, <code>Bath Superstore…</code></td><td>Client work. Needs client permission and belongs on service pages, not in the journey (decision 14). Excluded.</td></tr>
+        <tr><td><code>Downloads/Canva/</code></td><td>Personal photographs. Excluded.</td></tr>
+        <tr><td><code>Email Signature.png</code></td><td>Kept out, as decided for Scene 04.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">2 · Selection</span>
+    <h2>Why these four, plus the deck</h2>
+    <ul class="muted">
+      <li><b>Poster (hero).</b> The strongest single composition: an editorial serif headline with real scale contrast, the slashed image and the light-sweep. It carries the scene at true A3 size.</li>
+      <li><b>Banner.</b> The campaign graphic, with a different structure (rays fanning from a centre) and a wide format, so the range of the work shows.</li>
+      <li><b>Flyer.</b> The A5 sibling of the poster's visual language: shows a design adapted across formats, which is what a graphic-design studio does.</li>
+      <li><b>"A logo isn't a brand."</b> Typography-led and on message, and a square social post, so it is the natural bridge into Scene 06.</li>
+      <li><b>Pitch deck (supporting).</b> One slide on a small stand at the side: the presentation that goes with the work, kept smaller than the pieces.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">3 · Objects, materials, light</span>
+    <h2>Physical presentation</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Object</th><th>True size</th><th>Finish</th><th>Placement</th></tr>
+        <tr><td>Three acrylic layers</td><td>660 × 480 mm, 6 mm, 40 mm apart</td><td>Clear cast acrylic, polished edges; the prints face-mounted on the back of each sheet</td><td>Hinged in slots in a black plinth, folding forward</td></tr>
+        <tr><td>Plinth</td><td>700 × 200 × 20 mm</td><td>Satin black</td><td>Centre of sector 05, turned 8° toward the camera</td></tr>
+        <tr><td>Poster</td><td>297 × 420 mm (A3)</td><td>Silk print</td><td>Front layer, left column</td></tr>
+        <tr><td>Banner</td><td>300 × 169 mm (its PDF size)</td><td>Silk print</td><td>Back layer, top right, top edge on the poster's</td></tr>
+        <tr><td>Flyer</td><td>148 × 210 mm (A5)</td><td>Silk print</td><td>Middle layer, bottom right, bottom edge on the poster's</td></tr>
+        <tr><td>"A logo isn't a brand."</td><td>140 × 140 mm</td><td>Print</td><td>Middle layer, right of the flyer</td></tr>
+        <tr><td>Pitch deck, slide 1</td><td>210 × 118 mm (16:9)</td><td>Print on a small acrylic stand, leaning back 15°</td><td>Right of the plinth, slightly forward</td></tr>
+      </table>
+    </div>
+    <ul class="muted">
+      <li><b>Light:</b> a soft key from camera-left and above draws a thin line of light on each acrylic edge (the layers separate by light, not by graphics), and a dim fill from the right keeps the dark artwork readable. Soft contact shadows under the plinth and the deck stand. The lights come up as the layers rise and fade as Scene 06 begins, as in Scenes 03 and 04.</li>
+      <li><b>Reflections:</b> only the key's highlight on the acrylic; nothing that washes out the prints.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">4 · Camera and composition</span>
+    <h2>Hold and other screens</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Layout</th><th>Camera at the hold</th><th>Composition</th></tr>
+        <tr><td>Desktop</td><td>9° up, 12° from the right, 1.7 m, 50 mm lens</td><td>The composition in the right 60% (hero zone [42, 14, 54, 70]); "Layer by layer." in the left safe zone; service plate bottom-left. The slight angle from the right shows the three layers in depth along their lit edges while every piece stays readable. The poster is about half the frame height.</td></tr>
+        <tr><td>Tablet (768–1279 px)</td><td>Distance +12% (1.9 m)</td><td>Statement above the composition; everything else as desktop.</td></tr>
+        <tr><td>Mobile (portrait)</td><td>22° up, 6° from the right; horizontal field held at the 390 × 844 value</td><td>Framed on the three layers only (the deck stand sits just outside the frame). The 660 × 480 wall fits the portrait work band (16–58% of height); the poster reads; statement at the top of the work band, service plate in the bottom panel.</td></tr>
+      </table>
+    </div>
+    <ul class="muted">
+      <li><b>Forward:</b> every angle and pose is a function of the scroll position, as in Scenes 01–04.</li>
+      <li><b>Reverse:</b> the exact reverse: the poster folds down first, then the middle layer, the banner and the deck; the camera climbs back to the 04 view.</li>
+      <li><b>Stopping:</b> the scene stops where the scroll stops; a layer caught mid-rise stays at that angle. During the hold nothing moves or renders.</li>
+      <li><b>Reduced motion:</b> the hold appears still, with the usual crossfade.</li>
+    </ul>
+    <p class="muted">Tablet and mobile poses are part of the plan's G2 stage for the whole journey; these are Scene 05's figures for it.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">For your decision</span>
+    <h2>Before building</h2>
+    <ol class="dec">
+      <li><h3>1. Direction and selection</h3><p class="muted">The layered display with the poster as hero, the banner, the flyer and "A logo isn't a brand.", and pitch deck slide 1 supporting. <span class="rec">Approve, or swap pieces</span> (for example "Your vision. Our execution." for the square post, or slide 3 for slide 1).</p></li>
+      <li><h3>2. Photographs of people</h3><p class="muted">The poster (crowd and model), the flyer (model) and the banner (model) contain photographs of people. Please confirm WDE holds the rights to show them on the website.</p></li>
+      <li><h3>3. Wording on the artwork</h3><p class="muted">As with Scene 04, shown as supplied: the flyer carries "Creative Production &amp; Digital Marketing Studio", and the banner lists "Content Production".</p></li>
+      <li><h3>4. Pacing</h3><p class="muted"><span class="rec">I recommend a 0.8-screen hold</span> (Scene 05 0.5 / 0.9 / 0.8 = 2.2 screens; journey 22.7) so the four pieces can be read. The alternative keeps the plan's 0.6.</p></li>
+      <li><h3>5. Scene 09</h3><p class="muted">The poster and banner were earlier suggested for Scene 09. Showing them here as designed work, then out in the world on the billboard in 09, would tell one campaign's story, from design to deployment. Or Scene 09 can use other pieces. Decided with Scene 09.</p></li>
+    </ol>
+  </section>
+
+  <footer>Proposal only: nothing has been built. Scenes 01–04 are locked and unchanged. Previews are downscaled copies of the original files, without other changes. Fonts on this page: Cormorant stands in for Aderet MF and SiriusW01.</footer>
+</div>
+
+<script>
+(() => {
+  // ── Data (millimetres; x right from the wall centre, y up from the plate) ──
+  const PIECES = {
+    poster: { img: 'img/poster.webp', w: 297, h: 420, x: -310, y: 50, layer: 2 },
+    banner: { img: 'img/banner.webp', w: 300, h: 169, x: 13, y: 301, layer: 0 },
+    flyer: { img: 'img/flyer.webp', w: 148, h: 210, x: 13, y: 50, layer: 1 },
+    post: { img: 'img/post-logo.webp', w: 140, h: 140, x: 173, y: 85, layer: 1 },
+  };
+  const DECK = { img: 'img/deck-1.webp', w: 210, h: 118, x: 360, z: 60 };
+  const LAYER_Z = [-40, 0, 40];
+  const SHEET = { w: 660, h: 480, y: 20 };
+  const PLINTH = { w: 700, d: 200, h: 20 };
+
+  // ── Front elevation (the 1000 mm wide window is 100 cqw, so 1 cqw = 10 mm; x −380…620, y 0…560) ──
+  const elev = document.getElementById('elev');
+  const X0 = -380, H = 560;
+  const place = (el, x, y, w, h) => Object.assign(el.style, { left: `${(x - X0) / 10}cqw`, top: `${(H - y - h) / 10}cqw`, width: `${w / 10}cqw`, height: `${h / 10}cqw` });
+  const scaleCq = (el) => { el.style.left = el.style.left.replace('cqw', '') * 10 / 10 + 'cqw' };
+  const add = (tag, cls, x, y, w, h, src, alt) => { const el = document.createElement(tag); el.className = 'mm ' + (cls || ''); if (src) { el.src = src; el.alt = alt || '' } place(el, x, y, w, h); elev.appendChild(el); return el };
+  add('div', 'base', -PLINTH.w / 2, 0, PLINTH.w, PLINTH.h)
+  LAYER_Z.forEach(() => add('div', 'sheet', -SHEET.w / 2, SHEET.y, SHEET.w, SHEET.h))
+  ;['banner', 'flyer', 'post', 'poster'].forEach((k) => { const p = PIECES[k]; add('img', '', p.x, p.y, p.w, p.h, p.img, k) })
+  const dk = add('img', '', DECK.x, 10, DECK.w, DECK.h, DECK.img, 'Pitch deck slide 1')
+  dk.style.transform = 'perspective(60cqw) rotateX(14deg)'
+  add('div', 'base', DECK.x + 20, 0, DECK.w - 40, 10)
+  const tag = (txt, x, y) => { const t = document.createElement('span'); t.className = 'tag'; t.textContent = txt; t.style.left = `${(x - X0) / 10}cqw`; t.style.top = `${(H - y) / 10}cqw`; elev.appendChild(t) }
+  tag('front layer · poster A3', -300, 47)
+  tag('back layer · banner', 20, 520)
+  tag('middle layer · flyer A5 + post', 20, 46)
+  tag('pitch deck · slide 1', 365, 160)
+
+  // ── 3D storyboard ──
+  const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u))
+  const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+  const lerp = (a, b, u) => a + (b - a) * u
+  const BEATS = { deck: [0.22, 0.34], layers: [[0.31, 0.47], [0.44, 0.62], [0.58, 0.8]] }
+
+  function build(stage, k) {
+    const world = document.createElement('div'); world.className = 'world'; stage.appendChild(world)
+    const px = (mm) => mm * k
+    const face = (w, h, style) => { const f = document.createElement('div'); f.className = 'f'; Object.assign(f.style, { width: px(w) + 'px', height: px(h) + 'px', marginLeft: -px(w) / 2 + 'px', marginTop: -px(h) / 2 + 'px' }, style); return f }
+    // plate
+    const plate = face(2400, 1600, { background: 'radial-gradient(closest-side, #0D1830, #050609)', transform: `rotateX(90deg)` }); world.appendChild(plate)
+    // plinth (top + front)
+    const top = face(PLINTH.w, PLINTH.d, { background: '#10141C', transform: `translate3d(0, ${-px(PLINTH.h)}px, 0) rotateX(90deg)` }); world.appendChild(top)
+    const front = face(PLINTH.w, PLINTH.h, { background: '#07090D', transform: `translate3d(0, ${-px(PLINTH.h / 2)}px, ${px(PLINTH.d / 2)}px)` }); world.appendChild(front)
+    // layers: a hinge group at the foot, sheet and prints inside, rotating about the foot
+    const layers = LAYER_Z.map((z, i) => {
+      const hinge = document.createElement('div'); hinge.className = 'f'; hinge.style.transform = `translate3d(0, ${-px(SHEET.y)}px, ${px(z)}px)`; world.appendChild(hinge)
+      const rot = document.createElement('div'); rot.className = 'f'; hinge.appendChild(rot)
+      const sheet = face(SHEET.w, SHEET.h, { border: '1px solid rgba(255,255,255,.28)', background: 'rgba(255,255,255,.035)', transform: `translate3d(0, ${-px(SHEET.h / 2)}px, 0)` }); rot.appendChild(sheet)
+      for (const p of Object.values(PIECES)) if (p.layer === i) {
+        const at = `translate3d(${px(p.x + p.w / 2)}px, ${-px(p.y - SHEET.y + p.h / 2)}px, 1px)`
+        rot.appendChild(face(p.w, p.h, { backgroundImage: `url(${p.img})`, backgroundSize: '100% 100%', boxShadow: '0 2px 8px rgba(0,0,0,.5)', backfaceVisibility: 'hidden', transform: at }))
+        // The print's back (seen while the layer lies folded forward, face down)
+        rot.appendChild(face(p.w, p.h, { background: '#161A22', backfaceVisibility: 'hidden', transform: `${at} rotateY(180deg)` }))
+      }
+      return rot
+    })
+    // deck stand
+    const dh = document.createElement('div'); dh.className = 'f'; dh.style.transform = `translate3d(${px(DECK.x + DECK.w / 2)}px, ${-px(4)}px, ${px(DECK.z)}px) rotateY(-14deg)`; world.appendChild(dh)
+    const drot = document.createElement('div'); drot.className = 'f'; dh.appendChild(drot)
+    drot.appendChild(face(DECK.w, DECK.h, { backgroundImage: `url(${DECK.img})`, backgroundSize: '100% 100%', border: '1px solid rgba(255,255,255,.25)', backfaceVisibility: 'hidden', transform: `translate3d(0, ${-px(DECK.h / 2)}px, 0)` }))
+    drot.appendChild(face(DECK.w, DECK.h, { background: '#161A22', backfaceVisibility: 'hidden', transform: `translate3d(0, ${-px(DECK.h / 2)}px, 0) rotateY(180deg)` }))
+    // statement
+    const st = document.createElement('div'); st.className = 'statement'; st.innerHTML = '<span>Layer</span><span>by</span><span>layer.</span>'; stage.appendChild(st)
+    const words = [...st.children]
+    return (t) => {
+      const T = seg(t, 0, 0.22)
+      const D = seg(t, 0.22, 0.82)
+      const pitch = lerp(lerp(-58, -26, ease(T)), -9, ease(D))
+      const yaw = lerp(lerp(42, 20, ease(T)), 12, ease(D))
+      const s = lerp(0.82, 1, ease(seg(t, 0, 0.82)))
+      world.style.transform = `translate3d(${-px(130)}px, 0, 0) scale(${s}) rotateX(${pitch}deg) rotateY(${-yaw}deg)`
+      // Folded forward (face down) = −88…−90°, upright = 0; the back layer lies on top.
+      layers.forEach((r, i) => { const u = ease(seg(t, ...BEATS.layers[i])); r.style.transform = `rotateX(${lerp(-88 - i * 0.8, 0, u)}deg)` })
+      drot.style.transform = `rotateX(${lerp(-90, 15, ease(seg(t, ...BEATS.deck)))}deg)`
+      words.forEach((w, i) => { w.style.opacity = seg(t, BEATS.layers[i][0] + 0.06, BEATS.layers[i][1]) })
+    }
+  }
+
+  const main = document.getElementById('main-stage')
+  const kMain = () => Math.min(0.62, main.clientWidth / 1500)
+  let draw = build(main, kMain())
+  const slider = document.getElementById('t')
+  const readout = document.getElementById('readout')
+  const phase = (t) => t < 0.22 ? 'Transform · camera comes down from Scene 04' : t < 0.34 ? 'Develop · the pitch deck tilts up' : t < 0.47 ? 'Develop · back layer: the banner' : t < 0.62 ? 'Develop · middle layer: flyer and post' : t < 0.82 ? 'Develop · front layer: the poster' : 'Hold · still'
+  const render = () => { const t = slider.value / 1000; draw(t); readout.textContent = `${(10.1 + t * 2.2).toFixed(2)} screens · ${phase(t)}` }
+  slider.addEventListener('input', render)
+  render()
+  window.addEventListener('resize', () => { main.innerHTML = ''; draw = build(main, kMain()); render() })
+
+  const thumbs = document.getElementById('thumbs')
+  ;[[0.1, '10.3 · Transform'], [0.3, '10.75 · Deck'], [0.5, '11.0 · Banner'], [0.66, '11.2 · Flyer + post'], [0.95, '12.0 · Hold']].forEach(([t, label]) => {
+    const fig = document.createElement('figure'); const st = document.createElement('div'); st.className = 'stage'; fig.appendChild(st)
+    const cap = document.createElement('figcaption'); cap.textContent = label; fig.appendChild(cap); thumbs.appendChild(fig)
+    requestAnimationFrame(() => build(st, Math.min(0.2, st.clientWidth / 1450))(t))
+  })
+
+  const play = document.getElementById('play')
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let raf = 0
+  play.addEventListener('click', () => {
+    cancelAnimationFrame(raf)
+    if (reduce) { slider.value = 1000; render(); return }
+    const t0 = performance.now(), dur = 9000
+    const step = (now) => { const u = Math.min(1, (now - t0) / dur); slider.value = Math.round(u * 1000); render(); if (u < 1) raf = requestAnimationFrame(step) }
+    raf = requestAnimationFrame(step)
+  })
+})()
+</script>

@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><style>
+.brand { font: 600 44px/1 'CG'; color: #07152e; letter-spacing: .01em; }
+.cap { font: 700 14px 'MR'; letter-spacing: .3em; text-transform: uppercase; }
+/* stand-up pouch */
+.pouch { position: absolute; left: 330px; bottom: 380px; width: 360px; height: 520px; border-radius: 18px 18px 46px 46px / 18px 18px 30px 30px;
+  background: linear-gradient(90deg, #0c2a6c 0%, #123fa8 30%, #1d52c9 55%, #0f3591 80%, #07152e 100%); color: #fff; overflow: hidden; }
+.pouch::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 40px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 6px, transparent 6px 12px); }
+.pouch .win { position: absolute; left: 50%; top: 250px; width: 170px; height: 170px; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #6b3e22, #3b2114 70%); box-shadow: inset 0 0 0 10px rgba(255,255,255,.15); }
+.pouch .t { position: absolute; left: 0; right: 0; top: 90px; text-align: center; }
+.pouch .brand { color: #fff; font-size: 52px; }
+/* can */
+.can { position: absolute; left: 730px; bottom: 370px; width: 210px; height: 400px; border-radius: 26px / 14px;
+  background: linear-gradient(90deg, #0090c4 0%, #00c8f0 25%, #8be9ff 40%, #00c8f0 55%, #0078b0 100%); }
+.can::before, .can::after { content: ''; position: absolute; left: 6px; right: 6px; height: 22px; border-radius: 50%; background: linear-gradient(90deg, #9aa3b3, #f2f4f8 40%, #9aa3b3); }
+.can::before { top: -10px; } .can::after { bottom: -8px; }
+.can .t { position: absolute; left: 0; right: 0; top: 120px; text-align: center; color: #07152e; }
+/* box */
+.box { position: absolute; left: 980px; bottom: 372px; width: 300px; height: 330px; background: linear-gradient(180deg, #ffffff, #e8eef8); border-radius: 6px; box-shadow: inset -40px 0 60px rgba(7,21,46,.06); }
+.box .top { position: absolute; left: 0; right: -60px; top: -54px; height: 54px; background: linear-gradient(90deg, #f7f9fd, #dfe7f4); transform: skewX(-48deg); transform-origin: bottom left; }
+.box .side { position: absolute; right: -60px; top: -54px; width: 60px; height: 330px; background: linear-gradient(180deg, #c9d6ea, #aebfdb); transform: skewY(-42deg); transform-origin: top left; }
+.box .band { position: absolute; left: 0; right: 0; top: 150px; height: 70px; background: linear-gradient(90deg, #07152e, #123fa8, #087bee, #00c8f0); }
+.box .t { position: absolute; left: 0; right: 0; top: 40px; text-align: center; }
+.hl { position: absolute; top: 30px; bottom: 30px; width: 16px; border-radius: 10px; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,0)); }
+</style></head><body>
+<svg class="ribbon" viewBox="0 0 1600 1600"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#07152e"/><stop offset=".4" stop-color="#123fa8"/><stop offset=".75" stop-color="#087bee"/><stop offset="1" stop-color="#00c8f0"/></linearGradient></defs>
+<path d="M-50 1250 C 420 1130, 900 1410, 1650 1170" stroke="url(#g)" stroke-width="70" fill="none" opacity=".13"/><path d="M-50 1290 C 440 1170, 920 1450, 1650 1230" stroke="url(#g)" stroke-width="4" fill="none" opacity=".6"/></svg>
+<p class="tag">Concept project · Food &amp; beverage</p>
+<div class="plinth"></div>
+<div class="shadow" style="left:300px;bottom:340px;width:420px;height:80px"></div>
+<div class="shadow" style="left:710px;bottom:335px;width:250px;height:70px"></div>
+<div class="shadow" style="left:960px;bottom:330px;width:400px;height:80px"></div>
+<div class="pouch"><span class="hl" style="left:30px"></span><div class="t"><p class="cap" style="opacity:.8">Small-batch</p><p class="brand" style="margin-top:14px">Hearth &amp;<br>Roast</p></div><div class="win"></div><p class="cap" style="position:absolute;left:0;right:0;bottom:40px;text-align:center">Whole bean · 250 g</p></div>
+<div class="can"><span class="hl" style="left:30px"></span><div class="t"><p class="cap">Cold brew</p><p class="brand" style="margin-top:20px;font-size:40px">Hearth &amp;<br>Roast</p></div></div>
+<div class="box"><div class="side"></div><div class="top"></div><div class="t"><p class="brand" style="font-size:38px">Hearth &amp; Roast</p><p class="cap" style="margin-top:10px;color:#123fa8">Drip bags · 10</p></div><div class="band"></div></div>
+</body></html>

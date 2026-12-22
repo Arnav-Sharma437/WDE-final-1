@@ -1,0 +1,48 @@
+PASS A1 individual offerings listed 23 rows
+PASS A2 no published price (pending approval) 
+PASS A3 GBP is the configured currency 
+PASS B1 admin account 
+PASS B2 admin lists every price field 119 fields
+PASS B3 test prices saved 
+PASS B4 availability published 
+PASS C1 any combination of individual offerings £400.00
+PASS C2 confirmation without leaving the page 
+PASS C3 header cart count updates 
+PASS C4 explore other services navigates without the homepage 
+PASS C5 explore section links the other eight services 
+PASS C6 quantity × unit price (3 labels) £300.00
+PASS C7 scope selector instead of quantity 
+PASS C8 monthly item priced per month (3 months) £1,500.00
+PASS C9 cart holds every selection 
+PASS D1 cart grouped by service 
+PASS D2 changing a quantity in the cart recalculates £2,760.00 → £2,880.00
+PASS D3 server-verified estimate with VAT and deposit 
+PASS D4 remove a line 
+PASS D5 cart persists across reload 
+PASS E1 calendar shows available dates Tuesday 24 November
+PASS E2 sign-in required before details 
+PASS E3 weak password rejected 
+PASS E4 account created and details prefilled 
+PASS E5 incomplete form blocked 
+PASS E6 booking created → deposit page /book/deposit?ref=WDE-P7KWAQ
+PASS F1 test checkout clearly labelled 
+PASS F2 failed payment handled 
+PASS F3 retry reuses the same order (no duplicate charge) order_sim_3b84a11deeb17436
+PASS F4 forged success rejected by server verification_failed
+PASS F5 verified payment → confirmation /book/confirmation?ref=WDE-P7KWAQ
+PASS F6 booking reference and receipt shown 
+PASS F7 paying again returns the paid record, no new charge 
+PASS F8 refreshing the deposit page after payment goes to confirmation 
+PASS G1 project with every offering and price breakdown 
+PASS G2 booking listed with status 
+PASS G3 payment with transaction ref and balance 
+PASS H1 second customer 
+PASS H2 another customer cannot see the booking 
+PASS H3 another customer sees no payments 
+PASS H4 customer cannot open admin 
+PASS H5 booked slot shows as unavailable to others 2026-11-24 09:30
+PASS H6 taken time disabled in the booking UI 
+PASS H7 server refuses a double booking 
+PASS I1 phone: sticky bar shows total and Add to cart 
+PASS I2 phone: added via the bar, count updates 
+PASS Z console errors 

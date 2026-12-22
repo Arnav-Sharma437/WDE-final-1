@@ -1,0 +1,151 @@
+/*
+ * Typography roles, named after the brand book's type hierarchy (p.06).
+ * Visual role is a class; the HTML heading level is chosen for document structure.
+ * e.g. <h2 class="type-main-headline"> is fine if the outline calls for an h2.
+ *
+ * Brand book role        Class                     Font token        Size token
+ * (hero statement)       .type-display             --font-display    --text-6xl
+ * Main headline          .type-main-headline       --font-display    --text-5xl
+ * Section headline       .type-section-headline    --font-display    --text-4xl
+ * Subsection title       .type-subsection-title    --font-caps       --text-xl
+ * Content heading        .type-content-heading     --font-caps       --text-base
+ * Supporting subheading  .type-subheading          --font-body 600   --text-lg
+ * Body copy              .type-body / .type-lead   --font-body 400   --text-base / --text-lg
+ * Label text / caption   .type-label / .type-caption --font-body     --text-xs
+ */
+
+/*
+ * Case rule (approved): headlines are set in capitals, including long ones. Paragraphs, descriptions,
+ * subheadings and all supporting copy stay in natural sentence case.
+ * Always WRITE headlines in sentence case in the HTML/content; CSS applies the capitals. This keeps
+ * screen readers reading words (not letters), keeps copy reusable, and survives CSS failing.
+ */
+.type-display,
+.type-main-headline,
+.type-section-headline {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  text-transform: uppercase;
+  text-wrap: balance;
+  max-inline-size: var(--measure-headline);
+}
+
+.type-display {
+  font-size: var(--text-6xl);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.type-main-headline {
+  font-size: var(--text-5xl);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.type-section-headline {
+  font-size: var(--text-4xl);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.type-subsection-title,
+.type-content-heading {
+  font-family: var(--font-caps);
+  font-weight: var(--font-caps-weight);
+  text-transform: uppercase;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+.type-subsection-title {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-caps);
+}
+
+.type-content-heading {
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-caps-tight);
+}
+
+.type-subheading {
+  font-family: var(--font-body);
+  font-weight: var(--font-subheading-weight);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none; /* supporting content: sentence case, even on a heading element */
+}
+
+.type-lead,
+.type-body,
+.type-small {
+  font-family: var(--font-body);
+  font-weight: var(--font-body-weight);
+  line-height: var(--leading-body);
+  text-transform: none;
+  letter-spacing: var(--tracking-normal);
+  text-wrap: pretty;
+  max-inline-size: var(--measure);
+}
+
+.type-lead {
+  font-size: var(--text-lg);
+  max-inline-size: var(--measure-narrow);
+  color: var(--color-text-muted);
+}
+
+.type-body {
+  font-size: var(--text-base);
+}
+
+.type-small {
+  font-size: var(--text-sm);
+}
+
+.type-label,
+.type-caption {
+  font-family: var(--font-body);
+  font-weight: var(--font-label-weight);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.type-caption {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/*
+ * Headline light (white → cyan), as on the brand book page titles. APPROVED treatment.
+ * Use: prominently on the hero headline; selectively on key section headlines.
+ * Never on every heading, never on body text, labels or captions.
+ * Both ends pass AA on Midnight (20.3 / 10.2), Navy (18.2 / 9.1) and Sapphire at headline size (9.1 / 4.6).
+ */
+.text-luminous {
+  background: var(--gradient-headline);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* Each line gets the full white → cyan sweep, rather than one gradient stretched over the block. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Cyan is 2.0:1 on white: on light surfaces the treatment falls back to solid text. */
+[data-surface='inverse'] .text-luminous {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+@media (forced-colors: active) {
+  .text-luminous {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

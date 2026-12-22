@@ -1,0 +1,1018 @@
+<!doctype html>
+<!-- WDE homepage production plan, Revision C: approved 21 November 2026. The source of truth for the homepage journey. -->
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WDE Homepage Production Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Cormorant+SC:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
+<style>
+/* Layout: a production document. Every diagram, table and per-scene spec below is generated from one scene-data model in the script, so they can't disagree. */
+:root {
+  --midnight: #050609; --navy: #07152E; --sapphire: #123FA8; --electric: #087BEE; --cyan: #00C8F0; --white: #FFFFFF; --grey: #B8BCC5;
+  --amber: #F5B547; /* functional status only */
+  --line: rgba(184, 188, 197, 0.16); --line-strong: rgba(184, 188, 197, 0.32); --panel: rgba(7, 21, 46, 0.55);
+  --display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --caps: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
+  --body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --headline-light: linear-gradient(100deg, #FFFFFF 20%, #00C8F0 100%);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--midnight); color: var(--white); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-font-smoothing: antialiased; }
+.page { max-width: 1240px; margin: 0 auto; padding-block: 56px 96px; display: grid; gap: 92px; }
+a { color: var(--cyan); text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+h1, h2, h3, h4 { margin: 0; font-weight: 500; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding-left: 1.2em; }
+li + li { margin-top: 6px; }
+code { font-size: 0.88em; color: var(--white); background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; }
+.label { font-family: var(--caps); font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; font-size: 13px; color: var(--grey); }
+.label.cyan { color: var(--cyan); }
+.luminous { background: var(--headline-light); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.masthead { display: grid; gap: 24px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
+.masthead h1 { font-family: var(--display); font-size: clamp(52px, 9vw, 116px); line-height: 0.96; letter-spacing: -0.015em; text-transform: uppercase; }
+.masthead .thesis { font-family: var(--caps); font-size: clamp(17px, 2.2vw, 24px); letter-spacing: 0.22em; text-transform: uppercase; }
+.masthead .lead { font-size: clamp(17px, 1.9vw, 20px); color: var(--grey); max-width: 62ch; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+section { display: grid; gap: 28px; }
+.section-head { display: grid; gap: 12px; max-width: 840px; }
+.section-head h2 { font-family: var(--display); font-size: clamp(32px, 4.6vw, 56px); line-height: 1.04; text-transform: uppercase; }
+.section-head p { color: var(--grey); font-size: 18px; }
+.prose { display: grid; gap: 14px; max-width: 72ch; min-width: 0; }
+.prose strong, .card strong { color: var(--white); font-weight: 600; }
+.prose p, .prose li { color: var(--grey); }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
+.three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 36px; }
+.card { display: grid; gap: 8px; align-content: start; padding-top: 14px; border-top: 1px solid var(--line-strong); }
+.card h3 { font-family: var(--caps); font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; }
+.card p, .card li { color: var(--grey); font-size: 15px; }
+.callout { padding: 20px 22px; border: 1px solid rgba(0, 200, 240, 0.35); border-radius: 4px; background: var(--panel); display: grid; gap: 10px; }
+.callout p, .callout li { color: var(--grey); }
+.callout strong { color: var(--white); font-weight: 600; }
+.callout.warn { border-color: rgba(245, 181, 71, 0.45); }
+.callout.warn .label { color: var(--amber); }
+.changes { counter-reset: c; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 10px; }
+.changes li { counter-increment: c; margin: 0; padding: 14px 16px 14px 50px; position: relative; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--grey); font-size: 14.5px; }
+.changes li::before { content: counter(c, decimal-leading-zero); position: absolute; left: 16px; top: 14px; font-family: var(--caps); color: var(--cyan); letter-spacing: 0.1em; }
+.changes b { color: var(--white); font-weight: 600; }
+.sketch { width: 100%; height: auto; display: block; background: var(--midnight); border: 1px solid var(--line); border-radius: 4px; }
+.sketch-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--caps); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; font-size: 11.5px; color: var(--cyan); background: var(--panel); }
+td { color: var(--grey); font-variant-numeric: tabular-nums; }
+td:first-child { color: var(--white); }
+tr:last-child td { border-bottom: 0; }
+td.ok { color: var(--cyan); font-weight: 600; }
+td.bad { color: var(--amber); font-weight: 600; }
+.scene { display: grid; gap: 22px; padding-top: 28px; border-top: 1px solid var(--line-strong); scroll-margin-top: 24px; }
+.scene-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.scene-head .num { font-family: var(--caps); font-size: 15px; letter-spacing: 0.22em; color: var(--cyan); }
+.scene-head h3 { font-family: var(--display); font-size: clamp(28px, 3.6vw, 44px); text-transform: uppercase; line-height: 1.05; }
+.scene-head .window { margin-left: auto; font-family: var(--caps); letter-spacing: 0.14em; font-size: 13px; color: var(--grey); }
+.scene .role { font-family: var(--display); font-size: 22px; line-height: 1.3; }
+.revised { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--midnight); background: var(--cyan); border-radius: 3px; padding: 1px 7px; vertical-align: middle; }
+.diagrams { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.diagrams figure { margin: 0; display: grid; gap: 6px; }
+.diagrams figcaption { font-family: var(--caps); font-size: 11.5px; letter-spacing: 0.14em; color: var(--grey); text-transform: uppercase; }
+.spec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 40px; }
+.spec dl { margin: 0; display: grid; gap: 12px; align-content: start; }
+.spec dt { font-family: var(--caps); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; font-size: 11.5px; color: var(--cyan); }
+.spec dd { margin: 2px 0 0; color: var(--grey); font-size: 14.5px; }
+.spec dd strong { color: var(--white); font-weight: 600; }
+.type-spec { border-left: 2px solid var(--cyan); padding-left: 16px; display: grid; gap: 8px; }
+.type-spec p { color: var(--grey); font-size: 14.5px; }
+.statement { font-family: var(--display); font-size: clamp(30px, 4vw, 46px); line-height: 1.02; text-transform: uppercase; letter-spacing: -0.01em; color: var(--white) !important; }
+.objtable table { min-width: 760px; font-size: 12.5px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; padding: 3px 9px; border-radius: 999px; border: 1px solid; line-height: 1.4; }
+.tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tag.real { color: var(--cyan); border-color: rgba(0, 200, 240, 0.5); }
+.tag.demo { color: var(--white); border-color: var(--line-strong); }
+.tag.req { color: var(--amber); border-color: rgba(245, 181, 71, 0.5); }
+.tag.mech { color: var(--grey); border-color: var(--line); border-style: dashed; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; font-size: 14px; color: var(--grey); }
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 12px; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.steps > li::before { content: counter(s, decimal-leading-zero); font-family: var(--caps); color: var(--cyan); letter-spacing: 0.14em; font-size: 18px; }
+.steps h4 { font-family: var(--caps); font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; }
+.steps p { color: var(--grey); font-size: 14.5px; }
+.steps .gate { color: var(--white); font-size: 14px; }
+.steps .gate::before { content: 'Exit gate: '; color: var(--cyan); font-weight: 600; }
+@media (max-width: 960px) { .diagrams, .spec, .three-col { grid-template-columns: minmax(0, 1fr); } .scene-head .window { margin-left: 0; } }
+@media (max-width: 640px) { .two-col { grid-template-columns: minmax(0, 1fr); } .page { gap: 72px; padding-block: 32px 64px; } .changes { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<main class="page">
+
+<header class="masthead">
+  <p class="label cyan">We Do Effects · Homepage · Production plan · Revision C · For approval · 21 November 2026</p>
+  <h1><span class="luminous">The Movement</span></h1>
+  <p class="thesis">One brand. One continuous transformation. Nine services.</p>
+  <p class="lead">This focused revision validates every object against its 40° sector, recomposes scenes 04, 06 and 07, rebuilds the transition into scene 09 on calculated geometry, recalculates the scroll pacing, and fixes logo readability. Every diagram, table and specification on this page is generated from one scene-data model. Nothing in the project has been built, changed or committed.</p>
+  <div class="meta-row"><span class="label">Units: metres · Y up</span><span class="label">Values are greybox starting points</span><span class="label">Concept, nine-service order and architecture unchanged</span></div>
+  <nav class="toc" aria-label="Contents"><a href="#changes">What changed</a><a href="#validation">Spatial validation</a><a href="#world">World</a><a href="#readability">Logo readability</a><a href="#pacing">Pacing</a><a href="#type">Typography</a><a href="#scenes">Scenes</a><a href="#transition">08 → 09 transition</a><a href="#camera">Camera</a><a href="#responsive">Responsive</a><a href="#tech">Technical</a><a href="#assets">Assets</a><a href="#sequence">Sequence</a><a href="#decisions">Decisions</a></nav>
+</header>
+
+<section id="changes" aria-labelledby="changes-h">
+  <div class="section-head"><p class="label cyan">Revision C</p><h2 id="changes-h">Exactly what changed</h2><p>Three targeted corrections, plus the camera model documentation (item 4). Everything else is as in Revision B (listed further below).</p></div>
+  <ol class="changes" id="changes-c"></ol>
+  <p class="label" style="margin-top:8px">Revision B changes (unchanged in C)</p>
+  <ol class="changes">
+    <li><b>Sector validation added and passed.</b> The Revision A data had 21 conflicts across six scenes: objects crossing the 40° boundaries by up to 27°, and footprints overlapping. Every object has been repositioned, and the page now proves the result live (section 2).</li>
+    <li><b>Hub clear zone widened</b> from r 0.45 m to <b>r 0.80 m</b>, so the finale logo can be shown at a readable size without overlapping any work. Usable area per sector is now r 0.80–1.65 m.</li>
+    <li><b>Real deliverables kept at true size.</b> Only presentation fixtures were resized, and each change is listed per scene: platen Ø0.90 → 0.70, plinth 480 → 440 mm, press bed 900 × 600 → 560 × 560, tile size, the presentation boards' format. The signage panel is now specified as a 400 × 400 mm plaque, a real format.</li>
+    <li><b>Scene 01:</b> tone of voice and applications move into the brand book's spreads, so only four pieces lie outside the book.</li>
+    <li><b>Scene 03:</b> the colourways and jar no longer stand on the flat dieline; all placements are clear of the net.</li>
+    <li><b>Scene 04 recomposed:</b> a three-tier editorial hierarchy (brochure hero, one stationery stack, an inserts pair) with generous negative space. The A3 poster and tent card are removed from this scene.</li>
+    <li><b>Scene 05:</b> four free-standing boards replaced by one flip-through presentation easel, which now fits inside the sector.</li>
+    <li><b>Scene 06 recomposed:</b> the phone is the hero (85mm, close), stories form one small row behind-left, and the calendar tablet lies flat behind-right.</li>
+    <li><b>Scene 07 recomposed:</b> a three-quarter view at 45° instead of overhead. The tablet on a low stand is the hero, three ad proofs sit in a stepped row, and the engraved structure is lowered to a supporting light level.</li>
+    <li><b>Scene 08 → 09 transition calculated.</b> The billboard moves to the inward axis of sector 08 (9.0 m out). The camera reaches an exact screen-to-billboard match at 0.513 m from the screen, then pulls back along the same line. Every format is verified in frame at the hold.</li>
+    <li><b>Handovers keep each sector's work in place</b> for the finale: the phone stays in 06, the die registers to the icon tile without removing it, the laptop starts closed in 08, and the brochure easel stays in 04.</li>
+    <li><b>Pacing rebuilt in screens:</b> 22 screens of scroll on desktop. Every service hold is at least 0.6 screens (0.7 for 09, 0.8 for the finale). Revision A's 8% segments gave only 0.46 screens and failed the 0.5 rule.</li>
+    <li><b>Logo readability measured</b> from the original artwork. Header logo <span data-logo="216"></span> on desktop and tablet, and <span data-logo="192"></span> on mobile; finale logo <span data-logo="320"></span> on desktop and <span data-logo="192"></span> on mobile. The header has its own protected screen zone, checked per scene.</li>
+    <li><b>Diagrams corrected:</b> exact sector boundaries, objects numbered to match their legend, camera markers computed from the actual poses (with off-diagram distances labelled), and the world plan regenerated with the new billboard axis.</li>
+    <li><b>Typography refined, statements unchanged:</b> 07's reveal now follows the light level by level; 09's statement moves top-right, clear of the shelter; 04's statement size is reduced to suit the print scene.</li>
+  </ol>
+</section>
+
+<section id="validation" aria-labelledby="validation-h">
+  <div class="section-head"><p class="label cyan">1 · Spatial validation</p><h2 id="validation-h">Every object checked against its sector</h2><p>The rules, computed live from the scene data below: every footprint corner must lie within its 40° sector (|θ| ≤ 20°) and between r 0.80 and 1.65 m. Two footprints may only overlap if their heights don't intersect; that is an intentional stack, such as paper resting on paper. Presentation fixtures beneath a deliverable (platen, bed, easel, riser, column) are allowed underneath.</p></div>
+  <div class="callout" id="val-summary"></div>
+  <div class="table-wrap objtable"><table id="t-validation"><thead><tr><th>Scene</th><th>#</th><th>Object</th><th>Real size (m)</th><th>r range (m)</th><th>Max |θ|</th><th>Height (m)</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="world" aria-labelledby="world-h">
+  <div class="section-head"><p class="label cyan">2 · World</p><h2 id="world-h">One stage, nine sectors, one hall</h2><p>Sector k is centred on azimuth α = −40°·(k−1), clockwise from the front (+Z). In each sector, local +x is screen-right and +z points toward the camera. The previous sector lies to the right and the next to the left, so the camera orbits clockwise.</p></div>
+  <div class="sketch-wrap"><svg class="sketch" id="d-world" viewBox="0 0 1600 1060" role="img" aria-label="Top-view plan of the dial plate, its nine sectors, the computed camera hold positions, the gantry rail, and the hall with the billboard on the inward axis of sector 08, the shelter and display, the match point and the pull-back line to the scene 09 camera."></svg></div>
+  <div class="three-col">
+    <div class="card"><h3>Plate</h3><ul><li>Radius 1.80 m, top at y = 0, on a 0.75 m pedestal.</li><li>Hub and iris r 0.40 m; <strong>clear zone to r 0.80 m</strong>: no objects, so the finale logo stays readable.</li><li>Usable sector area r 0.80–1.65 m; the bezel starts at 1.70 m.</li></ul></div>
+    <div class="card"><h3>Hall</h3><ul><li>20 × 20 m, dark. The 48-sheet billboard (6.10 × 3.05 m) stands on the <strong>inward axis of sector 08</strong>, 9.0 m from the centre, with its centre 2.20 m above plate level.</li><li>The shelter (6-sheet 1.2 × 1.8 m) and the 55" display flank it, nearer the plate and smaller in frame.</li></ul></div>
+    <div class="card"><h3>Mechanisms (one action each)</h3><ul><li><strong>01 Rotate:</strong> platen Ø0.70.</li><li><strong>02 Lift:</strong> column + plinth 440 mm.</li><li><strong>03 Press:</strong> gantry over 02–03.</li><li><strong>04 Slide:</strong> bed 560 × 560.</li><li><strong>05 Tilt:</strong> the brochure easel stays in 04.</li><li><strong>06 Carry:</strong> the phone dock arrives on the bezel shuttle within 06.</li><li><strong>07 Engrave:</strong> the groove light.</li><li><strong>08 Unfold:</strong> laptop hinge on a 120 mm riser.</li><li><strong>09 Reveal:</strong> hall lighting.</li></ul></div>
+  </div>
+</section>
+
+<section id="readability" aria-labelledby="readability-h">
+  <div class="section-head"><p class="label cyan">3 · Logo and descriptor readability</p><h2 id="readability-h">Measured from the original artwork</h2><p>Measured on the unmodified lockup (5402 × 2222 artwork): the small "STUDIO" line's letter height is <strong>3.44%</strong> of the lockup width, "WE DO" is 13.1% and the "EFFECTS" panel is 16.7%. Readability is set by the smallest line. The rule is "STUDIO" ≥ 7 CSS px on desktop and tablet, and ≥ 6.5 CSS px on mobile (2× or 3× screens). The logo is only ever scaled uniformly; it's never cropped, recoloured or redrawn.</p></div>
+  <div class="table-wrap"><table id="t-logo"><thead><tr><th>Moment</th><th>Layout</th><th>Logo width</th><th>"STUDIO" height (in logo)</th><th>"WE DO" height (in logo)</th><th>Descriptor (separate HTML text, not part of the logo)</th><th>Check</th></tr></thead><tbody></tbody></table></div>
+  <p style="color:var(--grey);font-size:14.5px;max-width:84ch">The "STUDIO" and "WE DO" columns are letter heights <strong style="color:#fff">inside the logo image</strong>, calculated as logo width × 3.44% and × 13.13%. The descriptor column is the font size of the separate CREATIVE MARKETING AGENCY text set beside or below the logo; it isn't part of the logo artwork. Every logo figure quoted elsewhere on this page is generated from this table.</p>
+  <div class="two-col">
+    <div class="prose"><p><strong>Header zone:</strong> the top-left 22% × 12% of the screen (desktop) or the top 16% (mobile) is protected. No statement, hero object or service plate may enter it; this is checked per scene in the composition data. A soft Midnight scrim (85% → 0 over 180 px) sits behind the lockup so contrast stays ≥ 7:1 over any scene.</p></div>
+    <div class="prose"><p><strong>Finale:</strong> the logo is centred over the opened iris, inside the 0.80 m clear zone (194 px radius on desktop, about 104 px on mobile). On desktop the descriptor sits under the logo, inside the zone. On mobile it moves into the HTML panel below the plate with the CTA, because it would otherwise cross onto the work.</p></div>
+  </div>
+</section>
+
+<section id="pacing" aria-labelledby="pacing-h">
+  <div class="section-head"><p class="label cyan">4 · Scroll pacing</p><h2 id="pacing-h">Budgeted in screens, then converted to percentages</h2><p>One "screen" is one viewport height of scroll (100svh). The journey's scroll range is the sum below; the section is that height plus one screen, because the stage is sticky. Holds are fixed in screens on every layout, and only the Transform and Develop beats compress on tablet (×0.92) and mobile (×0.85).</p></div>
+  <div class="sketch-wrap"><svg class="sketch" id="d-timeline" viewBox="0 0 1600 420" role="img" aria-label="Scroll map generated from the pacing data, showing each scene's share and its Transform, Develop and Hold beats."></svg></div>
+  <div class="table-wrap"><table id="t-pacing"><thead><tr><th>Scene</th><th>Transform</th><th>Develop</th><th>Hold</th><th>Total (screens)</th><th>Desktop window</th><th>Hold ≥ 0.5?</th><th>Tablet total</th><th>Mobile total</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="type" aria-labelledby="type-h">
+  <div class="section-head"><p class="label cyan">5 · Kinetic typography</p><h2 id="type-h">Statements retained; placement refined</h2><p>Four layers of real HTML above the canvas: the header lockup, the statement, the service plate and the journey UI (rail, skip, reduce-motion, disclosure). Every animation is a function of scroll, caused by or synchronised to a physical action. Nothing moves during a Hold. Occlusion uses a per-frame CSS clip-path driven by projected object silhouettes. No WebGL text and no new dependency: SplitText ships with the installed gsap 3.15.</p></div>
+  <div class="table-wrap"><table id="t-type"><thead><tr><th>Scene</th><th>Statement (unchanged)</th><th>Size (desktop)</th><th>Zone (x%, y%, w, h)</th><th>Behaviour</th><th>Refinement</th></tr></thead><tbody></tbody></table></div>
+  <div class="callout warn"><p class="label">Fonts</p><p>The Cormorant stand-ins are temporary and are labelled as such. Production needs Aderet MF and SiriusW01-CapsRegular web licences. Because all type is HTML, a standard web-font licence is sufficient.</p></div>
+</section>
+
+<section id="scenes" aria-labelledby="scenes-h">
+  <div class="section-head"><p class="label cyan">6 · Scenes</p><h2 id="scenes-h">Compositions, actions, holds, handovers</h2><p>Sector plans are exact top views: sector boundaries at ±20°, the 0.80 m and 1.65 m limits, objects numbered to match the list, and the camera marker computed from the pose (with its true distance labelled when off-diagram). The composition diagrams show the Hold frame with the protected header zone.</p></div>
+  <div class="legend"><span class="tag real">Real WDE asset</span><span class="tag demo">Demonstration identity (designed by WDE)</span><span class="tag mech">Mechanism / presentation fixture</span></div>
+  <div id="scene-list"></div>
+</section>
+
+<section id="transition" aria-labelledby="transition-h">
+  <div class="section-head"><p class="label cyan">7 · Scene 08 → 09, validated</p><h2 id="transition-h">From laptop screen to billboard</h2><p>The match only works if the camera, the website's hero area and the billboard are collinear, and the camera sits where the two subtend the same angle. These values are calculated from the world data.</p></div>
+  <div class="sketch-wrap"><svg class="sketch" id="d-transition" viewBox="0 0 1600 680" role="img" aria-label="Side elevation along the sector 08 axis: the laptop screen on its riser, the match camera position just above the plate, the plate rim and bezel clearance, the pull-back line to the scene 09 camera in the hall, and the billboard 9 metres from the plate centre."></svg></div>
+  <div class="table-wrap"><table id="t-transition"><thead><tr><th>Check</th><th>Value</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+  <div class="section-head" style="margin-top:24px"><p class="label cyan">Scene 09 on mobile (revised in C)</p><h3 style="font-family:var(--display);font-size:clamp(26px,3.4vw,40px);text-transform:uppercase">The billboard stays the hero in portrait</h3><p>Portrait is narrow: at 16mm its horizontal view is 38.2°. One portrait frame can't hold the billboard, both flanks <em>and</em> legible desk formats, which are about 30° off the billboard axis and only 7–42 cm wide. So Develop introduces the magazine and social ad close up first, then cranes back to a hold built around the billboard. Both frames below are true projections from the world data.</p></div>
+  <div class="diagrams" style="grid-template-columns:repeat(2,minmax(0,300px));justify-content:start">
+    <figure><svg class="sketch" id="d-m09a" viewBox="0 0 390 844" role="img" aria-label="Mobile scene 09, Develop part 1: the magazine and social-ad phone in the work band, the billboard glowing above."></svg><figcaption>Develop part 1 · desk formats close</figcaption></figure>
+    <figure><svg class="sketch" id="d-m09b" viewBox="0 0 390 844" role="img" aria-label="Mobile scene 09, Hold: the billboard across 58 percent of the width in the upper work band, the shelter at the left edge and the display at the right, the plate and desk formats small below, the statement and service plate in the lower panel."></svg><figcaption>Hold · billboard hero</figcaption></figure>
+  </div>
+  <div class="table-wrap"><table id="t-m09"><thead><tr><th>Mobile 09</th><th>Value (projected, % of screen)</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+  <div class="section-head" style="margin-top:24px"><p class="label cyan">Camera model (verified against three.js)</p><h3 style="font-family:var(--display);font-size:clamp(22px,2.8vw,32px);text-transform:uppercase">How a focal length becomes a frame</h3><p>The projection above is the one the implementation will use. On phones, toolbars and safe areas make the canvas shorter than the 844 px screen, so the mobile path holds the horizontal FOV (approved) instead of the vertical. The last rows test the same scene 09 cameras on other portrait canvases under that rule.</p></div>
+  <div class="table-wrap"><table id="t-cam"><thead><tr><th>Camera</th><th>Value</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="camera" aria-labelledby="camera-h">
+  <div class="section-head"><p class="label cyan">8 · Camera</p><h2 id="camera-h">Hold poses, computed positions</h2><p>Poses are given relative to the sector's work centre; world positions are computed. Positions run on a Catmull-Rom spline, targets separately, and focal length as its own tween. No cuts, and every Hold eases to a dead stop. Focal lengths are vertical-fit labels: vFOV = 2·atan(12 mm / f), set directly on <code>camera.fov</code> (see "Camera model" in section 7).</p></div>
+  <div class="sketch-wrap"><svg class="sketch" id="d-camera" viewBox="0 0 1600 360" role="img" aria-label="Camera height and focal length against scroll, generated from the pacing and pose data."></svg></div>
+  <div class="table-wrap"><table id="t-camera"><thead><tr><th>Pose</th><th>Hold window</th><th>Yaw</th><th>Elev.</th><th>Distance</th><th>Target (local)</th><th>World position</th><th>Lens</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="responsive" aria-labelledby="responsive-h">
+  <div class="section-head"><p class="label cyan">9 · Desktop, tablet, mobile</p><h2 id="responsive-h">Three authored compositions</h2></div>
+  <div class="three-col">
+    <div class="card"><h3>Desktop ≥ 1280 px</h3><ul><li>Poses as in the camera table; hero work in the right 60%; type in the left safe zone.</li><li>Depth of field in 02 and 06; planar plate reflection if it fits the budget.</li><li>Pixel ratio up to 2.</li></ul></div>
+    <div class="card"><h3>Tablet 768–1279 px</h3><ul><li>Distances +12%; the statement moves above the hero; the service plate stays bottom-left.</li><li>No depth of field; baked reflection probe.</li><li>Pixel ratio up to 1.75.</li><li>Holds still 0.6 screens.</li></ul></div>
+    <div class="card"><h3>Mobile &lt; 768 px</h3><ul><li>Own poses: elevation +15–25°, yaw within ±8°.</li><li>Header 0–16%; work 16–58%; statement inside the work band's top; service plate in a bottom panel (58–100%).</li><li>Reduced object sets per scene (below). Pixel ratio up to 1.5.</li><li>Portrait FOV: the horizontal FOV is held at its 390 × 844 value; the vertical gives way, with a floor (section 7, Camera model).</li></ul></div>
+  </div>
+  <div class="table-wrap"><table id="t-mobile"><thead><tr><th>Scene</th><th>Mobile recomposition</th></tr></thead><tbody></tbody></table></div>
+  <div class="two-col">
+    <div class="prose"><p class="label">Reduced motion</p><ul><li>Same order, text and anchors; still led by scroll.</li><li>Each scene shows its Hold still; crossing a scene midpoint crossfades in 240 ms.</li><li>Statements appear complete (200 ms opacity).</li><li>A visible "Reduce motion" toggle offers the same to anyone.</li></ul></div>
+    <div class="prose"><p class="label">No WebGL, low power, or a failure</p><ul><li>Pre-rendered Hold stills per layout (AVIF and WebP) with the same HTML text.</li><li>Low-power detection switches to stills, with a "Full experience" toggle.</li><li>Any canvas or loader error switches to stills at the current scene.</li></ul></div>
+  </div>
+</section>
+
+<section id="tech" aria-labelledby="tech-h">
+  <div class="section-head"><p class="label cyan">10 · Technical (unchanged architecture)</p><h2 id="tech-h">How it is built</h2></div>
+  <div class="two-col">
+    <div class="prose"><ul>
+      <li><code>src/experience/</code>: Experience.tsx (lazy in HomePage); <code>timeline/</code> (pacing, poses, master timeline); <code>world/</code>; <code>stations/S01…S09</code>; <code>type/</code>; <code>ui/</code>; <code>fallback/</code>. Copy in <code>src/content/homepage.ts</code>.</li>
+      <li>A tall <code>#journey</code> section with a sticky 100svh stage. One ScrollTrigger (<code>scrub: 0.6</code>) drives one GSAP master timeline that writes the camera, object states, lights and DOM type.</li>
+      <li>R3F <code>frameloop="demand"</code>: frames render only while the timeline changes. Zero frames during holds, off-screen, or in a hidden tab.</li>
+      <li>No one-way callbacks, so scrolling up replays exactly. A reversibility test compares state hashes forward and back.</li>
+      <li><strong>New:</strong> this page's sector-validation logic becomes a build-time check over <code>stations/*</code> data, so a layout can't regress.</li>
+    </ul></div>
+    <div class="prose"><ul>
+      <li>Physical techniques: hinged panel hierarchy for folds; deboss by normal and parallax blend; page curl by vertex shader; cylinder wrap for the label and sleeve; emissive mask for the groove light; UV-scrolled screen textures; rigid transforms for the iris, gantry, column, bed, easel, shuttle and hinge.</li>
+      <li>Neutral tone mapping, sRGB, baked AO and lightmaps, contact shadows, PMREM image-based lighting; selective bloom on emissives on desktop only.</li>
+      <li>glTF + meshopt + KTX2 using three's own loaders. Per-sector streaming (k+1 loads while k is on screen).</li>
+      <li>Budgets: homepage JS ≤ 260 kB gzip; opening ≤ 1.5 MB; whole experience ≤ 14 / 10 / 7 MB; draw calls ≤ 150 / 110 / 80; 60 / 60 / ≥ 45 fps; LCP ≤ 2.0 s; CLS 0.</li>
+      <li>No new runtime dependencies.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="assets" aria-labelledby="assets-h">
+  <div class="section-head"><p class="label cyan">11 · Assets</p><h2 id="assets-h">Deliverables by sector, at true size</h2><p>Generated from the scene data: what the WDE design team must produce for the demonstration identity, and the fixtures to model. Items removed in this revision are listed separately.</p></div>
+  <div class="table-wrap"><table id="t-assets"><thead><tr><th>Sector</th><th>Demonstration deliverables (designed by WDE)</th><th>Fixtures / environment to model</th></tr></thead><tbody></tbody></table></div>
+  <div class="callout warn"><p class="label">Still missing</p><ul><li>Vector master of the WDE logo (PNG originals preserved).</li><li>Aderet MF and SiriusW01 web licences.</li><li>The demonstration identity itself.</li><li>The contact destination for the CTA.</li><li>Any earlier visual references (only brand book pages 05–07 are available here).</li></ul></div>
+</section>
+
+<section id="sequence" aria-labelledby="sequence-h">
+  <div class="section-head"><p class="label cyan">12 · Production sequence (unchanged order)</p><h2 id="sequence-h">Gated steps</h2></div>
+  <ol class="steps">
+    <li><div><h4>Approvals and inputs</h4><p>This plan, the statement copy, the disclosure, the CTA behaviour, the fonts, commissioning the demonstration identity, and references.</p><p class="gate">Written approval.</p></div></li>
+    <li><div><h4>Align the project records</h4><p>Update story.ts and DESIGN-SYSTEM §8; add the homepage copy; add the sector-validation check to the build gates.</p><p class="gate">Gates green.</p></div></li>
+    <li><div><h4>Greybox G1: desktop</h4><p>True-scale proxies, pose data, the pacing in screens, the master timeline, the type layers, rail, skip and disclosure.</p><p class="gate">Reversible, holds dead still, zero renders during holds.</p></div></li>
+    <li><div><h4>Greybox G2: tablet, mobile, fallback</h4><p>Pose sets, stills pipeline, performance baseline.</p><p class="gate">Budgets met.</p></div></li>
+    <li><div><h4>Vertical slice: 02 → 03</h4><p>Final quality: plinth, press, deboss, fold, label, light, and the "FORM" occlusion.</p><p class="gate">Look approved.</p></div></li>
+    <li><div><h4>Demonstration identity (in parallel)</h4><p>To the specs in section 11.</p><p class="gate">Identity approved.</p></div></li>
+    <li><div><h4>Environment, opening, finale</h4><p>Plate, iris, hall, HDR; logo readability verified at the sizes in section 3.</p><p class="gate">Approved.</p></div></li>
+    <li><div><h4>Stations 01, 04–09</h4><p>Built in order.</p><p class="gate">Reviews after 05 and 09.</p></div></li>
+    <li><div><h4>Artwork integration, responsive polish, stills, QA</h4><p>Colour accuracy, the device matrix, accessibility, copy and claims review.</p><p class="gate">Final approval; commit only on your instruction.</p></div></li>
+  </ol>
+</section>
+
+<section id="decisions" aria-labelledby="decisions-h">
+  <div class="section-head"><p class="label cyan">13 · Decisions</p><h2 id="decisions-h">For your review</h2></div>
+  <ol class="steps">
+    <li><div><h4>Approve Revision C</h4><p>Including the true laptop screen geometry and the recalculated scene 08 → 09 match, scene 09 on mobile recomposed around the billboard, the logo figures generated from the measured ratios, and the documented camera model with the mobile portrait rule (horizontal FOV held, with a vertical floor). Revision B's changes carry over unchanged.</p></div></li>
+    <li><div><h4>Statement copy, CTA, demonstration identity, fonts, references</h4><p>Still open from Revision A. CTA recommendation: the line only, with no link, until the contact page exists.</p></div></li>
+  </ol>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const C = { mid: '#050609', navy: '#07152E', sap: '#123FA8', ele: '#087BEE', cy: '#00C8F0', w: '#FFFFFF', g: '#B8BCC5', amb: '#F5B547' };
+  const rad = (d) => (d * Math.PI) / 180, deg = (r) => (r * 180) / Math.PI;
+  const f = (n) => Math.round(n * 10) / 10, f2 = (n) => (Math.round(n * 100) / 100).toFixed(2);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const txt = (x, y, s, o = {}) => `<text x="${f(x)}" y="${f(y)}" font-family="${o.font ?? 'Manrope, system-ui, sans-serif'}" font-size="${o.size ?? 13}" font-weight="${o.weight ?? 500}" fill="${o.fill ?? C.g}" fill-opacity="${o.fo ?? 1}" text-anchor="${o.anchor ?? 'start'}" letter-spacing="${o.ls ?? 0}" ${o.extra ?? ''}>${esc(s)}</text>`;
+  const caps = (x, y, s, o = {}) => txt(x, y, String(s).toUpperCase(), { font: "'Cormorant SC', Georgia, serif", weight: 600, ls: 2, ...o });
+  const ln = (x1, y1, x2, y2, s, o = {}) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${s}" stroke-opacity="${o.so ?? 1}" stroke-width="${o.sw ?? 1}" ${o.extra ?? ''}/>`;
+  const circ = (cx, cy, r, o = {}) => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${o.fill ?? 'none'}" fill-opacity="${o.fo ?? 1}" stroke="${o.stroke ?? 'none'}" stroke-opacity="${o.so ?? 1}" stroke-width="${o.sw ?? 1}" ${o.extra ?? ''}/>`;
+  const rect = (x, y, w, h, o = {}) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${o.rx ?? 0}" fill="${o.fill ?? 'none'}" fill-opacity="${o.fo ?? 1}" stroke="${o.stroke ?? 'none'}" stroke-opacity="${o.so ?? 1}" stroke-width="${o.sw ?? 1}" ${o.extra ?? ''}/>`;
+  const KIND = { demo: '#FFFFFF', real: C.cy, mech: C.g, engr: C.ele };
+
+  // ── WORLD CONSTANTS ─────────────────────────────────────
+  const WR = 1.05, RMIN = 0.80, RMAX = 1.65, HALF = 20, PLATE = 1.80, HUB = 0.40;
+  const az = (k) => -40 * (k - 1); // degrees
+  const rhat = (a) => [Math.sin(rad(a)), Math.cos(rad(a))];      // world (X, Z)
+  const xhat = (a) => [Math.cos(rad(a)), -Math.sin(rad(a))];     // local +x in world
+  const toWorld = (k, x, z) => { const a = az(k), r = rhat(a), t = xhat(a); return [WR * r[0] + x * t[0] + z * r[0], WR * r[1] + x * t[1] + z * r[1]]; };
+
+  // ── SCENE DATA (single source) ───────────────────────────
+  // objects: [label, kind, x, z, w, d, rotDeg, y0, y1, shape, realSize]
+  // ── LOGO MEASUREMENTS (from the original lockup artwork) ──
+  const STUDIO = 0.0344, WEDO = 0.1313;
+  const LG = (w) => `${w} px wide ("STUDIO" ≈ ${(w * STUDIO).toFixed(1)} px, "WE DO" ≈ ${(w * WEDO).toFixed(1)} px)`;
+
+  // ── LAPTOP GEOMETRY, sector 08 local frame (+z toward camera, y up). Revision C. ──
+  // Generic 14" 16:10 laptop on a 120 mm riser. The lid rotates about a hinge at the rear of the base;
+  // opening angle is measured from the closed position (0° = lid flat on the base).
+  const LAP = { riserH: 0.12, baseT: 0.010, hingeZ: -0.105, lidDeg: 100, lidT: 0.006, lidH: 0.215, bezelBottom: 0.012, activeW: 0.302, activeH: 0.189, navH: 0.012, heroW: 0.30, heroH: 0.15 };
+  LAP.hingeY = LAP.riserH + LAP.baseT;
+  LAP.u = [Math.cos(rad(LAP.lidDeg)), Math.sin(rad(LAP.lidDeg))];            // lid direction from hinge (z, y)
+  LAP.n = [Math.sin(rad(LAP.lidDeg)), -Math.cos(rad(LAP.lidDeg))];           // front-face normal (z, y)
+  LAP.at = (s) => [LAP.hingeZ + LAP.u[0] * s + LAP.n[0] * LAP.lidT / 2, LAP.hingeY + LAP.u[1] * s + LAP.n[1] * LAP.lidT / 2];
+  LAP.sActive = LAP.bezelBottom + LAP.activeH / 2;                             // visible display centre, along the lid
+  LAP.sHero = LAP.bezelBottom + LAP.activeH - LAP.navH - LAP.heroH / 2;        // website hero area centre (nav bar above it)
+  [LAP.aZ, LAP.aY] = LAP.at(LAP.sActive);
+  [LAP.hZ, LAP.hY] = LAP.at(LAP.sHero);
+  LAP.topY = LAP.hingeY + LAP.u[1] * LAP.lidH;
+
+  const SCENES = [
+    { id: 'opening', k: 0, n: '00', name: 'Opening', role: 'Stillness, then the first scroll starts the movement.', statement: null,
+      pace: [0.3, 0.7, 0], objects: [],
+      spec: [
+        ['At rest', `Camera at <strong>(0, 4.20, 0)</strong> looking straight down, 50mm, up = +Z. The plate is unlit except a 0.6 m pool on the open iris (2%). The DOM logo is centred at <strong>${LG(360)}</strong>, with CREATIVE MARKETING AGENCY as separate HTML text 28 px below it (Sirius 18 px, 0.24em, headline light) and a "Scroll" cue at 88%. The canvas\'s first frame is rendered to match this backdrop exactly, so there is no fade or pop.`],
+        ['Transform (0.3 screens)', `The logo scales uniformly into the top-left header lockup at <strong>${LG(216)}</strong>. Beside it, CREATIVE MARKETING AGENCY continues as separate HTML text at Sirius 12 px (0.2em tracking); that 12 px is the descriptor's font size, not a logo measurement. The iris closes. The camera rises to 4.6 m.`],
+        ['Develop (0.7 screens)', 'The camera swings down the front to a low three-quarter view (elevation 14°, 4.4 m to (0, 0, 0.2)), 50 → 24mm. A raking key light rises with it, and the movement is lit through the cut-outs for the first time.'],
+        ['Hold', 'None. This flows into the Transform of 01.'],
+      ], type: 'No statement. The logo and descriptor are the opening typography; they settle into the header lockup and stay there for the whole journey.',
+      tags: [['real', 'WDE logo (DOM, unmodified)'], ['mech', 'Plate, iris, movement']],
+      zones: { header: 'center', hero: [24, 18, 52, 64, 'Dark plate, open iris'] },
+      mobile: `Logo ${LG(281)} (72% of the width) at 38% height; descriptor below as HTML text; "Scroll" cue at 88%. On scroll it settles into the mobile header lockup at ${LG(192)}. Identical stillness.` },
+
+    { id: 'branding', k: 1, n: '01', name: 'Branding & Brand Identity', role: 'The identity establishes the visual world.', statement: ['IDEAS', 'INTO IDENTITY.'],
+      pace: [0.6, 0.9, 0.6], revised: true,
+      objects: [
+        ['Platen Ø0.70 (rises 18 mm, turns 90°)', 'mech', 0, 0.12, 0.70, 0.70, 0, 0, 0.018, 'circle', 'fixture'],
+        ['Brand book, open (A4 portrait pages)', 'demo', -0.02, 0.10, 0.42, 0.297, -3, 0.02, 0.034, 'rect', '0.420 × 0.297'],
+        ['Pattern sheet A4 (under the book\'s edge)', 'demo', 0.06, -0.13, 0.297, 0.21, -6, 0.018, 0.019, 'rect', '0.297 × 0.210'],
+        ['Colour swatch fan (5 × 50 × 150)', 'demo', -0.33, 0.25, 0.15, 0.17, 0, 0.018, 0.022, 'rect', 'fan bbox 0.15 × 0.17'],
+        ['Type specimen A5', 'demo', 0.30, 0.25, 0.148, 0.21, 8, 0.018, 0.019, 'rect', '0.148 × 0.210'],
+      ],
+      cam: { yaw: 10, elev: 52, dist: 1.50, t: [-0.02, 0.03, 0.10], lens: 50 },
+      spec: [
+        ['Transform · Rotate', 'The Ø0.70 m platen (resized from 0.90 to fit the sector) turns 90° while rising 18 mm on a helical lift, bringing the flat-lay into the key light. Paper overhangs of up to 60 mm clear the plate because of the rise.'],
+        ['Develop', 'The brand book turns four spreads with the scroll: idea → colour → typography → graphic language and tone of voice → applications. <strong>Tone of voice and brand applications now live in the book\'s spreads</strong>, not as loose sheets, so only four pieces lie outside the book. The swatch fan opens from −40° to +12°.'],
+        ['Hold', 'The identity-overview spread (mark left, palette right). The pattern sheet peeks out from under the book (an intentional stack, 1 mm below the book).'],
+        ['Layers', '<strong>Foreground:</strong> swatch fan (left) and specimen (right). <strong>Midground:</strong> the book, which is the hero. <strong>Background:</strong> the pattern sheet. Negative space: the plate between the pieces.'],
+        ['Light', 'A 0.9 m soft key at camera-left, 1.6 m above, 6500K; a Cyan grazing rim from the hub side; soft plate reflections.'],
+        ['Handover → 02', 'The camera dollies toward the mark on the open left page. The page mark and the rising plinth mark coincide in screen position and size, a planned match.'],
+      ],
+      typeRow: ['clamp(64px, 7.6vw, 150px)', [6, 16, 32, 28], '"IDEAS" mask-rises during Rotate; one word per page turn; tracking settles +0.06 → −0.01em.', 'Zone starts at 16% to clear the protected header.'],
+      tags: [['demo', 'Brand book (incl. tone, applications), pattern, swatches, specimen'], ['mech', 'Platen']],
+      zones: { hero: [36, 18, 60, 70, 'Flat-lay, book centre'], statement: [6, 16, 32, 28], plate: [6, 70, 26, 20] },
+      mobile: 'Camera at 78° elevation; book in the upper work band, swatches and specimen below; one page turn per statement word.' },
+
+    { id: 'logo-design', k: 2, n: '02', name: 'Logo Design', role: 'From the system to the mark itself.', statement: ['ONE MARK.', 'EVERY SIZE.'],
+      pace: [0.5, 0.8, 0.6], revised: true,
+      objects: [
+        ['Lift column Ø0.18', 'mech', 0, 0, 0.18, 0.18, 0, 0, 0.42, 'circle', 'fixture'],
+        ['Glass plinth 440 × 440 (mark 180 mm etched)', 'mech', 0, 0, 0.44, 0.44, 0, 0.42, 0.47, 'rect', 'fixture, was 480'],
+        ['Logo system tiles (lockup 130 + 4 × 60 mm)', 'demo', 0, 0.18, 0.41, 0.06, 0, 0.47, 0.476, 'rect', '0.41 × 0.06 row'],
+        ['Signage plaque 400 × 400 (standing)', 'demo', 0, -0.24, 0.40, 0.02, 0, 0, 0.40, 'rect', '0.400 × 0.400'],
+        ['Favicon chip 16 mm', 'demo', -0.26, 0.33, 0.016, 0.016, 0, 0, 0.004, 'rect', '0.016'],
+      ],
+      cam: { yaw: -10, elev: 28, dist: 1.30, t: [0, 0.47, 0], lens: 100 },
+      spec: [
+        ['Transform · Lift', 'The column raises the plinth to 0.42 m. The plinth is reduced from 480 to 440 mm so the signage plaque fits behind it inside the sector.'],
+        ['Develop', 'The construction geometry draws as etched Cyan hairlines from the real construction file. The tiles (lockup 130 × 60, then secondary, icon, mono, reversed at 60 mm) rise 6 mm in turn. Dimension lines draw. The 400 mm plaque behind and the 16 mm favicon chip in front light last: the scale test.'],
+        ['Hold', 'The complete logo system and scale test.'],
+        ['Camera', '100mm, depth of field focused on the glass top; a lateral track of 0.18 m during Develop. The frame width at 1.3 m is about 0.47 m, so the plinth and tiles fill it.'],
+        ['Handover → 03', 'The gantry ram carries a steel die machined from the icon. It lowers over the icon tile to <strong>register</strong> to it (the camera reads the match) <strong>without removing the tile</strong>, so sector 02 stays complete for the finale. The plinth lowers; the gantry travels 40° to 03.'],
+      ],
+      typeRow: ['clamp(60px, 7vw, 140px)', [6, 30, 28, 34], 'Character assembly paced to the construction line; "EVERY SIZE." at 150 / 48 / 14 px as each application lights.', 'The 14 px instance gets Midnight backing for contrast.'],
+      tags: [['demo', 'Logo system, construction, plaque, favicon'], ['mech', 'Column, plinth, gantry']],
+      zones: { hero: [34, 14, 62, 74, 'Plinth top: mark + tiles'], statement: [6, 30, 28, 34], plate: [6, 72, 24, 18] },
+      mobile: 'The mark fills 70% of the width; tiles rise in a 2 × 3 grid; "EVERY SIZE." shown at two sizes.' },
+
+    { id: 'packaging-design', k: 3, n: '03', name: 'Packaging Design', role: 'The same mark, pressed into something you can hold.', statement: ['PRESSED', 'INTO FORM.'],
+      pace: [0.7, 1.2, 0.6], revised: true,
+      objects: [
+        ['Carton net, flat (folds to 120 × 120 × 180)', 'demo', 0, 0.15, 0.50, 0.42, 0, 0, 0.001, 'rect', '0.500 × 0.420 net'],
+        ['Jar Ø80 × 100, wrapped label', 'demo', 0.31, 0.34, 0.08, 0.08, 0, 0, 0.10, 'circle', 'Ø0.08'],
+        ['Colourway B carton', 'demo', -0.17, -0.17, 0.12, 0.12, 12, 0, 0.18, 'rect', '0.12 × 0.12 × 0.18'],
+        ['Colourway C carton', 'demo', 0.08, -0.17, 0.12, 0.12, -8, 0, 0.18, 'rect', '0.12 × 0.12 × 0.18'],
+      ],
+      cam: { yaw: -5, elev: 18, dist: 1.00, t: [0.02, 0.09, 0.14], lens: 50 },
+      spec: [
+        ['Transform · Press', 'The ram presses the icon die 1.2 mm into the lid panel of the flat net (350 gsm board). The deboss appears through a normal and parallax blend tied to press depth, and reverses on scroll-up.'],
+        ['Develop', 'The net folds (walls, front and back, base tucks, lid) into the carton, which ends at local (−0.05, 0.15), on the net\'s own front-panel column. The jar label wraps 360°. A second light reveals colourways B and C standing behind, <strong>now clear of the flat net</strong> (Revision A had them on top of it).'],
+        ['Hold', 'Carton with its debossed lid, labelled jar front-right, the range behind.'],
+        ['Light', 'A 1.2 m softbox at camera-left, 45°; negative fill on the right; a Cyan rim tracing the silhouettes.'],
+        ['Handover → 04 · Slide', 'The lid opens: the business card slides out of the lid\'s card slot and the sleeve slides off and unwraps flat. Both glide into sector 04 as its bed opens. The carton stays in 03, opened, for the finale.'],
+      ],
+      typeRow: ['clamp(64px, 7.6vw, 150px)', [46, 16, 48, 34], '"PRESSED" lands on die contact with a 3px settle and inner shadow; "INTO FORM." rises one letter group per fold; the carton clips "FORM".', 'Unchanged.'],
+      tags: [['demo', 'Dieline, artwork, label, 3 colourways'], ['mech', 'Gantry ram']],
+      zones: { hero: [40, 14, 54, 74, 'Carton + jar, range behind'], statement: [46, 16, 48, 34], plate: [6, 68, 26, 22] },
+      mobile: 'Camera at 32°; carton centred and tall; colourways shown one after another.' },
+
+    { id: 'marketing-collaterals-print', k: 4, n: '04', name: 'Marketing Collaterals & Print', role: 'An editorial print presentation with one clear hero.', statement: ['EVERY TOUCHPOINT.', 'IN REGISTER.'],
+      pace: [0.6, 0.9, 0.6], revised: true,
+      objects: [
+        ['Press bed 560 × 560 (recessed)', 'mech', 0, 0.04, 0.56, 0.56, 0, -0.02, 0, 'rect', 'fixture, was 900 × 600'],
+        ['Brochure A5, open spread (HERO) on easel', 'demo', 0.06, 0.19, 0.297, 0.21, 0, 0.006, 0.012, 'rect', '0.297 × 0.210'],
+        ['Letterhead A4 (stationery stack base)', 'demo', -0.16, -0.085, 0.21, 0.297, -2, 0.001, 0.0012, 'rect', '0.210 × 0.297'],
+        ['DL envelope (under letterhead)', 'demo', -0.165, -0.17, 0.22, 0.11, -5, 0.0005, 0.001, 'rect', '0.220 × 0.110'],
+        ['Compliment slip (on letterhead)', 'demo', -0.13, -0.02, 0.21, 0.10, 4, 0.0012, 0.0014, 'rect', '0.210 × 0.100'],
+        ['Business cards ×3, fanned (on stack)', 'demo', -0.12, 0.01, 0.11, 0.08, 0, 0.0014, 0.0026, 'rect', '0.085 × 0.055 each'],
+        ['Printed inserts A6 ×2', 'demo', 0.15, -0.10, 0.148, 0.105, -6, 0.001, 0.0015, 'rect', '0.148 × 0.105'],
+      ],
+      cam: { yaw: 0, elev: 58, dist: 1.20, t: [0, 0, 0.04], lens: 50 },
+      spec: [
+        ['Hierarchy (new)', '<strong>1 Hero:</strong> the A5 brochure spread, front-right, largest and best lit. <strong>2 Group:</strong> one stationery stack (envelope → letterhead → compliment slip → three fanned cards) reads as a single unit at the left. <strong>3 Accent:</strong> the pair of printed inserts at the upper right. Around them, 35% of the bed is negative space.'],
+        ['Removed from this scene', 'The A3 poster and the A4 tent card. They competed with the hero and didn\'t fit the bed; the poster format is still represented by the campaign in 09.'],
+        ['Transform · Slide', 'The bed (now 560 × 560 mm, from 900 × 600) opens as two plate segments slide apart 0.30 m. The sleeve lands as the brochure cover; the card lands on the stack.'],
+        ['Develop', 'Pieces drop into register in sequence, stack first, then the inserts, then the brochure. Crop marks fill with light as each lands. The brochure turns two pages. The camera moves from 90° (proof view) to its 58° hold.'],
+        ['Hold', 'Three tiers, still, at 58°.'],
+        ['Light', 'A 5000K print-proof light at a shallow angle for paper texture and foil; a Cyan rim on stack edges; the hero catches 15% more key.'],
+        ['Handover → 05 · Tilt', 'The brochure\'s easel tilts 82° upright <strong>and stays in sector 04</strong> as an upright spread. The camera lowers to eye level and travels to 05.'],
+      ],
+      typeRow: ['clamp(48px, 5.4vw, 104px)', [58, 15, 36, 17], 'The words start 10px off-register and slide into alignment as sheets land.', 'Size reduced from 150 to 104 px max, so the type doesn\'t outweigh delicate print; the zone sits above the bed, clear of the work.'],
+      tags: [['demo', 'Brochure (hero), stationery stack, inserts'], ['mech', 'Bed, sliding segments, easel']],
+      zones: { hero: [30, 34, 64, 58, 'Bed: brochure hero, stack, inserts'], statement: [58, 15, 36, 17], plate: [6, 70, 22, 20] },
+      mobile: 'Top-down only. Brochure hero across the width; stack below; inserts omitted.' },
+
+    { id: 'graphic-creative-design', k: 5, n: '05', name: 'Graphic & Creative Design', role: 'The applications become creative work, assembled layer by layer.', statement: ['LAYER', 'BY', 'LAYER.'],
+      pace: [0.5, 0.9, 0.6], revised: true,
+      objects: [
+        ['Key visual layer 1, background (480 × 320)', 'demo', 0.06, 0.06, 0.48, 0.02, 0, 0, 0.38, 'rect', '0.480 × 0.320'],
+        ['Key visual layer 2, product', 'demo', 0.06, 0.14, 0.48, 0.02, 0, 0, 0.38, 'rect', '0.480 × 0.320'],
+        ['Key visual layer 3, type on clear acrylic', 'demo', 0.06, 0.22, 0.48, 0.02, 0, 0, 0.38, 'rect', '0.480 × 0.320'],
+        ['Presentation easel: 4 flip boards 360 × 203 (16:9)', 'demo', -0.10, -0.20, 0.36, 0.06, 0, 0, 0.26, 'rect', '0.360 × 0.203 each'],
+      ],
+      cam: { yaw: 5, elev: 6, dist: 1.20, t: [0.06, 0.22, 0.14], lens: 35 },
+      spec: [
+        ['Change', 'Revision A\'s four free-standing boards spanned up to 47° beyond the sector. They are replaced by <strong>one flip-through presentation easel</strong> holding four 16:9 boards (deck layouts and the process infographic), which fits within ±19°.'],
+        ['Transform · Tilt (completes)', 'The camera settles at eye level. The upright brochure spread from 04 is visible at the right edge of frame (in sector 04).'],
+        ['Develop', 'The easel boards flip forward one by one with the scroll. In front, the three key-visual layers (each 480 × 320) start 80 mm apart with ±60 mm lateral offsets, then close to 5 mm and align. Checked in both exploded and closed states.'],
+        ['Hold', 'The finished key visual nearly frontal, with the easel behind-left in soft focus.'],
+        ['Light', 'Key from the left at 30°; acrylic edges catch light naturally; the background is cooler and dimmer.'],
+        ['Handover → 06 · Carry', 'A 4:5 crop mat slides down over the key visual and the camera pushes through its window. In sector 06, the phone dock arrives on the bezel shuttle (within 06), its screen showing the identical crop.'],
+      ],
+      typeRow: ['clamp(60px, 7vw, 140px)', [8, 22, 34, 44], 'Three words at three depths converge onto one baseline as the layers close; the front layer clips the first "LAYER".', 'Unchanged.'],
+      tags: [['demo', 'Key visual (3 layers), deck boards, infographic'], ['mech', 'Posts, easel, crop mat']],
+      zones: { hero: [42, 14, 54, 70, 'Exploded key visual; easel behind-left'], statement: [8, 22, 34, 44], plate: [6, 72, 24, 18] },
+      mobile: 'Layers separate vertically; two boards; statement words stacked.' },
+
+    { id: 'social-media-marketing', k: 6, n: '06', name: 'Social Media Marketing', role: 'The phone and the real social creative are the hero.', statement: ['ALWAYS ON.', 'ALWAYS ON BRAND.'],
+      pace: [0.5, 0.8, 0.6], revised: true,
+      objects: [
+        ['Phone in dock (HERO), 72 × 150 mm', 'demo', 0, 0.16, 0.09, 0.07, 0, 0, 0.16, 'rect', '0.072 × 0.150 phone'],
+        ['Calendar tablet, flat (250 × 170)', 'demo', 0.15, -0.14, 0.25, 0.17, 6, 0, 0.007, 'rect', '0.250 × 0.170'],
+        ['Story cards ×3 in one row (90 × 160 each)', 'demo', -0.17, -0.08, 0.30, 0.02, 0, 0, 0.16, 'rect', 'row 0.30'],
+      ],
+      cam: { yaw: -8, elev: 8, dist: 0.95, t: [0, 0.09, 0.16], lens: 85 },
+      spec: [
+        ['Hierarchy (new)', '<strong>Hero:</strong> the phone, front-centre, filling about 45% of the frame height at 85mm. <strong>Secondary, soft focus:</strong> the story row behind-left and the calendar tablet lying flat behind-right. Nothing sits between the phone and the camera.'],
+        ['Transform · Carry', 'The dock arrives on the bezel shuttle within sector 06 and stands the phone at 12°. The screen shows the 4:5 post from the key visual.'],
+        ['Develop', 'The phone grid fills to 12 posts; then the screen moves to a story (9:16) for 0.2 screens and back to the grid. The calendar tablet fills its days in step (visible but secondary). No follower, like or engagement figures.'],
+        ['Hold', 'The phone grid complete, crisp; the background softly defocused.'],
+        ['Light', 'The phone screen lights its surroundings; a soft key from the left at 40°; a Cyan rim on the phone edge.'],
+        ['Handover → 07 · Engrave', 'The dock tilts back until the phone lies face-up, <strong>remaining in sector 06</strong> (readable from overhead in the finale). Its base contact meets the hub-ring groove, which carries light into sector 07.'],
+      ],
+      typeRow: ['clamp(56px, 6.4vw, 124px)', [64, 24, 30, 34], 'Line 1 rises as the first post lands; "BRAND." completes at tile 12.', 'Zone moved right to keep 8% clearance from the phone at 85mm.'],
+      tags: [['demo', 'Posts, stories, calendar'], ['mech', 'Generic phone, tablet, dock, shuttle']],
+      zones: { hero: [34, 12, 28, 78, 'Phone hero (85mm)'], statement: [64, 24, 30, 34], plate: [6, 72, 24, 18] },
+      mobile: 'The phone faces the camera at 55% of the height; the tablet strip below; story cards omitted.' },
+
+    { id: 'digital-marketing-seo', k: 7, n: '07', name: 'Digital Marketing & SEO', role: 'Search, landing page and ads are the hero; structure supports them.', statement: ['BUILT TO', 'BE FOUND.'],
+      pace: [0.6, 0.8, 0.6], revised: true,
+      objects: [
+        ['Groove tree (engraved, supporting light 35%)', 'engr', 0, 0.02, 0.56, 0.52, 0, -0.001, 0, 'rect', 'engraving'],
+        ['Tablet on low stand, 20° (HERO): SERP → landing page', 'demo', 0.02, 0.08, 0.29, 0.17, 0, 0, 0.12, 'rect', '0.280 × 0.215 tablet'],
+        ['Ad proof: social 1:1 (100 × 100)', 'demo', -0.20, 0.33, 0.10, 0.10, -4, 0, 0.001, 'rect', '0.100 × 0.100'],
+        ['Ad proof: display 300×250 (120 × 100)', 'demo', -0.04, 0.38, 0.12, 0.10, 2, 0, 0.001, 'rect', '0.120 × 0.100'],
+        ['Ad proof: search text ad (140 × 60)', 'demo', 0.14, 0.36, 0.14, 0.06, 3, 0, 0.001, 'rect', '0.140 × 0.060'],
+      ],
+      cam: { yaw: 0, elev: 45, dist: 1.10, t: [0, 0.04, 0.18], lens: 50 },
+      spec: [
+        ['Hierarchy (new)', '<strong>Hero:</strong> the tablet, tilted 20° toward the camera on a low stand, showing the brand\'s search listing (title, description, sitelinks) on a generic search UI, then the landing page. <strong>Second:</strong> three ad proofs in a stepped row in the foreground. <strong>Support:</strong> the engraved site structure, lit at 35% intensity, thin, behind and around.'],
+        ['Camera', 'Moved from 70° overhead to a <strong>45° three-quarter</strong> view, so the screen reads and the proofs have depth.'],
+        ['Transform · Engrave', 'Light enters from the hub-ring groove (from the phone in 06) and flows outward through three levels of the tree: root → sections → pages.'],
+        ['Develop', 'The tablet shows the search results (0.4 screens), then scrolls to the landing page (0.4 screens). A narrow overhead spot moves with the groove light and reveals the three proofs in turn. No rankings, traffic, percentages or results.'],
+        ['Hold', 'The landing page on the tablet, the proofs lit, the structure softly glowing.'],
+        ['Handover → 08 · Unfold', 'A leaf groove crosses into sector 08 to the closed laptop there. The camera descends along it to 12°.'],
+      ],
+      typeRow: ['clamp(56px, 6.4vw, 124px)', [8, 16, 50, 16], 'Line 1 lights as the first tree level lights, line 2 with the second; characters left to right within each line.', 'Revision A paced characters to light travelling the opposite way. Now each line follows a tree level, so reading order is preserved.'],
+      tags: [['demo', 'Search listing, landing page, 3 ad proofs'], ['mech', 'Groove inlay, tablet, stand']],
+      zones: { hero: [32, 32, 62, 60, 'Tablet hero + proofs'], statement: [8, 16, 50, 16], plate: [6, 72, 24, 18] },
+      mobile: 'Camera at 60°; tablet fills the width; proofs as a row of two below.' },
+
+    { id: 'website-design-development', k: 8, n: '08', name: 'Website Design & Development', role: 'The website is the hero.', statement: ['OPEN', 'FOR BUSINESS.'],
+      pace: [0.5, 0.9, 0.6], revised: true,
+      objects: [
+        ['Laptop riser 300 × 240 × 120', 'mech', 0, 0, 0.30, 0.24, 0, 0, 0.12, 'rect', 'fixture (new)'],
+        ['Laptop 14" (HERO), lid 100°', 'demo', 0, 0, 0.31, 0.22, 0, 0.12, 0.34, 'rect', '0.310 × 0.220 base'],
+        ['Phone 2 on stand (mobile site)', 'demo', 0.27, 0.10, 0.08, 0.06, 0, 0, 0.16, 'rect', '0.072 × 0.150 phone'],
+        ['Wireframe acrylic 300 × 200 (after drawing aside)', 'demo', -0.14, -0.17, 0.30, 0.02, 0, 0, 0.21, 'rect', '0.300 × 0.200'],
+      ],
+      cam: { yaw: 10, elev: 12, dist: 0.70, t: [0, Math.round(LAP.aY * 1000) / 1000, Math.round(LAP.aZ * 1000) / 1000], lens: 50 },
+      spec: [
+        ['Transform · Unfold', `The closed laptop (it started in 08, lid down, carrying the page glyph) opens to <strong>${LAP.lidDeg}°</strong> on a ${LAP.riserH * 1000} mm riser. <strong>Revision C geometry</strong>, from the hinge (y ${LAP.hingeY.toFixed(3)}, z ${LAP.hingeZ.toFixed(3)}): the visible display centre is at <strong>y ${LAP.aY.toFixed(3)}, z ${LAP.aZ.toFixed(3)}</strong>, and the website hero area centre (the match target) is at <strong>y ${LAP.hY.toFixed(3)}, z ${LAP.hZ.toFixed(3)}</strong>. Revision B's y 0.238 / z −0.128 was the lid's geometric midpoint on a 15 mm base, not the visible screen.`],
+        ['Develop', 'The site scrolls home → product → checkout inside the screen. The wireframe acrylic draws <strong>120 mm</strong> aside (was 220, which would leave the sector). The phone shows the mobile version in step.'],
+        ['Hold', 'Checkout on the laptop, mobile view on the phone.'],
+        ['Light', 'Screen glow as the key on the deck; a soft key from the left; a Cyan rim on the lid and phone.'],
+        ['Handover → 09 · Reveal', 'The site scrolls back to its hero. The camera moves to the calculated match point (section 7) and the hall lights come up behind.'],
+      ],
+      typeRow: ['clamp(60px, 7vw, 136px)', [6, 22, 28, 34], 'The "OPEN" mask height follows the lid angle (0–100°); "FOR BUSINESS." rises with the product page.', 'Lid range updated to 100°.'],
+      tags: [['demo', 'Website, wireframe, mobile site'], ['mech', 'Generic laptop, riser, phone stand']],
+      zones: { hero: [36, 12, 58, 76, 'Laptop screen, phone right'], statement: [6, 22, 28, 34], plate: [6, 72, 24, 18] },
+      mobile: 'The phone with the mobile site leads; the laptop is behind, cropped at the left.' },
+
+    { id: 'advertising-campaigns', k: 9, n: '09', name: 'Advertising & Campaigns', role: 'The billboard is the hero; every format of one campaign, in one composition.', statement: ['IDENTITY', 'INTO IMPACT.'],
+      pace: [0.9, 0.9, 0.7], revised: true,
+      objects: [
+        ['Magazine, open to the ad (A4 spread)', 'demo', 0.02, 0.12, 0.42, 0.297, 5, 0, 0.006, 'rect', '0.420 × 0.297'],
+        ['Phone 3 on stand (social ad)', 'demo', -0.27, 0.05, 0.08, 0.06, 0, 0, 0.16, 'rect', '0.072 × 0.150 phone'],
+      ],
+      cam: null,
+      spec: [
+        ['Transform · Reveal', 'At the match point the website hero exactly covers the billboard (section 7). The camera pulls back along the same line; the billboard emerges around the shrinking screen as the four hall fixtures come up one by one. Crossing the plate rim, the camera clears the bezel by 6 cm.'],
+        ['Develop', 'The camera cranes from −0.21 m to 0.80 m at r 3.2 m. The shelter light box switches on; the display shows the campaign as a static frame; the magazine turns to its ad; the phone shows the social ad.'],
+        ['Hold composition', '<strong>Hero:</strong> the billboard, upper-centre, 34% of the frame width and the brightest element. <strong>Flanks:</strong> the shelter at 21° left and the display at 21° right, each about 6% of width. <strong>Foreground:</strong> the magazine and the social-ad phone on the plate, lower-left. One campaign across five formats.'],
+        ['Light', 'Near-dark navy ambient; 5000K billboard lamps; the shelter backlight; the display glow; plate rim Cyan; floor reflections.'],
+        ['Handover → Finale · Align', 'The camera rises and moves inward over the plate; the hall dims to 20%; the billboard leaves the top of frame.'],
+      ],
+      typeRow: ['clamp(56px, 6.4vw, 124px)', [69, 12, 28, 22], 'One word per hall fixture; tracking opens −0.01 → +0.04em during the crane.', 'Moved from the left to the top-right, below the progress rail: the left now holds the shelter and the foreground formats. Max size 124 px so it stays secondary to the billboard.'],
+      tags: [['demo', 'Billboard, shelter, display, magazine, social ad'], ['mech', 'Hall, structures, devices']],
+      zones: { hero: [33, 16, 34, 26, 'Billboard (hero)'], statement: [69, 12, 28, 22], plate: [6, 74, 24, 16], extra: [[25, 34, 8, 18, 'Shelter'], [67, 41, 8, 8, 'Display'], [22, 66, 18, 14, 'Magazine + social ad']] },
+      mobile: 'Revised in C: the billboard is the hero. Develop part 1 frames the magazine and social ad close up (camera on the billboard–magazine line); Develop part 2 cranes back to a hold at r 7.0 m, 16mm, where the billboard spans 58% of the width in the upper work band, the shelter and display hold the left and right edges, and the plate with the desk formats sits small below. Statement in the lower panel above the service plate. Full projection in section 7.' },
+
+    { id: 'finale', k: 10, n: 'F', name: 'The complete ecosystem', role: 'All nine services as one composition, around the unchanged WDE logo.', statement: ["LET'S CREATE", 'SOMETHING THAT MOVES.'],
+      pace: [0.7, 0.5, 0.8], objects: [], cam: null,
+      spec: [
+        ['Align (0.7 screens)', 'The camera rises to (0, 5.40, 0), 35mm, up = +Z (01 at twelve o\'clock, then clockwise). The inner ring\'s single 40° rotation aligns its marks with the bezel; indices light 01 → 09.'],
+        ['Iris (0.5 screens)', `The iris opens; the movement is lit through the cut-outs. The header logo travels to the hub and scales uniformly to <strong>${LG(320)}</strong> on desktop: face-on DOM, inside the 0.80 m clear zone (194 px radius). The descriptor sits under it as HTML text, Sirius 14 px.`],
+        ['Hold (0.8 screens)', 'Every sector holds its work at true size, as validated in section 1. Rendering stops; normal page scroll continues to the footer.'],
+        ['Composition', 'Nothing inside r 0.80 m, so the logo and descriptor never overlap the work. The tallest items (02 plaque, 05 layers, 08 laptop) cast no shadow toward the hub under the overhead key.'],
+        ['CTA', '<strong>LET\'S CREATE SOMETHING THAT MOVES.</strong> as an h2 in the headline light; no link until the contact page exists. The service links are listed in HTML below the stage.'],
+      ],
+      typeRow: ['clamp(48px, 5.4vw, 104px)', [18, 3, 64, 12], 'Line-by-line mask reveal while the iris opens.', 'Size capped at 104 px so the CTA doesn\'t compete with the logo.'],
+      tags: [['real', 'WDE logo, 320 px, face-on'], ['demo', 'All sectors\' work'], ['mech', 'Plate, ring, iris']],
+      zones: { header: 'hub', hero: [22, 17, 56, 82, 'Whole plate overhead'], statement: [18, 3, 64, 12] },
+      mobile: `Plate at 135 px/m; logo ${LG(192)} at the hub, fitting the 104 px clear radius; descriptor, CTA and service links in the HTML panel below.` },
+  ];
+
+  // ── DERIVED: PACING ──────────────────────────────────────
+  const scr = SCENES.map((s) => s.pace.reduce((a, b) => a + b, 0));
+  const TOTAL = scr.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  SCENES.forEach((s, i) => { s.start = acc; s.end = acc + scr[i]; acc = s.end; s.p0 = (s.start / TOTAL) * 100; s.p1 = (s.end / TOTAL) * 100; s.hold0 = ((s.end - s.pace[2]) / TOTAL) * 100; });
+  const layoutTotal = (fac) => SCENES.reduce((a, s) => a + (s.pace[0] + s.pace[1]) * fac + s.pace[2], 0);
+
+  // ── DERIVED: VALIDATION ──────────────────────────────────
+  function corners([, , x, z, w, d, rot, , , shape]) {
+    if (shape === 'circle') return Array.from({ length: 24 }, (_, i) => [x + (w / 2) * Math.cos((i * Math.PI) / 12), z + (w / 2) * Math.sin((i * Math.PI) / 12)]);
+    const a = rad(rot), c = Math.cos(a), s = Math.sin(a);
+    return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c]);
+  }
+  function overlap(A, B) {
+    const axes = (P) => P.map((p, i) => { const q = P[(i + 1) % P.length]; return [-(q[1] - p[1]), q[0] - p[0]]; });
+    for (const ax of [...axes(A), ...axes(B)]) {
+      const pa = A.map((p) => p[0] * ax[0] + p[1] * ax[1]), pb = B.map((p) => p[0] * ax[0] + p[1] * ax[1]);
+      if (Math.max(...pa) <= Math.min(...pb) + 1e-6 || Math.max(...pb) <= Math.min(...pa) + 1e-6) return false;
+    }
+    return true;
+  }
+  const VAL = []; let conflicts = 0, stacks = 0, checked = 0;
+  for (const sc of SCENES) {
+    sc.objects.forEach((o, i) => {
+      const P = corners(o);
+      const rs = P.map(([x, z]) => Math.hypot(x, WR + z)), th = P.map(([x, z]) => Math.abs(deg(Math.atan2(x, WR + z))));
+      const rmin = Math.min(...rs), rmax = Math.max(...rs), tmax = Math.max(...th);
+      const probs = [], notes = [];
+      if (o[1] !== 'engr' || true) {
+        if (rmin < RMIN - 1e-6) probs.push(`inside hub clear zone (r ${f2(rmin)})`);
+        if (rmax > RMAX + 1e-6) probs.push(`beyond usable edge (r ${f2(rmax)})`);
+        if (tmax > HALF + 1e-6) probs.push(`crosses sector boundary (${tmax.toFixed(1)}°)`);
+      }
+      sc.objects.forEach((p, j) => {
+        if (j === i || !overlap(P, corners(p))) return;
+        const yi = Math.min(o[8], p[8]) - Math.max(o[7], p[7]);
+        if (yi > 0.0005) { if (j > i) probs.push(`collides with #${j + 1}`); }
+        else if (o[1] !== 'mech' && p[1] !== 'mech' && o[1] !== 'engr' && p[1] !== 'engr' && j > i) notes.push(`stacked with #${j + 1}`);
+      });
+      checked++; conflicts += probs.length ? 1 : 0; stacks += notes.length;
+      VAL.push({ sc, i, o, rmin, rmax, tmax, probs, notes });
+    });
+  }
+  window.__validation = { conflicts, stacks, checked, total: TOTAL };
+
+  // ── DERIVED: CAMERA ──────────────────────────────────────
+  function camWorld(sc) {
+    const c = sc.cam; const hd = c.dist * Math.cos(rad(c.elev));
+    const lx = c.t[0] + hd * Math.sin(rad(c.yaw)), lz = c.t[2] + hd * Math.cos(rad(c.yaw));
+    const [X, Z] = toWorld(sc.k, lx, lz); return { lx, lz, X, Z, Y: c.t[1] + c.dist * Math.sin(rad(c.elev)) };
+  }
+
+  // ── DERIVED: 08 → 09 MATCH ───────────────────────────────
+  const A8 = 80; // sector 08 azimuth (−280° ≡ 80°)
+  // Revision C: the match target is the website hero area's centre on the real lid geometry (LAP), not a nominal value.
+  const screenR = WR + LAP.hZ, screenY = LAP.hY, heroW = LAP.heroW, bbW = 6.10, bbH = 3.05, bbDist = 9.0, bbY = 2.20;
+  const D = bbDist + screenR, ratio = bbW / heroW, d1 = D / (ratio - 1);
+  const slope = (bbY - screenY) / D;
+  const camR = screenR + d1, camY = screenY - d1 * slope;
+  const hFovMatch = 2 * Math.atan((heroW / 0.55) / 2 / d1);
+  const vFovMatch = 2 * Math.atan(Math.tan(hFovMatch / 2) * 9 / 16);
+  const lensMatch = 12 / Math.tan(vFovMatch / 2);
+  const rimY = screenY - (PLATE - screenR) * slope;
+  const pullR = 3.2, pullY0 = screenY - (pullR - screenR) * slope;
+  // Camera model (same as the three.js setup in section 7): vertical FOV = 2·atan(12 mm / f), set directly on camera.fov;
+  // horizontal FOV follows from the canvas aspect. Yaw then pitch, no roll (rotation order 'YXZ').
+  const FILM_H = 24; // mm, fitted to the canvas height at every aspect
+  const lensToVFov = (f) => 2 * Math.atan(FILM_H / 2 / f);
+  // 09 hold
+  const c9 = { r: 3.2, y: 0.80, pitch: -5, lens: 24 }; const vF9 = lensToVFov(c9.lens) / 2, hF9 = Math.atan(Math.tan(vF9) * 16 / 9);
+  const [r80x, r80z] = rhat(A8), [x80x, x80z] = xhat(A8);
+  const cam9 = [c9.r * r80x, c9.r * r80z];
+  const bb = [-bbDist * r80x, -bbDist * r80z];
+  const fwd = [-r80x, -r80z];
+  function inFrame9(P, y, label) {
+    const v = [P[0] - cam9[0], P[1] - cam9[1]], depth = v[0] * fwd[0] + v[1] * fwd[1], lat = v[0] * x80x + v[1] * x80z;
+    const hAng = deg(Math.atan2(lat, depth)), vAng = deg(Math.atan2(y - c9.y, Math.hypot(v[0], v[1]))) - c9.pitch;
+    const ok = Math.abs(hAng) <= deg(hF9) && Math.abs(vAng) <= deg(vF9);
+    return [label, `${hAng >= 0 ? '+' : ''}${hAng.toFixed(1)}° horizontal, ${vAng >= 0 ? '+' : ''}${vAng.toFixed(1)}° vertical`, ok];
+  }
+  const shelter = [bb[0] - 4.2 * x80x + 1.0 * r80x, bb[1] - 4.2 * x80z + 1.0 * r80z];
+  const display = [bb[0] + 4.2 * x80x + 1.0 * r80x, bb[1] + 4.2 * x80z + 1.0 * r80z];
+  const mag = toWorld(9, 0.02, 0.12), ph3 = toWorld(9, -0.27, 0.05);
+  const bbDistCam = Math.hypot(bb[0] - cam9[0], bb[1] - cam9[1]);
+  const lineDeg = deg(Math.atan(slope)), offAxis = (LAP.lidDeg - 90) + lineDeg, vScale = Math.cos(rad(offAxis));
+  const TRANS = [
+    ['Hinge axis (local)', `y ${LAP.hingeY.toFixed(3)} m = riser ${LAP.riserH.toFixed(3)} + base ${LAP.baseT.toFixed(3)}; z ${LAP.hingeZ.toFixed(3)} m (5 mm inside the base's rear edge)`, true],
+    ['Lid', `${LAP.lidDeg}° from closed, so it leans back ${LAP.lidDeg - 90}° and the screen faces ${LAP.lidDeg - 90}° upward; lid ${LAP.lidH * 1000} mm, display area ${LAP.activeW * 1000} × ${LAP.activeH * 1000} mm starting ${LAP.bezelBottom * 1000} mm above the hinge; front face ${LAP.lidT * 500} mm in front of the hinge axis`, true],
+    ['Visible display centre (local)', `${(LAP.sActive * 1000).toFixed(1)} mm up the lid → y ${LAP.aY.toFixed(4)} m, z ${LAP.aZ.toFixed(4)} m`, true],
+    ['Website hero area centre (match target)', `hero ${LAP.heroW * 1000} × ${LAP.heroH * 1000} mm below a ${LAP.navH * 1000} mm nav bar, ${(LAP.sHero * 1000).toFixed(1)} mm up the lid → y ${LAP.hY.toFixed(4)} m, z ${LAP.hZ.toFixed(4)} m`, true],
+    ['Revision B value (superseded)', `y 0.238, z −0.128: the lid's geometric midpoint on a 15 mm base, not the visible screen. Differences: ${((LAP.hY - 0.238) * 1000).toFixed(1)} mm in y, ${((LAP.hZ + 0.128) * 1000).toFixed(1)} mm in z`, 'note'],
+    ['Match target (world)', `r ${screenR.toFixed(4)} m on the 80° axis, y ${screenY.toFixed(4)} m`, true],
+    ['Billboard centre', `${bbDist.toFixed(1)} m from plate centre on the opposite side of the same axis, y ${f2(bbY)} m (bottom ${f2(bbY - bbH / 2)} m above plate top)`, true],
+    ['Size ratio billboard / website hero', `${bbW} / ${heroW} = ${ratio.toFixed(2)}`, true],
+    ['Match distance from screen', `d = D / (ratio − 1) = ${D.toFixed(3)} / ${(ratio - 1).toFixed(3)} = ${d1.toFixed(4)} m (Revision B: 0.513)`, true],
+    ['Match camera position', `r ${camR.toFixed(4)} m (over the plate; bezel starts at 1.70), y ${camY.toFixed(4)} m, looking up ${lineDeg.toFixed(2)}°`, camR < 1.70 && camY > 0.05],
+    ['Viewing angle on the screen at the match', `screen faces +${LAP.lidDeg - 90}°, camera looks up ${lineDeg.toFixed(1)}° → ${offAxis.toFixed(1)}° off-axis. Widths and centres coincide exactly; the hero area appears ${((1 - vScale) * 100).toFixed(1)}% shorter than the billboard (vertical scale ${vScale.toFixed(3)}). Kept as approved; the hall lights rise through this moment. Optional: a 90° lid would reduce this to ${((1 - Math.cos(rad(lineDeg))) * 100).toFixed(1)}%.`, 'note'],
+    ['Lens at match (hero = 55% of width)', `≈ ${Math.round(lensMatch)} mm (on the way from 50 to 24 mm)`, true],
+    ['Bezel clearance crossing the rim', `camera y at r 1.80 = ${rimY.toFixed(3)} m above the plate top (bezel 4 mm)`, rimY > 0.03],
+    ['Pull-back end before crane', `r ${pullR} m, y ${pullY0.toFixed(2)} m (over the hall floor at −0.75)`, pullY0 > -0.70],
+    ['09 hold camera', `r ${c9.r} m on the 80° axis, y ${c9.y} m, pitch ${c9.pitch}°, ${c9.lens}mm (vFOV ${(2 * deg(vF9)).toFixed(1)}°, hFOV ${(2 * deg(hF9)).toFixed(1)}°)`, true],
+    ['Billboard width in frame', `${(deg(bbW / bbDistCam)).toFixed(1)}° of ${(2 * deg(hF9)).toFixed(1)}° = ${((deg(bbW / bbDistCam) / (2 * deg(hF9))) * 100).toFixed(0)}% (hero)`, true],
+    inFrame9(bb, bbY + bbH / 2, 'Billboard top edge'),
+    inFrame9(bb, bbY - bbH / 2, 'Billboard bottom edge'),
+    inFrame9(shelter, 0.55, 'Shelter panel centre'),
+    inFrame9(display, 0.85, 'Display centre'),
+    inFrame9(mag, 0.0, 'Magazine (sector 09)'),
+    inFrame9(ph3, 0.08, 'Social-ad phone (sector 09)'),
+  ];
+  window.__transition = TRANS.map((r) => r[2] !== false);
+
+  // ── DERIVED: SCENE 09 ON MOBILE (portrait projection, Revision C) ──
+  const MOB = { aspect: 390 / 844, lens: 16, bandTop: 0.16, bandBottom: 0.58 };
+  // Camera model: see lensToVFov (defined with the 09 hold below).
+  function portraitCam(C, toward, pitch, aspect = MOB.aspect, vFov = lensToVFov(MOB.lens)) {
+    const d = [toward[0] - C[0], toward[1] - C[2]], Ld = Math.hypot(...d), fh = [d[0] / Ld, d[1] / Ld], p = rad(pitch);
+    const fv = [fh[0] * Math.cos(p), Math.sin(p), fh[1] * Math.cos(p)], up = [-fh[0] * Math.sin(p), Math.cos(p), -fh[1] * Math.sin(p)], rt = [-fh[1], 0, fh[0]];
+    const vF = vFov, hF = 2 * Math.atan(Math.tan(vF / 2) * aspect);
+    const proj = (P) => { const v = [P[0] - C[0], P[1] - C[1], P[2] - C[2]], zc = v[0] * fv[0] + v[1] * fv[1] + v[2] * fv[2], xc = v[0] * rt[0] + v[2] * rt[2], yc = v[0] * up[0] + v[1] * up[1] + v[2] * up[2]; return [0.5 + xc / (zc * 2 * Math.tan(hF / 2)), 0.5 - yc / (zc * 2 * Math.tan(vF / 2))]; };
+    const rectOf = (cx, cz, cy, halfW, halfH, along) => { const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => proj([cx + a * halfW * along[0], cy + b * halfH, cz + a * halfW * along[1]])); const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
+    return { proj, rectOf, hF: deg(hF), vF: deg(vF) };
+  }
+  const t9 = [Math.cos(rad(-320)), -Math.sin(rad(-320))];
+  const build09 = (aspect = MOB.aspect, vFov = lensToVFov(MOB.lens)) => {
+    // Hold: on the sector-08 axis, behind C9
+    const H = { r: 7.0, y: 1.5, pitch: -13 };
+    const CH = [H.r * r80x, H.y, H.r * r80z];
+    const ph = portraitCam(CH, bb, H.pitch, aspect, vFov);
+    const items = {
+      Billboard: ph.rectOf(bb[0], bb[1], bbY, bbW / 2, bbH / 2, [x80x, x80z]),
+      Shelter: ph.rectOf(shelter[0], shelter[1], 0.55, 0.6, 0.9, [x80x, x80z]),
+      Display: ph.rectOf(display[0], display[1], 0.85, 0.605, 0.34, [x80x, x80z]),
+      Magazine: ph.rectOf(mag[0], mag[1], 0.003, 0.21, 0.003, t9),
+      'Social-ad phone': ph.rectOf(ph3[0], ph3[1], 0.08, 0.036, 0.075, t9),
+    };
+    // Develop part 1: on the line from the billboard through the magazine, 1.25 m behind the magazine
+    const u = [mag[0] - bb[0], mag[1] - bb[1]], Lu = Math.hypot(...u), un = [u[0] / Lu, u[1] / Lu];
+    const CA = [mag[0] + 1.25 * un[0], 0.5, mag[1] + 1.25 * un[1]];
+    const P1 = -24; // pitch chosen so the open magazine stays inside the 16–58% work band with margin
+    const pa = portraitCam(CA, bb, P1, aspect, vFov);
+    const close = {
+      Billboard: pa.rectOf(bb[0], bb[1], bbY, bbW / 2, bbH / 2, [x80x, x80z]),
+      Magazine: pa.rectOf(mag[0], mag[1], 0.003, 0.21, 0.149, t9),
+      'Social-ad phone': pa.rectOf(ph3[0], ph3[1], 0.08, 0.036, 0.075, t9),
+    };
+    return { H, CH, ph, items, CA, pa, close, P1 };
+  };
+  const MOB09 = build09(); // reference canvas 390 × 844
+  const inBand = (r) => r[1] >= MOB.bandTop - 1e-6 && r[1] + r[3] <= MOB.bandBottom + 1e-6;
+  const inFrameX = (r) => r[0] >= -1e-6 && r[0] + r[2] <= 1 + 1e-6;
+  const pct = (r) => `x ${(r[0] * 100).toFixed(1)}–${((r[0] + r[2]) * 100).toFixed(1)}%, y ${(r[1] * 100).toFixed(1)}–${((r[1] + r[3]) * 100).toFixed(1)}%`;
+  const hi = MOB09.items, widest = Object.entries(hi).sort((a, b) => b[1][2] * b[1][3] - a[1][2] * a[1][3])[0][0];
+  const M09 = [
+    ['Hold camera', `r ${MOB09.H.r} m on the 80° axis (hall), y ${MOB09.H.y} m, pitch ${MOB09.H.pitch}°, ${MOB.lens}mm portrait (vFOV ${MOB09.ph.vF.toFixed(1)}°, hFOV ${MOB09.ph.hF.toFixed(1)}°)`, true],
+    ['Billboard (hero)', `${pct(hi.Billboard)} · ${(hi.Billboard[2] * 100).toFixed(0)}% of width, the largest element by ${(hi.Billboard[2] * hi.Billboard[3] / Math.max(...Object.entries(hi).filter(([k]) => k !== 'Billboard').map(([, r]) => r[2] * r[3]))).toFixed(1)}× area`, widest === 'Billboard' && hi.Billboard[2] >= 0.5 && inBand(hi.Billboard) && inFrameX(hi.Billboard)],
+    ['Shelter (left flank)', pct(hi.Shelter), inFrameX(hi.Shelter) && inBand(hi.Shelter)],
+    ['Display (right flank)', pct(hi.Display), inFrameX(hi.Display) && inBand(hi.Display)],
+    ['Magazine (foreground, small)', pct(hi.Magazine) + ' · lies flat, reads as a lit sheet at this distance', inFrameX(hi.Magazine) && inBand(hi.Magazine)],
+    ['Social-ad phone (foreground, small)', pct(hi['Social-ad phone']), inFrameX(hi['Social-ad phone']) && inBand(hi['Social-ad phone'])],
+    ['Header zone (0–16%) and lower panel (58–100%)', 'No hold element enters either; statement and service plate sit in the panel', Object.values(hi).every(inBand)],
+    ['Develop part 1 camera', `on the billboard–magazine line, 1.25 m behind the magazine: r ${Math.hypot(MOB09.CA[0], MOB09.CA[2]).toFixed(2)} m, azimuth ${deg(Math.atan2(MOB09.CA[0], MOB09.CA[2])).toFixed(0)}°, y 0.5 m, pitch ${MOB09.P1}°, ${MOB.lens}mm`, true],
+    ['Part 1: magazine', pct(MOB09.close.Magazine) + ' · page turns to the ad here', inBand(MOB09.close.Magazine) && inFrameX(MOB09.close.Magazine)],
+    ['Part 1: social-ad phone', pct(MOB09.close['Social-ad phone']), inBand(MOB09.close['Social-ad phone']) && inFrameX(MOB09.close['Social-ad phone'])],
+    ['Part 1: billboard', pct(MOB09.close.Billboard) + ' · glowing above, partly behind the header scrim; not the hold', 'note'],
+    ['Develop part 2', 'Crane back and up along the line, then swing onto the 80° axis to the hold (0.45 screens of the 0.9 Develop)', true],
+  ];
+  window.__mobile09 = M09.map((r) => r[2] !== false);
+
+  // ── DERIVED: CAMERA MODEL (three.js PerspectiveCamera, verified) ──
+  const fails09 = (F) => { const h = F.items, w = Object.entries(h).sort((a, b) => b[1][2] * b[1][3] - a[1][2] * a[1][3])[0][0]; const out = [];
+    if (!(w === 'Billboard' && h.Billboard[2] >= 0.5 && inBand(h.Billboard) && inFrameX(h.Billboard))) out.push(`billboard ${(h.Billboard[2] * 100).toFixed(1)}% wide (rule ≥ 50%)`);
+    for (const k of ['Shelter', 'Display', 'Magazine', 'Social-ad phone']) if (!(inBand(h[k]) && inFrameX(h[k]))) out.push(k.toLowerCase() + ' outside band');
+    for (const k of ['Magazine', 'Social-ad phone']) if (!(inBand(F.close[k]) && inFrameX(F.close[k]))) out.push(`part 1 ${k.toLowerCase()} to y ${((F.close[k][1] + F.close[k][3]) * 100).toFixed(1)}%`);
+    return out; };
+  const vRef = lensToVFov(MOB.lens), hRef = 2 * Math.atan(Math.tan(vRef / 2) * MOB.aspect);
+  const threeDefault = 2 * Math.atan(0.5 * 35 / MOB.lens); // setFocalLength() with filmGauge 35: film height = gauge when aspect < 1
+  // Mobile portrait rule (approved): hold the horizontal FOV of the reference canvas; below aspect A_MAX the vertical FOV stops shrinking.
+  const A_REF = MOB.aspect;
+  const A_MAX = (() => { let lo = A_REF, hi = 1; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2, v = 2 * Math.atan(Math.tan(vRef / 2) * A_REF / m); (fails09(build09(m, v)).length ? (hi = m) : (lo = m)); } return Math.floor(lo * 1000) / 1000; })();
+  const portraitVFov = (f, a) => 2 * Math.atan(Math.tan(lensToVFov(f) / 2) * A_REF / Math.min(a, A_MAX));
+  const W50 = A_MAX * MOB09.items.Billboard[2] / 0.5; // aspect where the held-height frame drops the billboard to 50% width
+  const sens = (w, hgt) => { const a = w / hgt, v = portraitVFov(MOB.lens, a), F = build09(a, v), fl = fails09(F), bw = F.items.Billboard[2];
+    const area = bw * F.items.Billboard[3] / Math.max(...Object.entries(F.items).filter(([n]) => n !== 'Billboard').map(([, r]) => r[2] * r[3]));
+    return [`${w} × ${hgt} (aspect ${a.toFixed(3)})`, `vFOV ${deg(v).toFixed(1)}°, hFOV ${deg(2 * Math.atan(Math.tan(v / 2) * a)).toFixed(1)}° · billboard ${(bw * 100).toFixed(1)}% wide, ${area.toFixed(1)}× the next element · ${fl.length ? 'beyond the limit: ' + fl.join('; ') + '. Still the hero by area, and every element stays in its band' : 'all 12 checks pass'}`, fl.length ? 'note' : true]; };
+  const CAM = [
+    ['Lens convention', `Focal lengths in this plan are labels for a <b>vertical</b> field of view: vFOV = 2·atan(${FILM_H / 2} mm / f), i.e. a ${FILM_H} mm film height fitted to the canvas height at every aspect (the short side of 35 mm-format 36 × ${FILM_H}). Horizontal FOV follows from the aspect: hFOV = 2·atan(tan(vFOV/2) × aspect). This is three.js's native behaviour: <code>camera.fov</code> is vertical and stays fixed when the aspect changes.`, true],
+    ['three.js setup', `<code>camera.fov = 2·atan(12 / f)</code> in degrees, set directly (desktop and tablet); on the mobile path in portrait, <code>camera.fov</code> = the portrait rule below; <code>camera.aspect = canvas.clientWidth / canvas.clientHeight</code>, then <code>updateProjectionMatrix()</code> on every resize. <code>zoom</code> 1, <code>filmOffset</code> 0, no view offset. Orientation: <code>rotation.order = 'YXZ'</code>, yaw then pitch, no roll (equivalent to <code>lookAt</code> with up +Y). Do not use <code>setFocalLength()</code> or <code>filmGauge</code>: they fit the gauge to the canvas <em>width</em> in landscape and to the <em>height</em> in portrait, which isn't this model.`, true],
+    ['Mobile 09 reference canvas', `390 × 844 CSS px, aspect ${MOB.aspect.toFixed(4)} · film used ${(FILM_H * MOB.aspect).toFixed(2)} × ${FILM_H.toFixed(2)} mm · ${MOB.lens}mm → <b>vFOV ${deg(vRef).toFixed(2)}°, hFOV ${deg(hRef).toFixed(2)}°</b>`, true],
+    ['What "16mm" means in portrait', `A vertical-fit label, not a full-frame 16mm held in portrait (that would be ${deg(2 * Math.atan(18 / MOB.lens)).toFixed(1)}° vertical). The same frame is a ${(18 / Math.tan(vRef / 2)).toFixed(0)}mm lens on a rotated 36 × 24 body, cropped to the canvas. The degrees above are the source of truth.`, 'note'],
+    ['If built with setFocalLength(16)', `With three.js's default filmGauge 35 in portrait: vFOV ${deg(threeDefault).toFixed(1)}° instead of ${deg(vRef).toFixed(1)}°; the billboard would shrink to ${(build09(MOB.aspect, threeDefault).items.Billboard[2] * 100).toFixed(1)}% of the width. This is why the FOV is set directly.`, 'note'],
+    ['Desktop scenes, same model', `e.g. 09 hold: 24mm → vFOV ${(2 * deg(vF9)).toFixed(2)}°, hFOV ${(2 * deg(hF9)).toFixed(1)}° at 16:9 (setFocalLength(24) would give ${deg(2 * Math.atan(0.5 * 35 / (16 / 9) / 24)).toFixed(1)}°). All six hold points re-checked as a true frustum in three.js: inside.`, true],
+    ['Verified against three.js', `Every mobile 09 rectangle (5 in the hold, 3 in part 1) was rebuilt with three@0.187 <code>PerspectiveCamera</code> + <code>Vector3.project()</code> using the setup above: largest difference 4 × 10⁻¹⁴ % of the frame, and the same 12/12 results. The portrait rule was checked the same way at 390 × 1000, 390 × 720, 390 × 664 and 375 × 548: at most 6 × 10⁻¹⁴ %. The diagrams and checks use this exact model.`, true],
+    ['Mobile portrait rule (&lt; 768 px)', `<b>Hold the horizontal FOV.</b> vFOV = 2·atan(tan(vFOV<sub>f</sub>/2) × ${A_REF.toFixed(4)} / min(aspect, ${A_MAX.toFixed(3)})), where vFOV<sub>f</sub> = 2·atan(12 / f). At the 390 × 844 reference this is exactly the lens value; on shorter canvases the width stays fixed (16mm: hFOV ${deg(hRef).toFixed(2)}°) and the frame loses height instead. Below aspect ${A_MAX.toFixed(3)} (390 × ${Math.ceil(390 / A_MAX)}) the vertical FOV stops shrinking (16mm: ${deg(portraitVFov(MOB.lens, 1)).toFixed(1)}°), because a smaller value would push the close-up magazine past the 58% band edge. ${A_MAX.toFixed(3)} is computed from the 12 checks, not chosen.`, true],
+    ['Where the rule holds', `All 12 checks pass for portrait canvases up to aspect ${W50.toFixed(3)} (about 390 × ${Math.floor(390 / W50)}). Shorter than that, the billboard is narrower than half the width but remains the largest element by ${(() => { const F = build09(0.7, portraitVFov(MOB.lens, 0.7)); return (F.items.Billboard[2] * F.items.Billboard[3] / Math.max(...['Shelter', 'Display', 'Magazine', 'Social-ad phone'].map((k) => F.items[k][2] * F.items[k][3]))).toFixed(1); })()}× and nothing leaves its band.`, true],
+    sens(390, 1000), sens(390, 844), sens(390, 760), sens(390, 720), sens(390, 664), sens(412, 780), sens(375, 548),
+  ];
+  window.__camModel = CAM.map((r) => r[2] !== false);
+  const LOGO = [['Opening at rest', 'Desktop', 360, 'HTML text, Sirius 18 px, below the logo', 7], ['Header lockup', 'Desktop / tablet', 216, 'HTML text, Sirius 12 px, beside the logo', 7], ['Header lockup', 'Mobile (≥2×)', 192, 'HTML text, Sirius 11 px, beside the logo', 6.5], ['Finale at hub', 'Desktop', 320, 'HTML text, Sirius 14 px, under the logo', 7], ['Finale at hub', 'Mobile (≥2×)', 192, 'HTML text, 11 px, in the panel below the plate', 6.5], ['Revision A header (rejected)', 'Desktop', 120, 'HTML text, Sirius 11 px', 7]];
+
+  // ── RENDER: TABLES ───────────────────────────────────────
+  const $ = (id) => document.getElementById(id);
+  const tbody = (id, rows) => { const el = document.querySelector(`#${id} tbody`); if (el) el.innerHTML = rows.join(''); };
+  const td = (c, cls = '') => `<td${cls ? ` class="${cls}"` : ''}>${c}</td>`;
+
+  const sum = $('val-summary');
+  if (sum) sum.innerHTML = `<p class="label cyan">Result</p><p><strong>${checked} objects checked across nine sectors: ${conflicts} conflicts.</strong> ${stacks} intentional stacks (paper resting on paper, all with separate heights). Every corner lies within its sector between r ${RMIN.toFixed(2)} and ${RMAX.toFixed(2)} m. Because every object stays inside its own 40° sector, nothing can collide across sectors in the finale either.</p>`;
+  tbody('t-validation', VAL.map((v) => `<tr>${td(v.sc.n)}${td(v.i + 1)}${td(esc(v.o[0]))}${td(esc(v.o[10]))}${td(`${f2(v.rmin)}–${f2(v.rmax)}`)}${td(v.tmax.toFixed(1) + '°')}${td(`${v.o[7]}–${v.o[8]}`)}${v.probs.length ? td(esc(v.probs.join('; ')), 'bad') : td('Pass' + (v.notes.length ? ' · ' + esc(v.notes.join(', ')) : ''), 'ok')}</tr>`));
+
+  tbody('t-pacing', SCENES.map((s, i) => `<tr>${td(s.n + ' ' + esc(s.name))}${td(s.pace[0].toFixed(1))}${td(s.pace[1].toFixed(1))}${td(s.pace[2].toFixed(1))}${td(scr[i].toFixed(1))}${td(`${s.p0.toFixed(1)}–${s.p1.toFixed(1)}%`)}${s.pace[2] === 0 ? td('No hold (flows into 01)') : s.pace[2] >= 0.5 ? td('Yes · ' + s.pace[2].toFixed(1), 'ok') : td('No', 'bad')}${td(((s.pace[0] + s.pace[1]) * 0.92 + s.pace[2]).toFixed(2))}${td(((s.pace[0] + s.pace[1]) * 0.85 + s.pace[2]).toFixed(2))}</tr>`).concat([`<tr>${td('<strong>Total</strong>')}${td('')}${td('')}${td('')}${td(`<strong>${TOTAL.toFixed(1)}</strong>`)}${td('Journey section = ' + (TOTAL + 1).toFixed(1) + ' screens tall')}${td('All holds ≥ 0.6', 'ok')}${td(layoutTotal(0.92).toFixed(1))}${td(layoutTotal(0.85).toFixed(1))}</tr>`]));
+
+  tbody('t-type', SCENES.filter((s) => s.typeRow).map((s) => `<tr>${td(s.n)}${td(`<span style="font-family:var(--display);color:#fff;font-size:15px">${s.statement.map(esc).join(' ')}</span>`)}${td(s.typeRow[0])}${td(s.typeRow[1].join(', '))}${td(esc(s.typeRow[2]))}${td(esc(s.typeRow[3]))}</tr>`));
+
+  tbody('t-logo', LOGO.map(([m, l, w, d, min]) => { const st = w * STUDIO; return `<tr>${td(m)}${td(l)}${td(w + ' px')}${td(st.toFixed(1) + ' px')}${td((w * WEDO).toFixed(1) + ' px')}${td(d)}${st >= min ? td('Readable (≥ ' + min + ')', 'ok') : td('Too small (< ' + min + ')', 'bad')}</tr>`; }));
+
+  const verdict = (ok) => ok === 'note' ? td('Note') : ok ? td('Pass', 'ok') : td('Fail', 'bad');
+  tbody('t-transition', TRANS.map(([a, b, ok]) => `<tr>${td(a)}${td(esc(b))}${verdict(ok)}</tr>`));
+  tbody('t-m09', M09.map(([a, b, ok]) => `<tr>${td(a)}${td(esc(b))}${verdict(ok)}</tr>`));
+  tbody('t-cam', CAM.map(([a, b, ok]) => `<tr>${td(a)}${td(b)}${ok === false ? td('Open', 'bad') : verdict(ok)}</tr>`));
+  document.querySelectorAll && document.querySelectorAll('[data-logo]').forEach((el) => { el.textContent = LG(+el.dataset.logo); });
+  const CHG = [
+    ['Scene 08 → 09: true screen geometry.', `The match now targets the website hero area on the modelled lid: hinge at y ${LAP.hingeY.toFixed(3)} m, lid ${LAP.lidDeg}°, display centre y ${LAP.aY.toFixed(3)} / z ${LAP.aZ.toFixed(3)}, hero centre <b>y ${LAP.hY.toFixed(3)} / z ${LAP.hZ.toFixed(3)}</b>. Revision B's y 0.238 was the lid's geometric midpoint on a 15 mm base. Match recalculated: <b>${d1.toFixed(4)} m</b> from the screen (was 0.513), camera y ${camY.toFixed(3)} m, rim clearance ${(rimY * 100).toFixed(1)} cm (was 6.4). New note: the camera sees the screen ${offAxis.toFixed(1)}° off-axis, so the hero appears ${((1 - vScale) * 100).toFixed(1)}% shorter than the billboard; widths and centres still coincide exactly.`],
+    ['Scene 09 mobile: recomposed around the billboard.', `Hold at r ${MOB09.H.r} m, ${MOB.lens}mm portrait: the billboard spans <b>${(hi.Billboard[2] * 100).toFixed(0)}% of the width</b> in the upper work band, the shelter and display hold the left and right edges, and the plate with the desk formats sits small below. The magazine and social ad get a close-up in Develop part 1 first. Both frames are projected from the world data and checked (section 7).`],
+    ['Header logo figures corrected.', `Every logo figure is now generated from the measured ratios: the 216 px header gives <b>"STUDIO" ≈ ${(216 * STUDIO).toFixed(1)} px</b>. The "12 px" in Revision B was the separate CREATIVE MARKETING AGENCY text's font size, which sat next to the logo figures and read like one. It is now labelled as HTML text that isn't part of the logo, in the table and in every specification.`],
+    ['Camera model documented (projection unchanged).', `Focal lengths are vertical-fit labels: vFOV = 2·atan(12 mm / f), set directly on <code>camera.fov</code>. The scene 09 mobile frames were rebuilt with three.js's own camera and match to 4 × 10⁻¹⁴ % of the frame; 12/12 unchanged. On phones the mobile path <b>holds the horizontal FOV</b> (approved), with the vertical FOV stopping at the limit the checks allow; see "Camera model" in section 7.`],
+  ];
+  const cc = $('changes-c'); if (cc) cc.innerHTML = CHG.map(([a, b]) => `<li><b>${esc(a)}</b> ${b}</li>`).join('');
+
+  const camRows = SCENES.filter((s) => s.cam).map((s) => { const w = camWorld(s); return `<tr>${td(s.n + ' Hold')}${td(`${s.hold0.toFixed(1)}–${s.p1.toFixed(1)}%`)}${td(s.cam.yaw + '°')}${td(s.cam.elev + '°')}${td(s.cam.dist.toFixed(2) + ' m')}${td(`(${s.cam.t.map(f2).join(', ')})`)}${td(`(${f2(w.X)}, ${f2(w.Y)}, ${f2(w.Z)})`)}${td(s.cam.lens + 'mm')}</tr>`; });
+  tbody('t-camera', [`<tr>${td('00 Rest')}${td('0%')}${td('—')}${td('90°')}${td('4.20 m')}${td('hub')}${td('(0.00, 4.20, 0.00)')}${td('50mm')}</tr>`, ...camRows,
+    `<tr>${td('Match 08→09')}${td('≈ ' + ((SCENES[8].end + 0.3) / TOTAL * 100).toFixed(1) + '%')}${td('on axis')}${td('+' + deg(Math.atan(slope)).toFixed(1) + '° (up)')}${td(d1.toFixed(3) + ' m')}${td('screen centre')}${td(`(${f2(camR * r80x)}, ${f2(camY)}, ${f2(camR * r80z)})`)}${td(Math.round(lensMatch) + 'mm')}</tr>`,
+    `<tr>${td('09 Hold')}${td(`${SCENES[9].hold0.toFixed(1)}–${SCENES[9].p1.toFixed(1)}%`)}${td('on axis')}${td('pitch −5°')}${td(bbDistCam.toFixed(1) + ' m to billboard')}${td('billboard')}${td(`(${f2(cam9[0])}, ${c9.y.toFixed(2)}, ${f2(cam9[1])})`)}${td('24mm')}</tr>`,
+    `<tr>${td('Finale')}${td(`${SCENES[10].hold0.toFixed(1)}–100%`)}${td('—')}${td('90°')}${td('5.40 m')}${td('hub')}${td('(0.00, 5.40, 0.00)')}${td('35mm')}</tr>`]);
+
+  tbody('t-mobile', SCENES.map((s) => `<tr>${td(s.n + ' ' + esc(s.name))}${td(esc(s.mobile))}</tr>`));
+
+  const assetRows = SCENES.filter((s) => s.objects.length).map((s) => `<tr>${td(s.n + ' ' + esc(s.name))}${td(s.objects.filter((o) => o[1] === 'demo').map((o) => esc(o[0])).join('; '))}${td(s.objects.filter((o) => o[1] !== 'demo').map((o) => esc(o[0])).join('; ') || '—')}</tr>`);
+  assetRows.push(`<tr>${td('09 Hall')}${td('48-sheet 6.10 × 3.05; 6-sheet 1.2 × 1.8; 55" display frame 16:9')}${td('Hall 20 × 20 m, billboard structure, shelter, display stand, ceiling fixtures')}</tr>`);
+  assetRows.push(`<tr>${td('Removed')}${td('From 04: A3 poster, A4 tent card. From 01 (moved into the brand book): tone-of-voice card, applications sheet.')}${td('From 05: three extra free-standing boards (now one easel)')}</tr>`);
+  tbody('t-assets', assetRows);
+
+  // ── RENDER: DIAGRAMS ─────────────────────────────────────
+  function worldPlan() {
+    let s = rect(0, 0, 1600, 1060, { fill: C.mid });
+    const cx = 700, cy = 540, S = 150; // px per metre (hall compressed beyond 3.4 m)
+    const P = (X, Z) => [cx + X * S, cy + Z * S];
+    const far = (X, Z) => { const r = Math.hypot(X, Z), k = r > 3.4 ? (3.4 + (r - 3.4) * 0.12) / r : 1; return P(X * k, Z * k); };
+    s += rect(30, 30, 1210, 1000, { stroke: C.g, so: 0.15, extra: 'stroke-dasharray="6 8"' }) + caps(46, 56, 'Hall (20 × 20 m) · plan compressed beyond 3.4 m', { size: 12, fill: C.g, fo: 0.7 });
+    s += circ(cx, cy, PLATE * S, { fill: '#0B1428', stroke: C.g, so: 0.35, sw: 1.5 });
+    s += circ(cx, cy, 1.70 * S, { stroke: C.g, so: 0.25 });
+    s += circ(cx, cy, RMAX * S, { stroke: C.cy, so: 0.18, extra: 'stroke-dasharray="2 6"' }) + circ(cx, cy, RMIN * S, { stroke: C.cy, so: 0.35, extra: 'stroke-dasharray="2 6"' });
+    s += circ(cx, cy, HUB * S, { fill: '#030509', stroke: C.cy, so: 0.6, sw: 1.5 });
+    for (let k = 1; k <= 9; k++) {
+      const a = az(k), [bx, bz] = rhat(a + 20);
+      s += ln(cx + RMIN * S * bx, cy + RMIN * S * bz, cx + PLATE * S * bx, cy + PLATE * S * bz, C.g, { so: 0.22 });
+      const [nx, nz] = rhat(a);
+      s += caps(cx + 1.75 * S * nx, cy + 1.75 * S * nz + 5, String(k).padStart(2, '0'), { size: 15, anchor: 'middle', fill: C.cy });
+      // object footprints in world
+      const sc = SCENES.find((q) => q.k === k);
+      sc.objects.forEach((o) => {
+        const Q = corners(o).map(([x, z]) => P(...toWorld(k, x, z)));
+        s += `<polygon points="${Q.map((q) => q.map(f).join(',')).join(' ')}" fill="${KIND[o[1]]}" fill-opacity="${o[1] === 'demo' ? 0.16 : 0.05}" stroke="${KIND[o[1]]}" stroke-opacity="${o[1] === 'demo' ? 0.7 : 0.35}"/>`;
+      });
+      if (sc.cam) {
+        const w = camWorld(sc); const [px, pz] = P(w.X, w.Z); const [tx, tz] = P(...toWorld(k, sc.cam.t[0], sc.cam.t[2]));
+        s += ln(px, pz, tx, tz, C.cy, { so: 0.35, extra: 'stroke-dasharray="3 5"' }) + circ(px, pz, 11, { fill: C.mid, stroke: C.cy, so: 0.9, sw: 1.5 }) + txt(px, pz + 4, 'C' + k, { size: 9.5, anchor: 'middle', fill: C.cy, weight: 600 });
+      }
+    }
+    // gantry rail 02–03
+    const [g1x, g1z] = rhat(-40), [g2x, g2z] = rhat(-80);
+    s += `<path d="M${f(cx + WR * S * g1x)},${f(cy + WR * S * g1z)} A${WR * S},${WR * S} 0 0 1 ${f(cx + WR * S * g2x)},${f(cy + WR * S * g2z)}" fill="none" stroke="${C.ele}" stroke-width="4" stroke-opacity=".6"/>`;
+    // 08→09 axis, match point, pull back, billboard, shelter, display
+    const [bxp, bzp] = far(...bb); const [mx, mz] = P(camR * r80x, camR * r80z); const [c9x, c9z] = P(...cam9);
+    s += ln(c9x, c9z, bxp, bzp, C.cy, { so: 0.3, extra: 'stroke-dasharray="5 6"' });
+    s += `<g transform="rotate(${f(-A8)} ${f(bxp)} ${f(bzp)})">` + rect(bxp - 95, bzp - 7, 190, 14, { fill: C.sap, stroke: C.cy, so: 0.8 }) + `</g>`;
+    s += txt(bxp + 30, bzp + 4, '48-sheet billboard 6.10 × 3.05', { size: 12, fill: '#FFFFFF' }) + txt(bxp + 30, bzp + 20, '9.0 m out on the sector-08 axis', { size: 11, fill: C.g });
+    const [shx, shz] = far(...shelter), [dpx, dpz] = far(...display);
+    s += `<g transform="rotate(${f(-A8)} ${f(shx)} ${f(shz)})">` + rect(shx - 22, shz - 6, 44, 12, { stroke: C.g, so: 0.8 }) + `</g>` + txt(shx + 30, shz + 4, 'Shelter 6-sheet', { size: 11.5, fill: C.g });
+    s += `<g transform="rotate(${f(-A8)} ${f(dpx)} ${f(dpz)})">` + rect(dpx - 18, dpz - 4, 36, 8, { fill: '#1A2030', stroke: C.g, so: 0.8 }) + `</g>` + txt(dpx + 26, dpz + 4, '55" display', { size: 11.5, fill: C.g });
+    s += circ(mx, mz, 6, { fill: C.amb }) + txt(mx + 4, mz + 26, 'M (08 → 09 match)', { size: 11.5, fill: C.amb });
+    s += circ(c9x, c9z, 11, { fill: C.mid, stroke: C.cy, so: 0.9, sw: 1.5 }) + txt(c9x, c9z + 4, 'C9', { size: 9.5, anchor: 'middle', fill: C.cy, weight: 600 }) + txt(c9x + 16, c9z + 4, 'r 3.2 m, y 0.8 m', { size: 11.5, fill: C.cy });
+    s += caps(cx, cy + PLATE * S + 26, 'Front (+Z)', { size: 12, anchor: 'middle', fill: C.g });
+    s += ln(60, 1000, 60 + S, 1000, '#FFFFFF', { sw: 2 }) + txt(60 + S / 2, 990, '1 m', { size: 12, anchor: 'middle', fill: '#FFFFFF' });
+    const L = [['#FFFFFF', 'Demonstration deliverable footprints (validated)'], [C.g, 'Fixtures'], [C.cy, 'Camera holds C1–C9, computed from poses'], [C.amb, 'Match point M (08 → 09)'], [C.ele, 'Gantry rail 02–03'], [C.cy, 'Dashed rings: r 0.80 (hub clear) and r 1.65 (usable edge)']];
+    L.forEach(([c, t], i) => { s += circ(1270, 110 + i * 30, 5, { fill: c }) + txt(1286, 115 + i * 30, t, { size: 12.5, fill: C.g }); });
+    s += caps(1270, 330, 'Sector k azimuth', { size: 12, fill: '#FFFFFF' }) + txt(1270, 352, 'α = −40° × (k − 1), clockwise', { size: 12.5, fill: C.g });
+    s += caps(1270, 396, 'Local frame', { size: 12, fill: '#FFFFFF' }) + txt(1270, 418, 'W at r 1.05; +x screen-right; +z to camera', { size: 12.5, fill: C.g }) + txt(1270, 438, 'previous sector right, next sector left', { size: 12.5, fill: C.g });
+    return s;
+  }
+
+  function timelineDiagram() {
+    let s = rect(0, 0, 1600, 420, { fill: C.mid });
+    const x0 = 150, Wd = 1400, X = (scrn) => x0 + (scrn / TOTAL) * Wd;
+    [['Scene', 40], ['Beats', 104], ['Mechanism', 168], ['Statement', 222], ['Screens', 286]].forEach(([l, y]) => { s += caps(20, y + 26, l, { size: 12, fill: C.g }); });
+    const act = ['iris', 'rotate', 'lift', 'press', 'slide', 'tilt', 'carry', 'engrave', 'unfold', 'reveal', 'align · iris'];
+    const stm = ['logo → header', 'IDEAS…', 'ONE MARK…', 'PRESSED…', 'IN REGISTER', 'LAYER…', 'ALWAYS ON…', 'BE FOUND', 'OPEN…', 'IMPACT', "LET'S CREATE…"];
+    SCENES.forEach((sc, i) => {
+      const a = X(sc.start), b = X(sc.end), w = b - a;
+      s += rect(a + 2, 40, w - 4, 44, { fill: i === 0 || i === 10 ? C.sap : C.navy, stroke: C.g, so: 0.3, rx: 3 }) + caps(a + w / 2, 68, sc.n, { size: 15, anchor: 'middle', fill: '#FFFFFF' });
+      s += txt(a + 2, 100, sc.p0.toFixed(0) + '%', { size: 11, fill: C.g, fo: 0.7 });
+      let bx = a; sc.pace.forEach((p, j) => { const bw = (p / TOTAL) * Wd; if (bw > 0) s += rect(bx + 1, 112, bw - 2, 30, { fill: j === 2 ? C.sap : C.navy, fo: j === 2 ? 0.7 : 1, stroke: j === 2 ? C.cy : C.g, so: 0.35 }); bx += bw; });
+      s += txt(a + w / 2, 186, act[i], { size: 12, anchor: 'middle', fill: C.cy });
+      s += `<text x="${f(a + w / 2)}" y="244" font-family="'Cormorant Garamond', serif" font-size="12.5" fill="#FFFFFF" text-anchor="middle">${esc(stm[i])}</text>`;
+      s += txt(a + w / 2, 306, scr[i].toFixed(1), { size: 12, anchor: 'middle', fill: '#FFFFFF' });
+    });
+    s += txt(x0 + Wd, 100, '100%', { size: 11, fill: C.g, fo: 0.7, anchor: 'end' });
+    s += txt(x0, 352, `Beats: Transform and Develop (dark) · Hold (blue, nothing changes). Total ${TOTAL.toFixed(1)} screens on desktop; every service hold ≥ 0.6 screens.`, { size: 13, fill: C.g });
+    s += txt(x0, 374, 'Statement and service plate are complete for the whole Hold and leave during the next Transform.', { size: 13, fill: C.g });
+    return s;
+  }
+
+  function cameraChart() {
+    let s = rect(0, 0, 1600, 360, { fill: C.mid });
+    const x0 = 110, Wd = 1440, y0 = 280, H = 220, maxH = 5.6, X = (p) => x0 + (Wd * p) / 100, Y = (h) => y0 - ((h + 0.5) / (maxH + 0.5)) * H;
+    const pts = [[0, 4.2, 50], [SCENES[0].p0 + (0.3 / TOTAL) * 100, 4.6, 50], [SCENES[0].p1, 1.06, 24]];
+    SCENES.filter((q) => q.cam).forEach((q) => { pts.push([q.hold0, camWorld(q).Y, q.cam.lens]); pts.push([q.p1, camWorld(q).Y, q.cam.lens]); });
+    pts.push([((SCENES[8].end + 0.3) / TOTAL) * 100, camY, Math.round(lensMatch)], [((SCENES[8].end + 0.6) / TOTAL) * 100, pullY0, 24], [SCENES[9].hold0, c9.y, 24], [SCENES[9].p1, c9.y, 24], [SCENES[10].hold0, 5.4, 35], [100, 5.4, 35]);
+    pts.sort((a, b) => a[0] - b[0]);
+    for (const h of [0, 1, 2, 3, 4, 5]) s += ln(x0, Y(h), x0 + Wd, Y(h), '#FFFFFF', { so: h === 0 ? 0.3 : 0.06 }) + txt(x0 - 12, Y(h) + 4, h + ' m', { size: 11.5, anchor: 'end', fill: C.g });
+    s += `<path d="${pts.map(([p, h], i) => (i ? 'L' : 'M') + f(X(p)) + ',' + f(Y(h))).join(' ')}" fill="none" stroke="${C.cy}" stroke-width="2.5"/>`;
+    let last = -10; pts.forEach(([p, h, l]) => { s += circ(X(p), Y(h), 3, { fill: C.cy }); if (X(p) - last > 44) { s += rect(X(p) - 17, 296, 34, 20, { fill: C.navy, stroke: C.g, so: 0.4, rx: 3 }) + txt(X(p), 310, String(l), { size: 11.5, anchor: 'middle', fill: '#FFFFFF' }); last = X(p); } });
+    s += caps(x0, 26, 'Camera height above plate (m) · focal length (mm) · computed from poses and pacing', { size: 12, fill: C.cy });
+    for (const p of [0, 20, 40, 60, 80, 100]) s += txt(X(p), 340, p + '%', { size: 11, anchor: 'middle', fill: C.g, fo: 0.7 });
+    return s;
+  }
+
+  function transitionDiagram() {
+    let s = rect(0, 0, 1600, 680, { fill: C.mid });
+    // horizontal axis: distance along the sector-08 axis from billboard (left) to C9 (right); compressed beyond plate
+    const toX = (r) => { // r: signed radial coordinate along +80° axis (negative = billboard side)
+      if (r >= -PLATE) return 860 + r * 180; // plate region 1 m = 180 px
+      return 860 - PLATE * 180 - (-r - PLATE) * 60; // hall compressed 1 m = 60 px
+    };
+    const Yp = (y) => 360 - y * 72;
+    // floor and plate
+    s += ln(80, Yp(-0.75), 1560, Yp(-0.75), C.g, { so: 0.35 }) + txt(90, Yp(-0.75) + 18, 'hall floor −0.75', { size: 11, fill: C.g });
+    s += rect(toX(-PLATE), Yp(0), toX(PLATE) - toX(-PLATE), Yp(-0.06) - Yp(0), { fill: '#0B1428', stroke: C.g, so: 0.5 }) + rect(toX(-0.3), Yp(-0.06), toX(0.3) - toX(-0.3), Yp(-0.75) - Yp(-0.06), { fill: '#0A0F1C', stroke: C.g, so: 0.3 });
+    s += txt(toX(0), Yp(0) + 24, 'plate (Ø 3.6 m)', { size: 11, anchor: 'middle', fill: C.g });
+    // laptop on riser (true geometry, Revision C): riser, base, hinge, lid at LAP.lidDeg
+    const lr = (z) => toX(WR + z); // local z → radial position on this axis
+    s += rect(lr(-0.12), Yp(LAP.riserH), lr(0.12) - lr(-0.12), Yp(0) - Yp(LAP.riserH), { fill: '#1A2030', stroke: C.g, so: 0.6 });
+    s += rect(lr(-0.11), Yp(LAP.hingeY), lr(0.11) - lr(-0.11), Yp(LAP.riserH) - Yp(LAP.hingeY), { fill: '#2A3142' });
+    s += ln(lr(LAP.hingeZ), Yp(LAP.hingeY), lr(LAP.hingeZ + LAP.u[0] * LAP.lidH), Yp(LAP.hingeY + LAP.u[1] * LAP.lidH), '#FFFFFF', { sw: 2.5 });
+    s += txt(lr(0) + 14, Yp(LAP.topY) - 6, 'laptop (inset ↓)', { size: 11, fill: '#FFFFFF' });
+    // inset: laptop at 1 m = 700 px, in its own strip below the hall floor
+    { const ox = 1130, oy = 652, K = 700, Z = (z) => ox + (z + 0.13) * K, Y = (y) => oy - (y - 0.11) * K;
+      s += ln(lr(0), Yp(-0.06) + 4, lr(0), 456, C.g, { so: 0.35, extra: 'stroke-dasharray="2 4"' }) + rect(1000, 456, 560, 212, { fill: '#070B14', stroke: C.g, so: 0.35 }) + caps(1012, 476, 'Inset: laptop geometry (local, 1 m = 700 px)', { size: 11, fill: C.cy });
+      s += rect(Z(-0.12), Y(LAP.riserH), 0.24 * K, (LAP.riserH - 0.11) * K, { fill: '#1A2030', stroke: C.g, so: 0.6 });
+      s += rect(Z(-0.11), Y(LAP.hingeY), 0.22 * K, LAP.baseT * K, { fill: '#2A3142', stroke: C.g, so: 0.5 });
+      const [lz1, ly1] = [LAP.hingeZ + LAP.u[0] * LAP.lidH, LAP.hingeY + LAP.u[1] * LAP.lidH];
+      s += ln(Z(LAP.hingeZ), Y(LAP.hingeY), Z(lz1), Y(ly1), '#FFFFFF', { sw: 3 });
+      const [az0, ay0] = LAP.at(LAP.bezelBottom), [az1, ay1] = LAP.at(LAP.bezelBottom + LAP.activeH);
+      s += ln(Z(az0), Y(ay0), Z(az1), Y(ay1), C.ele, { sw: 5, so: 0.8 });
+      s += circ(Z(LAP.hingeZ), Y(LAP.hingeY), 4, { fill: C.g }) + txt(Z(LAP.hingeZ) - 18, Y(LAP.hingeY) + 16, `hinge y ${LAP.hingeY.toFixed(3)}`, { size: 10.5, fill: C.g, anchor: 'end' });
+      s += circ(Z(LAP.aZ), Y(LAP.aY), 4, { fill: C.cy }) + txt(Z(LAP.aZ) + 10, Y(LAP.aY) + 14, `display centre y ${LAP.aY.toFixed(3)}`, { size: 10.5, fill: C.cy });
+      s += circ(Z(LAP.hZ), Y(LAP.hY), 5, { fill: C.amb }) + txt(Z(LAP.hZ) + 10, Y(LAP.hY) - 6, `hero centre y ${LAP.hY.toFixed(3)} (match)`, { size: 10.5, fill: C.amb });
+      s += txt(Z(lz1) + 8, Y(ly1) + 4, `lid ${LAP.lidDeg}°`, { size: 10.5, fill: '#FFFFFF' });
+      s += txt(1312, 630, `riser ${LAP.riserH} · base ${LAP.baseT} · lid ${LAP.lidH} m`, { size: 10, fill: C.g }) + txt(1312, 646, '← toward billboard · camera →', { size: 10, fill: C.g }); }
+    // billboard
+    const bx = toX(-bbDist); s += rect(bx - 8, Yp(bbY + bbH / 2), 16, Yp(bbY - bbH / 2) - Yp(bbY + bbH / 2), { fill: C.sap, stroke: C.cy, so: 0.8 }) + txt(bx + 18, Yp(bbY + bbH / 2) + 12, 'Billboard 3.05 m tall', { size: 11.5, fill: '#FFFFFF' }) + txt(bx + 18, Yp(bbY + bbH / 2) + 28, `centre y ${bbY.toFixed(2)} m · 9.0 m from plate centre`, { size: 11, fill: C.g });
+    // sight line: billboard centre → screen centre → C9 path
+    s += ln(bx, Yp(bbY), toX(pullR), Yp(pullY0), C.cy, { so: 0.55, extra: 'stroke-dasharray="6 5"' });
+    s += circ(toX(camR), Yp(camY), 7, { fill: C.amb }) + txt(toX(camR) + 10, Yp(camY) + 22, `M: d = ${d1.toFixed(3)} m, y ${camY.toFixed(2)}`, { size: 11.5, fill: C.amb });
+    s += circ(toX(PLATE), Yp(rimY), 4, { fill: C.cy }) + txt(toX(PLATE) + 8, Yp(rimY) - 10, `rim clearance ${(rimY * 100).toFixed(1)} cm`, { size: 11.5, fill: C.cy });
+    s += circ(toX(pullR), Yp(pullY0), 7, { fill: C.cy }) + ln(toX(pullR), Yp(pullY0), toX(pullR), Yp(c9.y), C.cy, { so: 0.7, sw: 2 }) + circ(toX(pullR), Yp(c9.y), 9, { fill: C.mid, stroke: C.cy, sw: 2 }) + txt(toX(pullR) + 14, Yp(c9.y) + 4, 'C9 hold: crane to 0.8 m', { size: 11.5, fill: C.cy });
+    s += caps(80, 36, 'Side elevation along the sector-08 axis (hall compressed: 1 m = 60 px beyond the plate)', { size: 12, fill: C.cy });
+    return s;
+  }
+
+  function sectorPlan(sc) {
+    const Wd = 560, Hd = 460, S = 300, ox = Wd / 2 + 10, oz = 205;
+    let s = rect(0, 0, Wd, Hd, { fill: C.mid });
+    const L = (x, z) => [ox + x * S, oz + z * S];
+    const arcPts = (r) => { let d = ''; for (let i = 0; i <= 20; i++) { const t = rad(-20 + i * 2); const [px, pz] = L(r * Math.sin(t), r * Math.cos(t) - WR); d += (i ? ' L' : 'M') + f(px) + ',' + f(pz); } return d; };
+    s += `<path d="${arcPts(RMIN)}" fill="none" stroke="${C.cy}" stroke-opacity=".5" stroke-dasharray="3 5"/>` + `<path d="${arcPts(RMAX)}" fill="none" stroke="${C.cy}" stroke-opacity=".35" stroke-dasharray="3 5"/>`;
+    for (const side of [-1, 1]) { const t = rad(20 * side); const [a1, b1] = L(RMIN * Math.sin(t), RMIN * Math.cos(t) - WR), [a2, b2] = L(RMAX * Math.sin(t), RMAX * Math.cos(t) - WR); s += ln(a1, b1, a2, b2, C.g, { so: 0.5, extra: 'stroke-dasharray="5 4"' }); }
+    const [lx0, lz0] = L(RMIN * Math.sin(rad(20)), RMIN * Math.cos(rad(20)) - WR);
+    s += txt(lx0 + 6, lz0 - 4, 'r 0.80', { size: 10, fill: C.cy, fo: 0.8 });
+    const [lx1, lz1] = L(-RMAX * Math.sin(rad(20)), RMAX * Math.cos(rad(20)) - WR);
+    s += txt(lx1 + 4, lz1 + 14, 'r 1.65', { size: 10, fill: C.cy, fo: 0.8 });
+    s += txt(L(-0.36, -0.1)[0], L(-0.36, -0.1)[1], '← next sector', { size: 10, fill: C.g, anchor: 'end' }) + txt(L(0.36, -0.1)[0], L(0.36, -0.1)[1], 'previous sector →', { size: 10, fill: C.g });
+    const [wx, wz] = L(0, 0); s += circ(wx, wz, 3, { fill: C.cy });
+    sc.objects.forEach((o, i) => {
+      const Q = corners(o).map(([x, z]) => L(x, z)); const col = KIND[o[1]];
+      s += `<polygon points="${Q.map((q) => q.map(f).join(',')).join(' ')}" fill="${col}" fill-opacity="${o[1] === 'demo' ? 0.1 : 0.04}" stroke="${col}" stroke-opacity="${o[1] === 'demo' ? 0.85 : 0.5}" ${o[1] !== 'demo' ? 'stroke-dasharray="4 4"' : ''}/>`;
+    });
+    sc.objects.forEach((o, i) => { const [px, pz] = L(o[2], o[3]); const col = KIND[o[1]]; s += circ(px, pz, 8.5, { fill: C.mid, stroke: col, so: 0.95 }) + txt(px, pz + 3.5, String(i + 1), { size: 9.5, anchor: 'middle', fill: col, weight: 600 }); });
+    sc.objects.forEach((o, i) => { s += txt(12, 20 + i * 17, `${i + 1}  ${o[0]}`, { size: 10.8, fill: KIND[o[1]], fo: 0.92 }); });
+    if (sc.cam) {
+      const w = camWorld(sc); let [cxp, czp] = L(w.lx, w.lz); const [tx, tz] = L(sc.cam.t[0], sc.cam.t[2]);
+      const off = czp > Hd - 30 || cxp < 20 || cxp > Wd - 20;
+      if (off) { const ang = Math.atan2(czp - tz, cxp - tx), R = Math.min((Hd - 40 - tz) / Math.max(0.01, Math.sin(ang)), 230); cxp = tx + Math.cos(ang) * R; czp = tz + Math.sin(ang) * R; }
+      s += ln(cxp, czp, tx, tz, C.cy, { so: 0.55, extra: 'stroke-dasharray="3 5"' }) + circ(cxp, czp, 10, { fill: C.mid, stroke: C.cy, sw: 1.5 }) + txt(cxp, czp + 3.5, 'C' + sc.k, { size: 9, anchor: 'middle', fill: C.cy, weight: 600 });
+      const right = cxp > Wd * 0.55;
+      s += txt(cxp + (right ? -14 : 14), czp + 4, `${off ? 'horizontal ' + Math.hypot(w.lx - sc.cam.t[0], w.lz - sc.cam.t[2]).toFixed(2) + ' m · ' : ''}yaw ${sc.cam.yaw}° · elev ${sc.cam.elev}° · ${sc.cam.lens}mm`, { size: 10.8, fill: C.cy, anchor: right ? 'end' : 'start' });
+    }
+    s += ln(Wd - 110, Hd - 14, Wd - 110 + 0.2 * S, Hd - 14, '#FFFFFF', { sw: 2 }) + txt(Wd - 110 + 0.1 * S, Hd - 20, '0.2 m', { size: 10.5, anchor: 'middle', fill: '#FFFFFF' });
+    return s;
+  }
+
+  function screenComp(sc) {
+    const Wd = 560, Hd = 315; let s = rect(0, 0, Wd, Hd, { fill: C.mid });
+    const P = (x, y, w, h) => [x / 100 * Wd, y / 100 * Hd, w / 100 * Wd, h / 100 * Hd];
+    const z = sc.zones;
+    if (sc.id !== 'opening' && sc.id !== 'finale') { const [x, y, w, h] = P(2, 2, 22, 12); s += rect(x, y, w, h, { fill: C.cy, fo: 0.05, stroke: C.cy, so: 0.4, extra: 'stroke-dasharray="2 3"' }) + rect(x + 6, y + 9, 50, 20, { stroke: '#FFFFFF', so: 0.8 }) + txt(x + 31, y + 23, 'LOGO', { size: 8, anchor: 'middle', fill: '#FFFFFF' }) + txt(x + 62, y + 22, 'CREATIVE MARKETING AGENCY', { size: 6.8, fill: C.g, ls: 0.8 }); }
+    if (z.hero) { const [x, y, w, h] = P(...z.hero); s += rect(x, y, w, h, { stroke: '#FFFFFF', so: 0.35, fill: '#FFFFFF', fo: 0.03, extra: 'stroke-dasharray="5 5"' }) + txt(x + w / 2, y + h - 8, z.hero[4], { size: 10.5, anchor: 'middle', fill: C.g }); }
+    (z.extra || []).forEach(([a, b, c, d, l]) => { const [x, y, w, h] = P(a, b, c, d); s += rect(x, y, w, h, { stroke: C.g, so: 0.45, extra: 'stroke-dasharray="3 3"' }) + txt(x + w / 2, y + h + 11, l, { size: 9.5, anchor: 'middle', fill: C.g }); });
+    if (z.statement && sc.statement) { const [x, y, w, h] = P(...z.statement); s += rect(x, y, w, h, { stroke: C.cy, so: 0.6, extra: 'stroke-dasharray="3 4"' }); const size = Math.min(26, (h / sc.statement.length) * 0.82, (w / Math.max(...sc.statement.map((l) => l.length))) * 1.55); sc.statement.forEach((l, i) => { s += `<text x="${f(x + 4)}" y="${f(y + (i + 1) * size * 1.0)}" font-family="'Cormorant Garamond', Georgia, serif" font-size="${f(size)}" fill="#FFFFFF">${esc(l)}</text>`; }); }
+    if (z.plate) {
+      const [x, y, w, h] = P(...z.plate);
+      const words = sc.name.toUpperCase().split(' '), lines = []; let cur = '';
+      for (const wd of words) { if ((cur + ' ' + wd).trim().length > 17) { lines.push(cur.trim()); cur = wd; } else cur += ' ' + wd; }
+      lines.push(cur.trim());
+      s += rect(x, y, w, h, { stroke: C.cy, so: 0.35 }) + caps(x + 6, y + 13, sc.n, { size: 9.5, fill: C.cy });
+      lines.slice(0, 2).forEach((l, i) => { s += txt(x + 6, y + 27 + i * 13, l, { font: "'Cormorant Garamond', serif", size: 11.5, fill: '#FFFFFF' }); });
+    }
+    if (z.header === 'center' || z.header === 'hub') { const w = z.header === 'hub' ? 140 : 160; s += rect(Wd / 2 - w / 2, Hd * (z.header === 'hub' ? 0.5 : 0.4), w, w * 0.41, { stroke: '#FFFFFF', so: 0.8 }) + txt(Wd / 2, Hd * (z.header === 'hub' ? 0.5 : 0.4) + w * 0.24, 'WDE LOGO (original)', { size: 10, anchor: 'middle', fill: '#FFFFFF' }) + txt(Wd / 2, Hd * (z.header === 'hub' ? 0.5 : 0.4) + w * 0.41 + 16, 'CREATIVE MARKETING AGENCY', { size: 9, anchor: 'middle', fill: C.cy, ls: 1.2 }); }
+    if (sc.id !== 'opening') { for (let k = 0; k < 9; k++) s += rect(Wd - 150 + k * 15, 10, 10, 2, { fill: sc.n === String(k + 1).padStart(2, '0') ? C.cy : '#FFFFFF', fo: 0.4 }); s += txt(Wd - 12, 28, 'Skip the journey', { size: 8.5, anchor: 'end', fill: C.cy }); if (sc.id !== 'finale') s += txt(12, Hd - 7, 'Demonstration brand, created by We Do Effects to show how a brand develops.', { size: 8, fill: C.g }); }
+    else s += txt(Wd / 2, Hd * 0.9, 'Scroll', { size: 9, anchor: 'middle', fill: C.g });
+    return s;
+  }
+
+  function portraitFrame(rects, label, ghost) {
+    const Wd = 390, Hd = 844; let s = rect(0, 0, Wd, Hd, { fill: C.mid });
+    const col = { Billboard: C.sap, Shelter: '#1A2030', Display: '#1A2030', Magazine: '#E9ECF2', 'Social-ad phone': '#0B0D12' };
+    for (const [k, r] of Object.entries(rects)) {
+      const [x, y, w, h] = [r[0] * Wd, r[1] * Hd, Math.max(r[2] * Wd, 2), Math.max(r[3] * Hd, 2)];
+      s += rect(x, y, w, h, { fill: col[k], fo: k === 'Billboard' ? 0.9 : 0.85, stroke: k === 'Billboard' ? C.cy : C.g, so: 0.8, sw: k === 'Billboard' ? 1.5 : 1 });
+      if (k === 'Social-ad phone') { s += txt(x - 6, y + h / 2 + 3, k, { size: 9.5, anchor: 'end', fill: C.g, weight: 600 }); continue; }
+      if (y + h + 13 > Hd * MOB.bandBottom - 4) { s += txt(x + w + 6, y + h / 2 + 3, k, { size: 9.5, fill: C.g, weight: 600 }); continue; }
+      const lx = Math.min(Math.max(x + w / 2, 30), Wd - 30), ly = y + h + 13 > Hd * MOB.bandTop + 4 ? y + h + 13 : Hd * MOB.bandTop + 14;
+      s += txt(lx, ly, k, { size: 9.5, anchor: 'middle', fill: k === 'Billboard' ? C.cy : C.g, weight: 600 });
+    }
+    // header scrim drawn over the scene: the billboard may glow behind it, the header stays legible
+    s += rect(0, 0, Wd, Hd * MOB.bandTop, { fill: '#05070B', fo: 0.82 }) + rect(0, Hd * MOB.bandBottom, Wd, Hd * (1 - MOB.bandBottom), { fill: '#0A0F1C' });
+    s += ln(0, Hd * MOB.bandTop, Wd, Hd * MOB.bandTop, C.cy, { so: 0.35, extra: 'stroke-dasharray="3 4"' }) + ln(0, Hd * MOB.bandBottom, Wd, Hd * MOB.bandBottom, C.g, { so: 0.35 });
+    s += rect(20, 22, 192 * 0.62, 192 * 0.62 * 0.411, { stroke: '#FFFFFF', so: 0.8 }) + txt(20 + 60, 47, 'WDE LOGO 192 px', { size: 9, anchor: 'middle', fill: '#FFFFFF' }) + txt(20, 96, 'CREATIVE MARKETING AGENCY', { size: 8.5, fill: C.g, ls: 1 });
+    if (ghost) s += ghost;
+    s += caps(20, Hd * MOB.bandBottom + 30, label, { size: 10, fill: C.cy, ls: 1.5 });
+    s += txt(20, Hd * MOB.bandBottom + 64, 'IDENTITY', { font: "'Cormorant Garamond', serif", size: 30, fill: '#FFFFFF' }) + txt(20, Hd * MOB.bandBottom + 96, 'INTO IMPACT.', { font: "'Cormorant Garamond', serif", size: 30, fill: '#FFFFFF' });
+    s += caps(20, Hd * MOB.bandBottom + 136, '09', { size: 11, fill: C.cy }) + txt(20, Hd * MOB.bandBottom + 158, 'ADVERTISING & CAMPAIGNS', { font: "'Cormorant Garamond', serif", size: 18, fill: '#FFFFFF' });
+    s += txt(20, Hd - 24, 'Demonstration brand, created by We Do Effects…', { size: 9, fill: C.g });
+    s += txt(Wd - 10, Hd * MOB.bandTop - 6, 'work band 16–58%', { size: 9, anchor: 'end', fill: C.cy, fo: 0.8 });
+    return s + rect(0.5, 0.5, Wd - 1, Hd - 1, { rx: 26, stroke: '#FFFFFF', so: 0.2 });
+  }
+  const set = (id, inner) => { const el = $(id); if (el) el.innerHTML = inner; };
+  set('d-m09a', portraitFrame(MOB09.close, 'Develop part 1 · close-up'));
+  set('d-m09b', portraitFrame(MOB09.items, 'Hold · billboard hero'));
+  set('d-world', worldPlan()); set('d-timeline', timelineDiagram()); set('d-camera', cameraChart()); set('d-transition', transitionDiagram());
+
+  // header-zone conflicts (composition validation)
+  const hit = (a, b) => a && b && a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  const HEADER = [2, 2, 22, 12], RAIL = [72, 1, 27, 9]; // protected: header lockup (top-left), progress rail + skip (top-right)
+  window.__headerConflicts = SCENES.filter((s) => s.id !== 'opening' && s.id !== 'finale' && [HEADER, RAIL].some((Z) => hit(s.zones.hero, Z) || hit(s.zones.statement, Z) || hit(s.zones.plate, Z))).map((s) => s.n);
+
+  const list = $('scene-list');
+  if (list) list.innerHTML = SCENES.map((sc) => {
+    const tags = sc.tags.map(([k, l]) => `<span class="tag ${k}">${esc(l)}</span>`).join('');
+    const half = Math.ceil(sc.spec.length / 2);
+    const dl = (items) => '<dl>' + items.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${d}</dd>`).join('') + '</dl>';
+    const plan = sc.objects.length ? `<figure><svg class="sketch" viewBox="0 0 560 460" role="img" aria-label="Top-view plan of sector ${sc.n}: sector limits, numbered objects and computed camera marker">${sectorPlan(sc)}</svg><figcaption>Sector plan · exact limits · numbers match the list</figcaption></figure>` : '';
+    const comp = `<figure><svg class="sketch" viewBox="0 0 560 315" role="img" aria-label="Hold composition for ${esc(sc.name)} with the protected header zone, hero, statement and service plate">${screenComp(sc)}</svg><figcaption>Hold composition · 16:9 · header zone protected</figcaption></figure>`;
+    const st = sc.statement ? `<p class="statement">${sc.statement.map(esc).join('<br>')}</p>` : '';
+    const typeLine = sc.typeRow ? `<p><strong style="color:#fff">${esc(sc.typeRow[0])}</strong> · zone ${sc.typeRow[1].join(', ')} · ${esc(sc.typeRow[2])}${sc.typeRow[3] !== 'Unchanged.' ? ' <strong style="color:var(--cyan)">Refined:</strong> ' + esc(sc.typeRow[3]) : ''}</p>` : `<p>${esc(sc.type || '')}</p>`;
+    const win = `Scroll ${sc.p0.toFixed(1)}–${sc.p1.toFixed(1)}% · ${scr[SCENES.indexOf(sc)].toFixed(1)} screens${sc.pace[2] ? ` · hold ${sc.pace[2]}` : ''}`;
+    return `<article class="scene" id="s-${sc.id}" aria-labelledby="h-${sc.id}">
+      <div class="scene-head"><span class="num">${sc.n === 'F' ? 'Finale' : 'Scene ' + sc.n}</span><h3 id="h-${sc.id}">${esc(sc.name)} ${sc.revised ? '<span class="revised">Revised</span>' : ''}</h3><span class="window">${win}</span></div>
+      <p class="role">${esc(sc.role)}</p>
+      <div class="diagrams">${plan}${comp}</div>
+      <div class="spec">${dl(sc.spec.slice(0, half))}${dl(sc.spec.slice(half))}</div>
+      <div class="type-spec">${st}${typeLine}</div>
+      <div class="tags">${tags}</div>
+    </article>`;
+  }).join('');
+})();
+</script>
+
+</html>

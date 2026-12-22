@@ -1,0 +1,719 @@
+{
+  "s01.book.voice": {
+    "source": "brand/source/identity/brand-book/09.png",
+    "sourceSha256": "68389b03ac864cb2875346a9517636c910eda1ec047ef5d28f7918ebc82ce798",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 6250,
+      "height": 4419
+    },
+    "treatment": null,
+    "out": "journey/s01/brand-book-09-voice.webp",
+    "width": 2048,
+    "height": 1448,
+    "outSha256": "a21bf315abf6016af898215de3e105f2808de373cf73a542b33647067122a380",
+    "bytes": 212442
+  },
+  "s01.book.colour": {
+    "source": "brand/source/identity/brand-book/05.png",
+    "sourceSha256": "60c10938844102f1c5533e1dd0f48a0949b9f7022e42ee5af1af21194f193b74",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 4000,
+      "height": 2828
+    },
+    "treatment": null,
+    "out": "journey/s01/brand-book-05-colour.webp",
+    "width": 2048,
+    "height": 1448,
+    "outSha256": "c0ba6ef895e6b6b940c67272e8d1328a0493a2d1f8986048deb19b6f51487097",
+    "bytes": 231288
+  },
+  "s01.book.type": {
+    "source": "brand/source/identity/brand-book/06.png",
+    "sourceSha256": "dc2fb666a651fcba326eadae0821a44ef0e20d60733035ea3605ffec6fd267e3",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 4000,
+      "height": 2828
+    },
+    "treatment": null,
+    "out": "journey/s01/brand-book-06-typography.webp",
+    "width": 2048,
+    "height": 1448,
+    "outSha256": "e8c118c46e0e68b7397aacbd45f73c9d4722faa81230921b6ae9fbac6e0ed9da",
+    "bytes": 222506
+  },
+  "s01.book.graphic": {
+    "source": "brand/source/identity/brand-book/07.png",
+    "sourceSha256": "e5b4b70e9dabf820370e64ec1e8e40bbc589743f337950c14f4b02eb12df8185",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 4000,
+      "height": 2828
+    },
+    "treatment": null,
+    "out": "journey/s01/brand-book-07-graphic-elements.webp",
+    "width": 2048,
+    "height": 1448,
+    "outSha256": "6d3652ca06efa5a36bfece4157ce7befb8f58d2128cc1b747e5fe86982b3eea6",
+    "bytes": 223918
+  },
+  "s01.book.logo": {
+    "source": "brand/source/identity/brand-book/03.png",
+    "sourceSha256": "70e2f5ea847862ee57c05358f658b1d318283bee6514961390c0ed495cbb973b",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 6250,
+      "height": 4419
+    },
+    "treatment": {
+      "kind": "removeType",
+      "areas": [
+        [
+          0.046,
+          0.366,
+          0.35,
+          0.487
+        ],
+        [
+          0.622,
+          0.7,
+          0.786,
+          0.836
+        ],
+        [
+          0.718,
+          0.836,
+          0.786,
+          0.836
+        ],
+        [
+          0.862,
+          0.968,
+          0.786,
+          0.836
+        ]
+      ],
+      "reason": "outdated production positioning removed; Treatment A approved 22 Nov 2026"
+    },
+    "out": "journey/s01/brand-book-03-logo-identity.webp",
+    "width": 2048,
+    "height": 1448,
+    "outSha256": "364edc32295f4577f2f6748101ea137841a59aef5e12c5cf83cf033dfa57ed8c",
+    "bytes": 149866
+  },
+  "s01.specimen": {
+    "source": "brand/source/identity/brand-book/06.png",
+    "sourceSha256": "dc2fb666a651fcba326eadae0821a44ef0e20d60733035ea3605ffec6fd267e3",
+    "crop": {
+      "left": 26,
+      "top": 2,
+      "width": 1990,
+      "height": 2823
+    },
+    "treatment": null,
+    "out": "journey/s01/type-specimen.webp",
+    "width": 1024,
+    "height": 1453,
+    "outSha256": "73e3e622eaaeae2f7691c382c2d03756bde66d3b8f196ff35d33869a3f869ae3",
+    "bytes": 118456
+  },
+  "s02.lockup.white": {
+    "source": "brand/originals/WDE_Logo_Master.webp",
+    "sourceSha256": "1e87237834a48b39874301101dc5fefa677ea50e1f2efe4bdd608c76f462460e",
+    "crop": {
+      "left": 107,
+      "top": 590,
+      "width": 1757,
+      "height": 740
+    },
+    "treatment": null,
+    "out": "journey/s02/wde-lockup-white.webp",
+    "width": 1757,
+    "height": 740,
+    "outSha256": "d9a7e84dc550296f484beeb4e6914618a1160d4f39f81726f6ee46f4f223bd73",
+    "bytes": 234644
+  },
+  "s02.lockup.black": {
+    "source": "brand/originals/WDE_Logo_Black_Transparent.png",
+    "sourceSha256": "86dea6d5ad16df9db2236d47dcf4ec25209e310261ac608197614af2f6d10aaa",
+    "crop": {
+      "left": 337,
+      "top": 1844,
+      "width": 5485,
+      "height": 2311
+    },
+    "treatment": null,
+    "out": "journey/s02/wde-lockup-black.webp",
+    "width": 1024,
+    "height": 431,
+    "outSha256": "e70af18d47418dc545c37c57544527b9aac60faa64c8f7904c587a750c0beefa",
+    "bytes": 109154
+  },
+  "s02.mark": {
+    "source": "brand/originals/WDE_Logo_Master.webp",
+    "sourceSha256": "1e87237834a48b39874301101dc5fefa677ea50e1f2efe4bdd608c76f462460e",
+    "crop": {
+      "left": 111,
+      "top": 653,
+      "width": 408,
+      "height": 673
+    },
+    "treatment": null,
+    "out": "journey/s02/wde-camera-symbol.webp",
+    "width": 408,
+    "height": 673,
+    "outSha256": "fd98752628c99633c60bf31e42381db5b5d4fa30e557b48590c412d92f365fc8",
+    "bytes": 57696
+  },
+  "s02.wordmark": {
+    "source": "brand/originals/WDE_Logo_Master.webp",
+    "sourceSha256": "1e87237834a48b39874301101dc5fefa677ea50e1f2efe4bdd608c76f462460e",
+    "crop": {
+      "left": 588,
+      "top": 752,
+      "width": 1273,
+      "height": 250
+    },
+    "treatment": null,
+    "out": "journey/s02/wde-wordmark.webp",
+    "width": 1024,
+    "height": 201,
+    "outSha256": "6eb925ceac85d12cf21dfa70f9e45f9e12d887c4d515084030995be2f7d96d87",
+    "bytes": 53162
+  },
+  "s02.frame": {
+    "source": "brand/originals/WDE_Logo_Master.webp",
+    "sourceSha256": "1e87237834a48b39874301101dc5fefa677ea50e1f2efe4bdd608c76f462460e",
+    "crop": {
+      "left": 600,
+      "top": 1002,
+      "width": 1247,
+      "height": 315
+    },
+    "treatment": null,
+    "out": "journey/s02/wde-effects-frame.webp",
+    "width": 1024,
+    "height": 259,
+    "outSha256": "d72723db8577d665dc18656aec01b076a2e86a9e704dc6c27a8b1ca323a73a7e",
+    "bytes": 59494
+  },
+  "s04.card.uk": {
+    "source": "brand/source/print/rendered/business-card-uk.png",
+    "sourceSha256": "b0b394fac1154d89c8b6c1c3a632fdaf1d4b99b8668423a9a71facf7fac23871",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 2126,
+      "height": 1419
+    },
+    "treatment": null,
+    "out": "journey/s04/card-uk.webp",
+    "width": 1063,
+    "height": 709,
+    "outSha256": "5290397eef7c05f356007f8c3e0b3c861cbcc4c916829828dc96c20673009a7b",
+    "bytes": 54836
+  },
+  "s04.letterhead": {
+    "source": "brand/source/print/rendered/letterhead.png",
+    "sourceSha256": "bad992b1398795cd9c0c7e783f1955bfe69104bcb4c2ebe454ef4b9a1ec772fe",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 2480,
+      "height": 3508
+    },
+    "treatment": null,
+    "out": "journey/s04/letterhead.webp",
+    "width": 1240,
+    "height": 1754,
+    "outSha256": "2248cfd59fd3bd5e6a54fe4152bd8397f56361d84cadc50046ae8d7b4353065a",
+    "bytes": 83664
+  },
+  "s04.envelope.front": {
+    "source": "brand/source/print/rendered/envelope-front.png",
+    "sourceSha256": "ea7f825f76073dfae8362201dff1359b25b45f06611c498f7c0278835a66c38d",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 2598,
+      "height": 1301
+    },
+    "treatment": null,
+    "out": "journey/s04/envelope-front.webp",
+    "width": 1400,
+    "height": 700,
+    "outSha256": "f491891bb4b077ae10d2a8cfedd846f69da271e048a6fe26c3e1315089a49fff",
+    "bytes": 28590
+  },
+  "s04.envelope.back.uk": {
+    "source": "brand/source/print/rendered/envelope-back-uk.png",
+    "sourceSha256": "f85e434e3607bda9a353027c961bc5e02f6fda2f4813bc9d7165d5d2b280d54b",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 2598,
+      "height": 1301
+    },
+    "treatment": null,
+    "out": "journey/s04/envelope-back-uk.webp",
+    "width": 1400,
+    "height": 700,
+    "outSha256": "c5e21a0eef42a6c750582ba68fba4a5624cf6d061d2e5aad11cfed20ff30370d",
+    "bytes": 28316
+  },
+  "s04.envelope.back.in": {
+    "source": "brand/source/print/rendered/envelope-back-in.png",
+    "sourceSha256": "c28d1a132a7095d8a58f502f959d1d0c4b824cbeb30b704592772216bcc4ff9d",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 2598,
+      "height": 1301
+    },
+    "treatment": null,
+    "out": "journey/s04/envelope-back-in.webp",
+    "width": 1400,
+    "height": 700,
+    "outSha256": "dda6fa60a78c839cf6456914c78107fddf8fddd1e61820e491dd6195474f9e28",
+    "bytes": 26232
+  },
+  "s04.brochure.outside": {
+    "source": "brand/source/print/brochure/Tri-Fold Brochure Outside.png",
+    "sourceSha256": "50c9799ca744b310bc2e90fca5208f2c53363ce5901981ca105bf943f73a7927",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 6250,
+      "height": 4419
+    },
+    "treatment": null,
+    "out": "journey/s04/brochure-outside.webp",
+    "width": 2400,
+    "height": 1697,
+    "outSha256": "e6522d358ebe49775bf1feeabf50bf5a84acdfdebf55f72e47c68ab2d12975be",
+    "bytes": 366574
+  },
+  "s04.brochure.inside": {
+    "source": "brand/source/print/brochure/Tri-Fold Brochure Inside.png",
+    "sourceSha256": "f5a132cce6ae025002e54236a40ea537b19aa3154893563b15823c415f4b55a2",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 6250,
+      "height": 4419
+    },
+    "treatment": null,
+    "out": "journey/s04/brochure-inside.webp",
+    "width": 2400,
+    "height": 1697,
+    "outSha256": "a2a4ab2aa737c6d6214c8d2a77c8d286cc43cf93a7331b91293330b6d16ca536",
+    "bytes": 421972
+  },
+  "s05.poster": {
+    "source": "brand/source/graphic/Poster.png",
+    "sourceSha256": "e1e455e87fed62e03ef91436a38f78f8751bad059a5db1a117610e7bc12d31b2",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 4420,
+      "height": 6250
+    },
+    "treatment": null,
+    "out": "journey/s05/poster.webp",
+    "width": 1448,
+    "height": 2048,
+    "outSha256": "89b2f3ca4f520db1a8ffe60a86e777e28e6ef956e6c78e0c90e66e762bdae219",
+    "bytes": 157444
+  },
+  "s05.banner": {
+    "source": "brand/source/graphic/Banner.png",
+    "sourceSha256": "81f563164f7b7fe77221b5a52ed4abac2b79fcb0c0f60d6d55241b2f97172c0f",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 6250,
+      "height": 3521
+    },
+    "treatment": null,
+    "out": "journey/s05/banner.webp",
+    "width": 2048,
+    "height": 1154,
+    "outSha256": "41ec422fc1b4bb56e0b1f87cdc158c4dee0b92a2ce5a25774c0e973dfbd50b36",
+    "bytes": 221354
+  },
+  "s05.flyer": {
+    "source": "brand/source/graphic/Flyer.png",
+    "sourceSha256": "12cdebbf4ae4c87010d2ecd6deec8e06465ee68bf6a8ac24045a3e0a68a3acad",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 4405,
+      "height": 6250
+    },
+    "treatment": null,
+    "out": "journey/s05/flyer.webp",
+    "width": 1024,
+    "height": 1453,
+    "outSha256": "e01a48bec551714182eeaa71c7c53c22a5ba08ec0ef755d42fd4ec8d77ef76e5",
+    "bytes": 129298
+  },
+  "s05.post": {
+    "source": "brand/source/graphic/5f078e63-8554-4704-9563-707804b9659d.png",
+    "sourceSha256": "f5798eeb3675fc7a52b9cbaf4132863ea5f3df60fe27c1a092c0eaf7d68db030",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s05/post-a-logo-isnt-a-brand.webp",
+    "width": 1024,
+    "height": 1024,
+    "outSha256": "0451bdebf71e2363e3533682c1cbe8ac66703169733086ffba3e90f36f48efcc",
+    "bytes": 119386
+  },
+  "s05.deck": {
+    "source": "brand/source/graphic/rendered/pitch-deck-01.png",
+    "sourceSha256": "56f03187086050407a3126c1c89fed2e08f12017b8d9c31f9a460df6cfc86ccc",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 3000,
+      "height": 1687
+    },
+    "treatment": null,
+    "out": "journey/s05/pitch-deck-01.webp",
+    "width": 1600,
+    "height": 900,
+    "outSha256": "425198275592d8383e0ce1fd3a46ef4e29c9ce7559c9f80ca95554382a8b0d26",
+    "bytes": 134388
+  },
+  "s06.post.vision": {
+    "source": "brand/source/social/976991cc-2c8a-4876-9406-b291b941873c.png",
+    "sourceSha256": "dfb60afcf172003880120b6e68de68dc06e2ff3102e417a72999ae6dcee295cf",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s06/post-your-vision.webp",
+    "width": 512,
+    "height": 512,
+    "outSha256": "1ef63fd2527909e06ea197841ff8be17f3817af7b10cd703cbe7f52e3a55d785",
+    "bytes": 48324
+  },
+  "s06.post.parts": {
+    "source": "brand/source/social/ad1364b9-c649-4305-9090-a3b51717d016.png",
+    "sourceSha256": "6d12ce589661b7158582695192331f1edacb656c88aec2f5682fe194ea0b9d55",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s06/post-too-many-moving-parts.webp",
+    "width": 512,
+    "height": 512,
+    "outSha256": "ec9ed4ce429eb02d9c40b0fce0ec7110dfe9b1a59d0deafbba61ac54ad3c071b",
+    "bytes": 61892
+  },
+  "s06.icon.branding": {
+    "source": "brand/source/social/2a1f2b34-65c9-47c7-acdc-28ccf143fd7e.png",
+    "sourceSha256": "1a8352ce5a5ec655b713994bbc56ee9421f42fee7fab9774575d5d32a0e33b61",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s06/icon-branding.webp",
+    "width": 512,
+    "height": 512,
+    "outSha256": "448bfde83c344fd29dc5dfc9225be333cfcefe0d9833145a679413e4e20cbc09",
+    "bytes": 18400
+  },
+  "s06.icon.marketing": {
+    "source": "brand/source/social/7299c412-e443-4933-939f-c52afbfa532f.png",
+    "sourceSha256": "d5ffb1d7d9bd79ed207d7508e34ae41c272a213f4d6c1bc6b31a9525f357c253",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s06/icon-digital-marketing.webp",
+    "width": 512,
+    "height": 512,
+    "outSha256": "1e4f9324daf81cb82f6c84959708a8b98532ce98260baa8aa8e486f1da42569b",
+    "bytes": 22834
+  },
+  "s06.icon.campaigns": {
+    "source": "brand/source/social/791c7134-b6cf-4a86-9852-78f5af82f7b5.png",
+    "sourceSha256": "c587d5ce7603edffd0c13285db948d9589d857f88a4638a681146302d5f23c5c",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s06/icon-campaigns.webp",
+    "width": 512,
+    "height": 512,
+    "outSha256": "636754e5d38dc77a80afe47418007f0c25bdb73a1b9ca2717ca4bdcb4c4fed51",
+    "bytes": 22362
+  },
+  "s06.icon.production": {
+    "source": "brand/source/social/8ea0e735-38ba-4eaf-9860-c6b6ce182a54.png",
+    "sourceSha256": "fee4612ffaabb1c1c7fd6e1a4382ff61dd34d2c486c8789aaa55aef9122481a9",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s06/icon-production.webp",
+    "width": 512,
+    "height": 512,
+    "outSha256": "d4d142f4ed0d915d3b35c7ea4c58899612ca8b23a53ef4ad00b034d3d0d255d8",
+    "bytes": 19388
+  },
+  "s06.icon.bts": {
+    "source": "brand/source/social/34f4a9fc-62b4-461f-9f40-7bf3b9d6bebb.png",
+    "sourceSha256": "46724df1e61fae54d60a057f248c6217731d5ebbf7325c5eeb2a73dac4baefad",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1254,
+      "height": 1254
+    },
+    "treatment": null,
+    "out": "journey/s06/icon-bts.webp",
+    "width": 512,
+    "height": 512,
+    "outSha256": "8a93763b59e2fc96cfa66a90d748facfb2156716b820c64f1046144f84c4e0c1",
+    "bytes": 18538
+  },
+  "s06.story.ideas": {
+    "source": "brand/source/social/9466fedf-f573-4ddb-935d-6c2471ac4d4d.png",
+    "sourceSha256": "fb904a85c54461c490fb63988627a13fea27e215629b2fd6b563f206ec1ccd89",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 941,
+      "height": 1671
+    },
+    "treatment": null,
+    "out": "journey/s06/story-ideas-that-move-brands.webp",
+    "width": 720,
+    "height": 1279,
+    "outSha256": "47c358db705c707813c883539963e2cca67a23e91fa53d049f6cc17877407e23",
+    "bytes": 125284
+  },
+  "s06.story.concept": {
+    "source": "brand/source/social/f2e979fd-e517-4a14-a7f9-6fd82aae39c8.png",
+    "sourceSha256": "3be74a80ca044093e962a127c1d3314c2883cbc2161b4dee40ff0023dc994898",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 941,
+      "height": 1671
+    },
+    "treatment": null,
+    "out": "journey/s06/story-concept-to-campaign.webp",
+    "width": 720,
+    "height": 1279,
+    "outSha256": "9fd6f0d10fe0723c012398694e42d96badf7ce1caaee9ef87adf5b19f87b8e68",
+    "bytes": 61684
+  },
+  "s06.story.frame": {
+    "source": "brand/source/social/a1b15c8c-7172-4d88-87f2-38755ab6f6dc.png",
+    "sourceSha256": "118e22af7a90def71f8a7aaee74af9acd90aef791b93ae45cff84183767e3ff8",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 941,
+      "height": 1672
+    },
+    "treatment": null,
+    "out": "journey/s06/story-what-goes-into-the-frame.webp",
+    "width": 720,
+    "height": 1279,
+    "outSha256": "db2021efc0c37bb8a5447bd76fd84e42eb87a6d6268fe7e6420324fc5e592a43",
+    "bytes": 149230
+  },
+  "s07.feed": {
+    "source": "brand/source/campaign/rendered/feed.png",
+    "sourceSha256": "0da51d23dae45a55c4a101713d7a196467efb3367b266cb48ecae6b120de2405",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1080,
+      "height": 1350
+    },
+    "treatment": null,
+    "out": "journey/s07/feed-ad.webp",
+    "width": 1080,
+    "height": 1350,
+    "outSha256": "23e459d9a391f8d212a618e9d1d3d06d88768359fc9d3611f0b7ca2e9b57a85d",
+    "bytes": 87200
+  },
+  "s07.story": {
+    "source": "brand/source/campaign/rendered/story.png",
+    "sourceSha256": "94c04d0faad33fd735ac924ef6e1ab97534e770f1c857f7d3345e288d6c5e9ce",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1080,
+      "height": 1920
+    },
+    "treatment": null,
+    "out": "journey/s07/story-ad.webp",
+    "width": 864,
+    "height": 1536,
+    "outSha256": "99c7bfc8420e2dc5090895721c27622cb3e55496a05fad4ca27e1191018f0075",
+    "bytes": 78620
+  },
+  "s07.suite": {
+    "source": "brand/source/campaign/rendered/suite.png",
+    "sourceSha256": "cd3a8da474bec69b8752555692ecd947242868f033ea638e000157f22d55b0c4",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1600,
+      "height": 1600
+    },
+    "treatment": null,
+    "out": "journey/s07/display-suite.webp",
+    "width": 1600,
+    "height": 1600,
+    "outSha256": "34c08bcb41ca2d64868575f60a242c0117ea8484460324983c2e73a0cbdba302",
+    "bytes": 104094
+  },
+  "s07.search": {
+    "source": "brand/source/campaign/rendered/search.png",
+    "sourceSha256": "3b783e544098f1cc82d164b50af53af103545323dca2c0d89f2133b715c982b9",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1408,
+      "height": 960
+    },
+    "treatment": null,
+    "out": "journey/s07/search-ad.webp",
+    "width": 1408,
+    "height": 960,
+    "outSha256": "418ece658002473e4ebd4b9fa98096aa28d0b9f0213e70bd81c14b71c9f4b2c7",
+    "bytes": 103774
+  },
+  "s08.desktop": {
+    "source": "brand/source/web/rendered/desktop-frames.png",
+    "sourceSha256": "2b0af5e92b074798cc795cd4b906c4ece0ab48a97f9090e2ae1e8d75f17bd578",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 2880,
+      "height": 1200
+    },
+    "treatment": null,
+    "out": "journey/s08/site-desktop-frames.webp",
+    "width": 2880,
+    "height": 1200,
+    "outSha256": "04af677f38a90733160ad96fe64001617272b5aede8e9955fac3677aa51059b8",
+    "bytes": 381872
+  },
+  "s08.wireframe": {
+    "source": "brand/source/web/rendered/wireframe.png",
+    "sourceSha256": "48a27360bd3dd69fc764029af7ca1bbd336ce25e1f4b2576ef211c3dd5421c31",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1280,
+      "height": 800
+    },
+    "treatment": null,
+    "out": "journey/s08/site-wireframe.webp",
+    "width": 1280,
+    "height": 800,
+    "outSha256": "8a51fa33914f4c26cb1a2d5abf2cbd3061d0418f5ee7f607b889121c5fb786d5",
+    "bytes": 139144
+  },
+  "s08.code": {
+    "source": "brand/source/web/rendered/code.png",
+    "sourceSha256": "8ac0c0c0bb0bf2e3b6e815d8e13d7ba7a33d890e57435a2916eb8285520c5345",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1280,
+      "height": 800
+    },
+    "treatment": null,
+    "out": "journey/s08/site-code.webp",
+    "width": 1280,
+    "height": 800,
+    "outSha256": "c20955d201cb343faa9eeef8520f5df4b271eea9ca26bda04e52db815a6cc8e5",
+    "bytes": 108976
+  },
+  "s08.tablet": {
+    "source": "brand/source/web/rendered/tablet.png",
+    "sourceSha256": "cdd266066d87561598081c8c2fc2933f5a4a2c7009559bb953f613aba3494b4c",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 834,
+      "height": 1194
+    },
+    "treatment": null,
+    "out": "journey/s08/site-tablet.webp",
+    "width": 834,
+    "height": 1194,
+    "outSha256": "d03738d00da4774532bfee507cf8c7e670e31744a7733b46eb781af80fb0ed24",
+    "bytes": 73488
+  },
+  "s08.phone": {
+    "source": "brand/source/web/rendered/phone.png",
+    "sourceSha256": "ec98c269bcd52acebe6c3759d1ff71b7b8ce581a460421e7ce2f3b099f6a0bb7",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 780,
+      "height": 1688
+    },
+    "treatment": null,
+    "out": "journey/s08/site-phone.webp",
+    "width": 390,
+    "height": 844,
+    "outSha256": "94e2ff9d8e4b713183629f300a20931100a12df2887d3f0d02eb18ab58e92a06",
+    "bytes": 32316
+  },
+  "s09.billboard": {
+    "source": "brand/source/web/rendered/hero-2x1.png",
+    "sourceSha256": "cc62f117180d807351099d7e8ccebe4534452caa4d2d2a00b2a9928607b1e876",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 2543,
+      "height": 1270
+    },
+    "treatment": null,
+    "out": "journey/s09/billboard.webp",
+    "width": 2048,
+    "height": 1023,
+    "outSha256": "969ccd8c939982638e4f2909b76d56081e369bc578181ffdedd9dd4d33ad4270",
+    "bytes": 99994
+  }
+}

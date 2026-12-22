@@ -1,0 +1,197 @@
+/* The Pavilion (homepage). Solid, high-contrast text panels; no blur, gradients or shadows behind text. */
+
+.pavilion {
+  --pv-navy: #07152e;
+  --pv-sapphire: #123fa8;
+  --pv-room: #0d1d40;
+  position: relative;
+  block-size: calc(var(--pv-screens, 20) * 100svh);
+  background: var(--pv-room);
+  color: var(--pv-navy);
+}
+
+.pavilion__stage {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100svh;
+  overflow: hidden;
+  background: var(--pv-room);
+}
+
+.pavilion__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.pavilion__fade {
+  position: absolute;
+  inset: 0;
+  background: var(--pv-room);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pavilion__skip {
+  position: absolute;
+  inset-block-start: calc(4.5rem + 12px);
+  inset-inline-start: 16px;
+  z-index: 6;
+  padding: 10px 16px;
+  background: #fff;
+  color: var(--pv-navy);
+  font-weight: 600;
+  border-radius: 999px;
+}
+/* visible only when reached with the keyboard */
+.pavilion__skip:not(:focus) {
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Chapter rail: 01–06 under the site header, top right */
+.pavilion__rail {
+  position: absolute;
+  inset-block-start: calc(4.5rem + 16px);
+  inset-inline-end: clamp(16px, 4vw, 56px);
+  z-index: 4;
+}
+.pavilion__rail ol {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: rgb(7 21 46 / 0.88);
+  border-radius: 999px;
+}
+.pavilion__tick {
+  min-inline-size: 40px;
+  min-block-size: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #b8c3d6;
+  font: 600 12px/1 var(--font-body);
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+.pavilion__tick:hover {
+  color: #fff;
+}
+.pavilion__tick[aria-current] {
+  background: #fff;
+  color: var(--pv-navy);
+}
+
+/* Chapter panel: solid white, navy type, sapphire rule; left on desktop, bottom on phones */
+.pavilion__panel {
+  position: absolute;
+  inset-inline-start: clamp(20px, 4vw, 56px);
+  inset-block-start: 50%;
+  transform: translateY(-38%);
+  inline-size: min(400px, 34vw);
+  padding: 32px 34px 30px;
+  background: #fff;
+  border-inline-start: 4px solid var(--pv-sapphire);
+  border-radius: 2px;
+  z-index: 3;
+  opacity: 0;
+  visibility: hidden;
+}
+.pavilion__num {
+  margin: 0;
+  font: 700 12px/1 var(--font-body);
+  letter-spacing: 0.3em;
+  color: var(--pv-sapphire);
+}
+.pavilion__name {
+  margin: 12px 0 14px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(32px, 2.9vw, 44px);
+  line-height: 1.05;
+  color: var(--pv-navy);
+}
+.pavilion__desc {
+  margin: 0 0 24px;
+  font: 400 15px/1.6 var(--font-body);
+  color: #2e3a55;
+}
+.pavilion__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding: 0 22px;
+  background: var(--pv-sapphire);
+  color: #fff;
+  font: 600 14px/1 var(--font-body);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.pavilion__cta:hover {
+  background: #0d3290;
+}
+.pavilion__cta:focus-visible,
+.pavilion__tick:focus-visible,
+.pavilion__cue:focus-visible {
+  outline: 3px solid #00c8f0;
+  outline-offset: 3px;
+}
+
+/* Opening cue */
+.pavilion__cue {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: max(28px, 4svh);
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pv-navy);
+  color: #fff;
+  font: 600 11px/1 var(--font-body);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Phones and portrait tablets: the panel sits along the bottom; the 3D camera frames the exhibits above it */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .pavilion__panel {
+    inset-inline: 14px;
+    inset-block: auto 14px;
+    transform: none;
+    inline-size: auto;
+    padding: 18px 20px 18px;
+  }
+  .pavilion__name {
+    margin: 8px 0 8px;
+    font-size: 27px;
+  }
+  .pavilion__desc {
+    margin-block-end: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .pavilion__rail {
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+    inset-block-start: calc(4.5rem + 10px);
+  }
+  .pavilion__tick {
+    min-inline-size: 36px;
+    padding: 0 6px;
+  }
+}

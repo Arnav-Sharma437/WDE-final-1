@@ -1,0 +1,310 @@
+/*
+ * We Do Effects design tokens.
+ * Source of truth: the approved brand book (pages 05 colour, 06 typography, 07 graphic language).
+ * Full rationale, usage rules and contrast data: DESIGN-SYSTEM.md.
+ *
+ * Rules:
+ * - Components use SEMANTIC tokens (--color-text, --color-bg ...), never primitives or raw hex.
+ * - No new hues. Translucency of an approved colour is allowed (rgb(... / alpha)); new hex values are not.
+ * - Values needed in JavaScript (Motion, GSAP, Three.js) are mirrored in src/design-system/tokens.ts.
+ *   `npm run check:tokens` fails if the two drift apart.
+ */
+
+:root {
+  /* ───────────────────────── Colour: primitives (exact brand book values) ───────────────────────── */
+  --wde-midnight-black: #050609; /* Primary (base) */
+  --wde-deep-navy: #07152e; /* Primary (base) */
+  --wde-sapphire-blue: #123fa8; /* Primary accent */
+  --wde-electric-blue: #087bee; /* Secondary accent */
+  --wde-cyan-accent: #00c8f0; /* Highlight */
+  --wde-pure-white: #ffffff; /* Neutral */
+  --wde-cool-grey: #b8bcc5; /* Neutral */
+
+  /* Channel triplets, for translucent use: rgb(var(--wde-electric-blue-rgb) / 0.4) */
+  --wde-midnight-black-rgb: 5 6 9;
+  --wde-deep-navy-rgb: 7 21 46;
+  --wde-sapphire-blue-rgb: 18 63 168;
+  --wde-electric-blue-rgb: 8 123 238;
+  --wde-cyan-accent-rgb: 0 200 240;
+  --wde-pure-white-rgb: 255 255 255;
+  --wde-cool-grey-rgb: 184 188 197;
+
+  /* ───────────────────────── Colour: functional UI (NOT brand palette) ─────────────────────────
+     For status feedback only: error and warning messages, field errors. Never decorative, never in
+     graphics, ribbons or 3D. Success uses the brand Cyan (Sapphire on white surfaces).
+     Each has a dark-surface and a light-surface value so it passes AA everywhere. */
+  --ui-error-on-dark: #ff5c6c;
+  --ui-error-on-light: #b4232f;
+  --ui-warning-on-dark: #f5b547;
+  --ui-warning-on-light: #8a5300;
+
+  --ui-error-on-dark-rgb: 255 92 108;
+  --ui-error-on-light-rgb: 180 35 47;
+  --ui-warning-on-dark-rgb: 245 181 71;
+  --ui-warning-on-light-rgb: 138 83 0;
+
+  /* ───────────────────────── Colour: semantic (default = dark, the brand's base) ───────────────────────── */
+  --color-bg: var(--wde-midnight-black);
+  --color-bg-raised: var(--wde-deep-navy);
+  --color-bg-accent: var(--wde-sapphire-blue);
+
+  --color-text: var(--wde-pure-white); /* 20.3:1 on Midnight, 18.2:1 on Navy */
+  --color-text-muted: var(--wde-cool-grey); /* 10.7:1 on Midnight, 9.6:1 on Navy */
+  --color-text-accent: var(--wde-cyan-accent); /* 10.2:1 on Midnight, 9.1:1 on Navy */
+
+  --color-link: var(--wde-cyan-accent);
+  --color-link-hover: var(--wde-pure-white);
+  --color-focus: var(--wde-cyan-accent);
+
+  --color-accent: var(--wde-electric-blue); /* fills, icons, large text; small text only on Midnight (4.9:1) */
+  --color-highlight: var(--wde-cyan-accent);
+  --color-on-accent: var(--wde-midnight-black); /* text on Electric or Cyan fills (4.9:1 / 10.2:1) */
+  --color-on-sapphire: var(--wde-pure-white); /* text on Sapphire fills (9.1:1) */
+
+  --color-border-subtle: rgb(var(--wde-pure-white-rgb) / 0.12); /* decorative dividers only */
+  --color-border: rgb(var(--wde-cool-grey-rgb) / 0.32); /* card / frame outlines (decorative) */
+  --color-border-strong: var(--wde-cool-grey); /* form controls & meaningful boundaries (≥3:1) */
+
+  --color-selection-bg: var(--wde-electric-blue);
+  --color-selection-text: var(--wde-midnight-black);
+
+  /* Status. Always paired with an icon AND a text label ("Sent", "Error: ..."); colour is never the only signal.
+     *-bg is a faint tint for message panels; body text inside stays --color-text. */
+  --color-success: var(--wde-cyan-accent);
+  --color-success-bg: rgb(var(--wde-cyan-accent-rgb) / 0.12);
+  --color-on-success: var(--wde-midnight-black);
+  --color-error: var(--ui-error-on-dark);
+  --color-error-bg: rgb(var(--ui-error-on-dark-rgb) / 0.12);
+  --color-on-error: var(--wde-midnight-black);
+  --color-warning: var(--ui-warning-on-dark);
+  --color-warning-bg: rgb(var(--ui-warning-on-dark-rgb) / 0.12);
+  --color-on-warning: var(--wde-midnight-black);
+
+  /* ───────────────────────── Gradients & light (brand book p.05 + p.07) ───────────────────────── */
+  /* The approved sequence: Deep Navy → Sapphire Blue → Electric Blue → Cyan */
+  --gradient-brand: linear-gradient(
+    90deg,
+    var(--wde-deep-navy) 0%,
+    var(--wde-sapphire-blue) 36%,
+    var(--wde-electric-blue) 70%,
+    var(--wde-cyan-accent) 100%
+  );
+  --gradient-brand-vertical: linear-gradient(
+    180deg,
+    var(--wde-deep-navy) 0%,
+    var(--wde-sapphire-blue) 36%,
+    var(--wde-electric-blue) 70%,
+    var(--wde-cyan-accent) 100%
+  );
+  /* "Solid depth" background treatment */
+  --gradient-depth: radial-gradient(
+    120% 90% at 20% 0%,
+    var(--wde-deep-navy) 0%,
+    var(--wde-midnight-black) 70%
+  );
+  /* "Luminous edge" hairline: the light streaks used as dividers in the brand book */
+  --gradient-luminous-line: linear-gradient(
+    90deg,
+    rgb(var(--wde-electric-blue-rgb) / 0) 0%,
+    rgb(var(--wde-electric-blue-rgb) / 0.9) 30%,
+    var(--wde-cyan-accent) 50%,
+    rgb(var(--wde-electric-blue-rgb) / 0.9) 70%,
+    rgb(var(--wde-electric-blue-rgb) / 0) 100%
+  );
+  /* Headline light: white into cyan, as on the brand book page titles. Approved: hero + selected key section
+     headlines only (see .text-luminous and DESIGN-SYSTEM.md). */
+  --gradient-headline: linear-gradient(100deg, var(--wde-pure-white) 20%, var(--wde-cyan-accent) 100%);
+
+  --glow-electric: 0 0 32px rgb(var(--wde-electric-blue-rgb) / 0.45);
+  --glow-cyan: 0 0 24px rgb(var(--wde-cyan-accent-rgb) / 0.5);
+
+  /* ───────────────────────── Typography scale (fluid 360px → 1440px viewport) ───────────────────────── */
+  --text-xs: clamp(0.75rem, 0.7292rem + 0.0926vw, 0.8125rem); /* 12 → 13px */
+  --text-sm: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem); /* 14 → 15px */
+  --text-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem); /* 16 → 18px */
+  --text-lg: clamp(1.125rem, 1.0625rem + 0.2778vw, 1.3125rem); /* 18 → 21px */
+  --text-xl: clamp(1.3125rem, 1.2083rem + 0.463vw, 1.625rem); /* 21 → 26px */
+  --text-2xl: clamp(1.5625rem, 1.375rem + 0.8333vw, 2.125rem); /* 25 → 34px */
+  --text-3xl: clamp(1.875rem, 1.5417rem + 1.4815vw, 2.875rem); /* 30 → 46px */
+  --text-4xl: clamp(2.25rem, 1.7083rem + 2.4074vw, 3.875rem); /* 36 → 62px */
+  --text-5xl: clamp(2.75rem, 1.8333rem + 4.0741vw, 5.5rem); /* 44 → 88px */
+  --text-6xl: clamp(3.25rem, 1.6667rem + 7.037vw, 8rem); /* 52 → 128px */
+
+  /* Line height. Brand book recommends 1.2–1.5; display sizes go tighter to match the brand book's own titles. */
+  --leading-display: 1.02;
+  --leading-heading: 1.12;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.55;
+
+  /* Letter spacing. Brand book: "as per layout (optical)". */
+  --tracking-display: -0.015em;
+  --tracking-heading: -0.005em;
+  --tracking-normal: 0;
+  --tracking-caps: 0.22em; /* subsection titles (SiriusW01 role) */
+  --tracking-caps-tight: 0.16em; /* content headings */
+  --tracking-label: 0.2em; /* Manrope uppercase labels / captions */
+
+  --measure: 66ch; /* body copy line length */
+  --measure-narrow: 44ch; /* lead paragraphs, captions beside media */
+  --measure-headline: 24ch; /* display headlines (set in capitals, so wider than a lowercase measure) */
+
+  /* ───────────────────────── Spacing (4px base) ───────────────────────── */
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+  --space-24: 6rem; /* 96 */
+  --space-32: 8rem; /* 128 */
+  --space-40: 10rem; /* 160 */
+  --space-48: 12rem; /* 192 */
+
+  /* Fluid layout spacing: generous negative space is a brand rule (p.07) */
+  --space-gutter: clamp(1.25rem, 0.3333rem + 4.0741vw, 4rem); /* page side margin, 20 → 64px */
+  --space-section: clamp(5.5rem, 3.3333rem + 9.6296vw, 12rem); /* between sections, 88 → 192px */
+  --space-block: clamp(3rem, 2rem + 4.4444vw, 6rem); /* between blocks in a section, 48 → 96px */
+  --space-grid-gap: clamp(1rem, 0.6667rem + 1.4815vw, 2rem); /* grid column gap, 16 → 32px */
+
+  /* ───────────────────────── Layout ───────────────────────── */
+  --container-max: 85rem; /* 1360px content width */
+  --container-wide: 100rem; /* 1600px for media-led rows */
+  --grid-columns: 4; /* 4 → 8 (md) → 12 (lg); set in base.css */
+
+  /* Breakpoints (min-width, mobile-first). CSS can't read custom properties inside @media,
+     so media queries use the literal rem values; these are here for reference and JS. */
+  --breakpoint-sm: 30rem; /* 480px */
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 64rem; /* 1024px */
+  --breakpoint-xl: 80rem; /* 1280px */
+  --breakpoint-2xl: 96rem; /* 1536px */
+
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+
+  --target-min: 44px; /* minimum interactive target (WCAG 2.5.8 floor is 24px; we use 44px) */
+
+  --z-below: -1;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+
+  /* ───────────────────────── Motion ───────────────────────── */
+  --duration-instant: 100ms; /* press feedback */
+  --duration-fast: 180ms; /* hover, colour, small state */
+  --duration-base: 280ms; /* toggles, menus, small UI */
+  --duration-moderate: 450ms; /* panels, element reveals */
+  --duration-slow: 700ms; /* section reveals, image wipes */
+  --duration-cinematic: 1200ms; /* one hero moment per page */
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arriving: a long cinematic glide */
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* leaving */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* moving between two on-screen states */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* small UI state changes */
+  --ease-linear: linear; /* scroll-scrubbed and constant-rate ambient motion only */
+
+  --stagger-step: 40ms;
+  --motion-distance-sm: 8px;
+  --motion-distance-md: 24px;
+  --motion-distance-lg: 48px;
+}
+
+/* Reduced motion: keep fades (they carry state), remove travel and shorten everything. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-moderate: var(--duration-fast);
+    --duration-slow: var(--duration-fast);
+    --duration-cinematic: var(--duration-base);
+    --stagger-step: 0ms;
+    --motion-distance-sm: 0px;
+    --motion-distance-md: 0px;
+    --motion-distance-lg: 0px;
+  }
+}
+
+/* Higher contrast on request: muted text and decorative borders step up. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-muted: var(--wde-pure-white);
+    --color-border-subtle: rgb(var(--wde-cool-grey-rgb) / 0.6);
+    --color-border: var(--wde-cool-grey);
+  }
+}
+
+/* ───────────────────────── Surfaces: re-map semantic tokens for a region ───────────────────────── */
+[data-surface='raised'] {
+  --color-bg: var(--wde-deep-navy);
+  --color-bg-raised: var(--wde-midnight-black);
+  --color-accent: var(--wde-cyan-accent); /* Electric is only 4.4:1 on Navy: use Cyan for small accents */
+}
+
+[data-surface='sapphire'] {
+  --color-bg: var(--wde-sapphire-blue);
+  --color-text: var(--wde-pure-white); /* 9.1:1 */
+  --color-text-muted: var(--wde-pure-white); /* Cool Grey is 4.8:1, kept for large text only */
+  --color-text-accent: var(--wde-pure-white);
+  --color-link: var(--wde-pure-white);
+  --color-focus: var(--wde-pure-white);
+  --color-accent: var(--wde-cyan-accent); /* fills / large only: 4.6:1 */
+  --color-border-strong: var(--wde-pure-white);
+  /* Status colours don't hold AA on Sapphire. Keep forms and status messages off this surface;
+     if one must appear, it falls back to white with its icon and label carrying the meaning. */
+  --color-success: var(--wde-pure-white);
+  --color-success-bg: rgb(var(--wde-pure-white-rgb) / 0.12);
+  --color-on-success: var(--wde-sapphire-blue);
+  --color-error: var(--wde-pure-white);
+  --color-error-bg: rgb(var(--wde-pure-white-rgb) / 0.12);
+  --color-on-error: var(--wde-sapphire-blue);
+  --color-warning: var(--wde-pure-white);
+  --color-warning-bg: rgb(var(--wde-pure-white-rgb) / 0.12);
+  --color-on-warning: var(--wde-sapphire-blue);
+}
+
+/* Light sections, used sparingly (Pure White is the 15% neutral, not a base). */
+[data-surface='inverse'] {
+  --color-bg: var(--wde-pure-white);
+  --color-bg-raised: var(--wde-pure-white);
+  --color-text: var(--wde-midnight-black); /* 20.3:1 */
+  --color-text-muted: rgb(var(--wde-midnight-black-rgb) / 0.72);
+  --color-text-accent: var(--wde-sapphire-blue); /* 9.1:1 */
+  --color-link: var(--wde-sapphire-blue);
+  --color-link-hover: var(--wde-midnight-black);
+  --color-focus: var(--wde-sapphire-blue);
+  --color-accent: var(--wde-sapphire-blue);
+  --color-on-accent: var(--wde-pure-white); /* Midnight on Sapphire is only 2.2:1 */
+  --color-highlight: var(--wde-sapphire-blue); /* Cyan is 2.0:1 on white: decorative only */
+  --color-border-subtle: rgb(var(--wde-midnight-black-rgb) / 0.1);
+  --color-border: rgb(var(--wde-midnight-black-rgb) / 0.2);
+  --color-border-strong: rgb(var(--wde-midnight-black-rgb) / 0.6);
+  --color-selection-bg: var(--wde-sapphire-blue);
+  --color-selection-text: var(--wde-pure-white);
+  /* Success: Cyan fails on white (2.0:1), so success switches to Sapphire here, still with icon + label. */
+  --color-success: var(--wde-sapphire-blue);
+  --color-success-bg: rgb(var(--wde-sapphire-blue-rgb) / 0.08);
+  --color-on-success: var(--wde-pure-white);
+  --color-error: var(--ui-error-on-light);
+  --color-error-bg: rgb(var(--ui-error-on-light-rgb) / 0.08);
+  --color-on-error: var(--wde-pure-white);
+  --color-warning: var(--ui-warning-on-light);
+  --color-warning-bg: rgb(var(--ui-warning-on-light-rgb) / 0.08);
+  --color-on-warning: var(--wde-pure-white);
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<!--
+  "Be Found." · a demonstration campaign by We Do Effects (Scene 07, approved 22 Nov 2026).
+  Original creatives designed for the homepage journey; not published ads, no performance claims.
+  Rendered to PNG by scripts/render-campaign.mjs (headless Chrome, no extra dependencies):
+    creatives.html?id=feed | story | suite | search
+  Only brand assets: the palette, the approved gradient, the brand faces (Cormorant Garamond and
+  Cormorant SC stand in for Aderet MF and SiriusW01 Caps; Manrope) and the original WDE lockup,
+  placed unaltered and scaled uniformly. Sizes are in each creative's own container units, chosen so
+  supporting copy is at least ~9 mm on its panel in the scene (legible at the hold).
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Cormorant Garamond"; src: url("../../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "Cormorant SC"; src: url("../../../node_modules/@fontsource/cormorant-sc/files/cormorant-sc-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Manrope"; src: url("../../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+:root { --ink: #050609; --navy: #07152E; --sapphire: #123FA8; --electric: #087BEE; --cyan: #00C8F0; --white: #FFFFFF; --grey: #B8BCC5; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; background: var(--ink); overflow: hidden; }
+#c { position: relative; width: 100vw; height: 100vh; container-type: inline-size; overflow: hidden; }
+.ad { position: absolute; container-type: inline-size; overflow: hidden; background: var(--ink); color: var(--white); font-family: Manrope, sans-serif; }
+.field { position: absolute; inset: 0; background: radial-gradient(130% 90% at 100% 0%, rgba(0,200,240,.55), rgba(8,123,238,.38) 22%, rgba(18,63,168,.35) 45%, rgba(7,21,46,.9) 72%, #050609 100%); }
+.field.low { background: radial-gradient(120% 120% at 100% 100%, rgba(0,200,240,.45), rgba(8,123,238,.35) 25%, rgba(18,63,168,.3) 50%, #07152E 78%, #050609 100%); }
+svg.line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logo { position: absolute; height: auto; }
+.tag { position: absolute; font-family: "Cormorant SC", serif; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+.hd { position: absolute; font-family: "Cormorant Garamond", serif; font-weight: 500; line-height: .95; letter-spacing: -.005em; }
+.hd em { font-style: normal; background: linear-gradient(90deg, #087BEE, #00C8F0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { position: absolute; font-family: "Cormorant Garamond", serif; font-weight: 500; }
+.body { position: absolute; color: rgba(255,255,255,.86); line-height: 1.36; font-weight: 500; }
+.cta { position: absolute; display: inline-flex; align-items: center; gap: .55em; background: var(--white); color: var(--ink); font-weight: 700; border-radius: 999px; white-space: nowrap; line-height: 1; }
+.cta::after { content: "\2192"; color: var(--electric); }
+.url { position: absolute; color: var(--grey); white-space: nowrap; font-weight: 500; }
+.search { position: absolute; inset: 0; background: #0B1220; padding: 5cqw 6.5cqw; display: grid; gap: 2.4cqw; align-content: center; font-family: Manrope, sans-serif; }
+.search .k { font-family: "Cormorant SC", serif; font-weight: 600; letter-spacing: .26em; font-size: 3.8cqw; color: var(--grey); }
+.search .u { color: var(--grey); font-size: 4.4cqw; font-weight: 500; }
+.search .h { color: var(--electric); font-weight: 700; font-size: 5.8cqw; line-height: 1.22; }
+.search .h span { color: var(--grey); font-weight: 400; }
+.search .d { color: rgba(255,255,255,.88); font-size: 4.8cqw; line-height: 1.4; font-weight: 500; }
+.search .spec { display: flex; flex-wrap: wrap; gap: 2cqw; }
+.search .spec span { font-size: 3.4cqw; color: #8F96A6; border: 1px solid rgba(184,188,197,.3); border-radius: 999px; padding: .6cqw 2.6cqw; }
+</style>
+</head>
+<body>
+<div id="c"></div>
+<script>
+const LOGO = '../../../public/brand/logo/wde-logo-white-full.png' // the final master (src/content/logo.ts)
+// The campaign's growth line: rises from the lower left to the call to action (x, y in % of the ad).
+const line = (x0, y0, x1, y1, px) => `<svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${x0} ${y0} C ${x0 + (x1 - x0) * .55} ${y0}, ${x0 + (x1 - x0) * .45} ${y1}, ${x1} ${y1}" fill="none" stroke="#00C8F0" stroke-linecap="round" style="stroke-width:${px}px" vector-effect="non-scaling-stroke"/></svg>`
+const URL_TEXT = 'www.wedoeffects.co.uk'
+const C = {
+  feed: { w: 1080, h: 1350, html: () => `<div class="ad" style="inset:0">
+    <div class="field"></div>${line(-2, 99, 6.6, 86.8, 4)}
+    <img class="logo" src="${LOGO}" alt="" style="left:7cqw;top:6.5cqw;width:24cqw">
+    <span class="tag" style="right:7cqw;top:9cqw;font-size:2.6cqw">Digital Marketing &amp; SEO</span>
+    <div class="hd" style="left:6.6cqw;top:21cqw;font-size:26cqw">Be<br><em>found.</em></div>
+    <div class="sub" style="left:7.2cqw;top:73.5cqw;font-size:5.6cqw">Bold ideas. Thoughtful execution.</div>
+    <div class="body" style="left:7.2cqw;top:83cqw;width:84cqw;font-size:4.4cqw">Campaigns, search and content that put your brand in front of the people already looking for it.</div>
+    <span class="cta" style="left:7.2cqw;top:104cqw;font-size:4.2cqw;padding:2.4cqw 4.4cqw">Start a project</span>
+    <span class="url" style="left:7.4cqw;top:116.4cqw;font-size:3.8cqw">${URL_TEXT}</span></div>` },
+  story: { w: 1080, h: 1920, html: () => `<div class="ad" style="inset:0">
+    <div class="field low"></div>${line(-2, 96, 19.5, 79.3, 4)}
+    <img class="logo" src="${LOGO}" alt="" style="left:32cqw;top:11cqw;width:36cqw">
+    <div class="hd" style="left:8.6cqw;top:36cqw;font-size:17cqw">Great work<br>deserves<br>to be <em>found.</em></div>
+    <div class="body" style="left:8.6cqw;top:91cqw;width:84cqw;font-size:6.6cqw">Strategy, search and campaigns that put your brand in front of the right people.</div>
+    <span class="cta" style="left:50%;transform:translateX(-50%);top:134cqw;font-size:6.6cqw;padding:3.6cqw 7cqw">Start a project</span>
+    <span class="url" style="left:50%;transform:translateX(-50%);top:152cqw;font-size:6cqw">${URL_TEXT}</span></div>` },
+  // Display suite board, 250 × 250 mm on its panel: 1 cqw = 2.5 mm.
+  suite: { w: 1600, h: 1600, html: () => `
+    <div class="ad" style="left:4cqw;top:4cqw;width:92cqw;aspect-ratio:728/90">
+      <div class="field"></div>${line(-1, 100, 63, 95.5, 3)}
+      <img class="logo" src="${LOGO}" alt="" style="left:2cqw;top:50%;transform:translateY(-50%);width:11cqw">
+      <div class="hd" style="left:16.4cqw;top:50%;transform:translateY(-50%);font-size:4.4cqw;line-height:1.02;width:50cqw">Be <em>found</em> by the people<br>looking for you.</div>
+      <span class="cta" style="right:2cqw;top:50%;transform:translateY(-50%);font-size:3.4cqw;padding:1.4cqw 2.4cqw">Start a project</span></div>
+    <div class="ad" style="left:4cqw;top:19.4cqw;width:19.2cqw;aspect-ratio:160/600">
+      <div class="field low"></div>${line(-3, 97, 12, 76.5, 3)}
+      <div class="hd" style="left:11cqw;top:20cqw;font-size:26cqw">Be<br>seen.<br>Be<br><em>found.</em></div>
+      <span class="cta" style="left:11cqw;top:262cqw;font-size:15cqw;padding:7cqw 10cqw">Start</span>
+      <img class="logo" src="${LOGO}" alt="" style="left:11cqw;top:325cqw;width:78cqw"></div>
+    <div class="ad" style="left:27.2cqw;top:19.4cqw;width:68.8cqw;aspect-ratio:300/250">
+      <div class="field"></div>${line(-2, 95, 8, 80.2, 3)}
+      <img class="logo" src="${LOGO}" alt="" style="left:8cqw;top:7cqw;width:26cqw">
+      <div class="hd" style="left:8cqw;top:22cqw;font-size:11.5cqw">Make your brand<br>the one they <em>find.</em></div>
+      <span class="cta" style="left:8cqw;top:62cqw;font-size:6cqw;padding:2.8cqw 5.4cqw">Start a project</span></div>
+    <div class="ad" style="left:27.2cqw;top:80.7cqw;width:68.8cqw;aspect-ratio:320/50">
+      <div class="field"></div>${line(-1, 100, 76, 88, 3)}
+      <img class="logo" src="${LOGO}" alt="" style="left:3cqw;top:50%;transform:translateY(-50%);width:18cqw">
+      <div class="hd" style="left:26cqw;top:50%;transform:translateY(-50%);font-size:7.8cqw;line-height:1">Be <em>found.</em></div>
+      <span class="cta" style="right:3cqw;top:50%;transform:translateY(-50%);font-size:5.4cqw;padding:2.2cqw 3.8cqw">Start</span></div>` },
+  search: { w: 1408, h: 960, html: () => `<div class="search">
+    <span class="k">Search ad · concept</span>
+    <span class="u">${URL_TEXT}/digital-marketing</span>
+    <span class="h">Creative Marketing Agency <span>|</span> Brand, Design &amp; Digital <span>|</span> Start Your Project Today</span>
+    <span class="d">Bold ideas, thoughtful execution. Strategy, design and campaigns that get brands found.</span>
+    <span class="spec"><span>Headlines 25 / 23 / 24 of 30</span><span>Description 87 of 90</span></span></div>` },
+}
+const id = new URLSearchParams(location.search).get('id') || 'feed'
+document.getElementById('c').innerHTML = C[id].html()
+document.title = `${C[id].w}x${C[id].h}`
+Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { document.body.dataset.done = '1' })
+</script>
+</body>
+</html>

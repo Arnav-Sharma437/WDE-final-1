@@ -1,0 +1,520 @@
+/*
+ * Concept 4: one blank sheet that becomes every service. Loaded after c3.css, which still styles the inner pages.
+ *
+ *  World   Flat colour fields from the brand palette, one per service, running from day to night.
+ *  Type    Manrope (the brand's own sans) at poster size, tight; the same family for everything else.
+ *  Motion  One authored piece: the travelling sheet (components/c4/SheetJourney). Nothing else animates on scroll.
+ */
+:root {
+  --font-display: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-display-weight: 700;
+}
+.c4 {
+  --c4-step: 280svh; /* keep in step with STEP in SheetJourney.tsx */
+  position: relative;
+  margin-block-start: calc(-1 * var(--c2-bar-h)); /* the ground runs under the header, so screens and scroll line up */
+  background: var(--c3-electric);
+  color: var(--c3-ink);
+}
+
+/* ── Sections: a zigzag. Text in one column, the sheet in the other, swapping sides each time; the text sticks while
+      it is read ── */
+.c4-step {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-block-size: var(--c4-step);
+  background: var(--ground, none); /* with the sheet, the timeline colours the shared ground instead */
+}
+.c4-step--light {
+  color: var(--c2-white);
+}
+.c4-copy {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  block-size: 100svh;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  column-gap: clamp(1.5rem, 4vw, 5rem);
+  padding-block: calc(var(--c2-bar-h) + 1rem) 1rem;
+  pointer-events: none; /* the copy layer covers the screen; only its links take the pointer */
+}
+.c4-text {
+  grid-area: 1 / 1;
+  container-type: inline-size;
+  display: grid;
+  justify-items: start;
+  gap: clamp(1rem, 3svh, 1.75rem);
+}
+.c4-step--flip .c4-text {
+  grid-column: 2;
+}
+[data-concept] .c4-word {
+  margin: 0;
+  /* Sized to the column: the longest name, "Campaigns", fills it. */
+  font: 700 min(19.5cqi, 24svh) / 0.92 var(--font-display);
+  letter-spacing: -0.055em;
+  color: inherit;
+}
+.c4-copy a {
+  pointer-events: auto;
+}
+[data-concept] .c4-h1 {
+  margin: 0;
+  font: 700 clamp(2.9rem, min(7.6vw, 14.5svh), 8.5rem) / 0.96 var(--font-display);
+  letter-spacing: -0.045em;
+  color: inherit;
+  text-wrap: balance;
+}
+/* The headline in two beats: the set-up in black, the promise in white. */
+.c4-h1 em {
+  display: block;
+  font-style: normal;
+  color: var(--c2-white);
+}
+.c4-hook__text .c4-line {
+  text-wrap: balance;
+}
+.c4-copy--hook {
+  grid-template-columns: minmax(0, 1fr);
+}
+.c4-hook__text {
+  display: grid;
+  gap: clamp(1.25rem, 3.5svh, 2.25rem);
+  inline-size: fit-content;
+  max-inline-size: 5.9em; /* in headline sizes: see font-size */
+  font-size: clamp(2.9rem, min(7.6vw, 14.5svh), 8.5rem);
+}
+.c4-line {
+  margin: 0;
+  max-inline-size: 34ch;
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+  color: inherit;
+}
+.c4-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.75rem;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+.c4-link:hover {
+  color: inherit;
+  text-decoration-thickness: 4px;
+}
+.c4-link--pill,
+.c4-link--pill:hover {
+  min-block-size: 3.25rem;
+  padding-inline: 1.6rem;
+  border-radius: 999px;
+  background: var(--c3-ink);
+  color: var(--c2-white);
+  text-decoration: none;
+}
+.c4-step--light .c4-link--pill,
+.c4-step--light .c4-link--pill:hover {
+  background: var(--c2-white);
+  color: var(--c3-ink);
+}
+.c4-link--pill svg {
+  transition: transform 0.25s var(--c3-ease);
+}
+.c4-link--pill:hover svg {
+  transform: translateX(4px);
+}
+.c4 :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ── The end: the sheet lands exactly under the real button, which is see-through until then ── */
+.c4-end {
+  min-block-size: 140svh; /* END in SheetJourney.tsx */
+}
+.c4-copy--end {
+  grid-template: 1fr 4rem 1fr / minmax(0, 1fr);
+  justify-items: center;
+  align-items: normal;
+  align-content: stretch;
+  padding-block: 0;
+  gap: 2rem;
+}
+.c4-end .c4-h1 {
+  align-self: end;
+  max-inline-size: 12ch;
+  font-size: clamp(2.8rem, 7vw, 7rem);
+  text-align: center;
+}
+.c4-end .c4-link {
+  align-self: start;
+}
+.c4-go {
+  display: grid;
+  place-items: center;
+  inline-size: 248px;
+  block-size: 64px;
+  border-radius: 32px;
+  background: var(--c2-white);
+  color: var(--c3-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.c4-go:hover {
+  color: var(--c3-ink);
+}
+
+/* ── The sheet ───────────────────────────────────────────────────────────────────── */
+.c4-stagewrap {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.c4-stage {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100svh;
+  overflow: clip;
+  perspective: 1800px;
+}
+.sheet {
+  visibility: hidden; /* until SheetJourney has set it up, so its parts never show unarranged */
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 20rem;
+  block-size: 28rem;
+  border-radius: 4px;
+  box-shadow: 0 40px 80px -30px rgb(5 6 9 / 0.55);
+  transform-style: preserve-3d;
+}
+.sheet__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.sheet__face > * {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.sheet__face > img {
+  object-fit: cover;
+}
+.sheet__paper {
+  background: linear-gradient(118deg, #fff 40%, #e9edf4 100%);
+}
+.f-logo,
+.f-box,
+.f-go {
+  display: grid;
+  place-items: center;
+}
+.f-logo {
+  background: var(--c2-white);
+}
+.f-logo img {
+  inline-size: 62%;
+  block-size: auto;
+}
+.f-box {
+  background: var(--c3-electric);
+}
+.f-box img {
+  inline-size: 72%;
+  block-size: auto;
+}
+.f-phone {
+  padding: 3.2%;
+  background: var(--c3-ink);
+}
+.f-phone img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: 26px;
+}
+.f-site {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #e6e9ef;
+}
+.f-site__bar {
+  block-size: clamp(1.1rem, 2vw, 1.9rem);
+  background: radial-gradient(circle, #9aa1ae 0 3px, transparent 3.6px) 0.6rem 50% / 0.9rem 100% repeat-x;
+  inline-size: 3.6rem;
+}
+.f-site img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.f-go {
+  background: var(--c2-white);
+  color: var(--c3-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+/* Box sides: hinged on the sheet's edges, flat until the timeline folds them back. */
+.flap {
+  --d: 52%;
+  position: absolute;
+}
+.flap--l,
+.flap--r {
+  inset-block: 0;
+  inline-size: var(--d);
+  background: var(--c3-sapphire);
+}
+.flap--r {
+  inset-inline-start: 100%;
+  transform-origin: 0 50%;
+}
+.flap--l {
+  inset-inline-end: 100%;
+  transform-origin: 100% 50%;
+}
+.flap--t,
+.flap--b {
+  inset-inline: 0;
+  aspect-ratio: 1 / 0.52; /* the same depth as the side flaps: 52% of the sheet's width */
+  background: #4da3f5;
+}
+.flap--t {
+  inset-block-end: 100%;
+  transform-origin: 50% 100%;
+}
+.flap--b {
+  inset-block-start: 100%;
+  transform-origin: 50% 0;
+}
+.sheet__leg {
+  position: absolute;
+  inset-block-start: 100%;
+  inline-size: 2.2%;
+  block-size: 100svh;
+  background: #2b3550;
+  transform-origin: 50% 0;
+}
+.sheet__leg--l {
+  inset-inline-start: 22%;
+}
+.sheet__leg--r {
+  inset-inline-end: 22%;
+}
+
+/* The sheet replaces the still pictures only when it can move. */
+.c4-still {
+  grid-area: 1 / 2;
+  justify-self: center;
+  inline-size: min(24rem, 100%);
+  block-size: 62svh;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.c4-step--flip .c4-still {
+  grid-column: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .c4-stagewrap {
+    display: block;
+  }
+  .js .c4-still {
+    display: none;
+  }
+  .js .c4-step {
+    background: none;
+  }
+  .js .c4-go {
+    background: none;
+    color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c4 {
+    --c4-step: 100svh;
+  }
+  .c4-end {
+    min-block-size: 100svh;
+  }
+}
+/* Phones and upright tablets (STACKED in SheetJourney): one column, the sheet above the text. */
+@media (max-aspect-ratio: 5/6) {
+  .c4-copy:not(.c4-copy--end) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    row-gap: 1.5rem;
+    padding-block-end: clamp(1.5rem, 5svh, 2.75rem);
+  }
+  .c4-step .c4-text,
+  .c4-step .c4-still {
+    grid-area: auto;
+  }
+  .c4-still {
+    justify-self: start;
+    inline-size: 70vw;
+    block-size: 34svh;
+  }
+  .c4-hook__text,
+  [data-concept] .c4-hook .c4-h1 {
+    font-size: min(13.6vw, 9.5svh);
+  }
+  [data-concept] .c4-word {
+    font-size: min(19.5cqi, 11svh);
+  }
+  .sheet__leg {
+    display: none; /* they would cross the name and text below */
+  }
+}
+
+/* Phones held sideways: the name and the link say enough. */
+@media (orientation: landscape) and (height < 30rem) {
+  .c4-line {
+    display: none;
+  }
+  .c4-link--pill {
+    min-block-size: 2.75rem;
+  }
+  .c4-end .c4-h1 {
+    max-inline-size: none;
+    font-size: 2rem;
+  }
+  .c4-copy--end {
+    gap: 1rem;
+  }
+}
+
+/* ── Header: white, with the black logo ─────────────────────────────────────────────── */
+.c2-bar:not(.c2-bar--dark) {
+  background: var(--c2-white);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ── Inner pages: the same flat colour fields and heavy type ─────────────────────────── */
+[data-concept] h1,
+[data-concept] h2,
+[data-concept] h3 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+[data-concept] .page-hero,
+[data-concept] .c2-page-head {
+  background: var(--c3-electric);
+}
+[data-concept] .page-hero .type-main-headline,
+[data-concept] .c2-page-head .c2-h1 {
+  letter-spacing: -0.05em;
+}
+[data-concept] .page-hero :is(.type-main-headline, .type-lead, p, a),
+[data-concept] .c2-page-head :is(.c2-h1, .c2-lead) {
+  color: var(--c3-ink);
+}
+/* A service page opens on its colour from the homepage journey (GROUNDS in SheetJourney). */
+.spx__hero {
+  --fg: var(--c2-white);
+  background: var(--c3-ink);
+  color: var(--fg);
+}
+.spx__bg {
+  display: none;
+}
+.spx__hero[data-service='branding'] {
+  --fg: var(--c3-ink);
+  background: #d3d7df;
+}
+.spx__hero[data-service='packaging-design'] {
+  --fg: var(--c3-ink);
+  background: var(--c2-white);
+}
+.spx__hero[data-service='graphic-creative-design'] {
+  --fg: var(--c3-ink);
+  background: var(--c3-electric);
+}
+.spx__hero[data-service='digital-social-media-marketing'] {
+  background: var(--c3-sapphire);
+}
+.spx__hero[data-service='website-design-development'] {
+  background: var(--c3-navy);
+}
+[data-concept] .spx__title {
+  font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5.6rem); /* "Development" must fit its column on one line */
+  letter-spacing: -0.06em;
+}
+.spx__title,
+.spx__lead,
+.spx__crumbs,
+.spx__crumbs a,
+.spx__crumbs a:hover,
+.spx__ghost,
+.spx__ghost:hover,
+.spx__cats a,
+.spx__cats a:hover {
+  color: var(--fg);
+}
+.spx__ghost {
+  text-decoration-color: currentColor;
+}
+.spx__cats a,
+.spx__cats a:hover {
+  border-color: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+.spx__cats a:hover {
+  border-color: var(--fg);
+}
+.spx__cats a[aria-current='page'] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--c2-white);
+}
+.spx__hero:is([data-service='digital-social-media-marketing'], [data-service='website-design-development'], [data-service='advertising-campaigns']) .spx__cats a[aria-current='page'] {
+  color: var(--c3-ink);
+}
+/* Ink button on the light heads, white on the dark ones. */
+.spx__hero .spx__ctas .c2-btn {
+  --b-bg: var(--fg);
+  --b-bd: var(--fg);
+  --b-fg: var(--c2-white);
+}
+.spx__hero:is([data-service='digital-social-media-marketing'], [data-service='website-design-development'], [data-service='advertising-campaigns']) .spx__ctas .c2-btn {
+  --b-fg: var(--c3-ink);
+}
+
+/* ── The eye drawn on the sheet (components/c4/Eye) ───────────────────────────────────── */
+.eye {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.eye__marks,
+.eye__lashes,
+.eye__line {
+  fill: none;
+  stroke: var(--c3-ink);
+}
+.eye__marks {
+  stroke: #9aa5b8;
+  stroke-width: 3;
+}
+.eye__lashes {
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+.eye__line {
+  stroke-width: 24;
+  stroke-linejoin: round;
+}

@@ -1,0 +1,642 @@
+<meta charset="utf-8">
+<title>Scene 08 Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Cormorant+SC:wght@500;600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the idea, the audit, the website itself at every breakpoint, the desk, the sequence, camera and framing, then the decisions. Dark brand page, single theme by design. */
+:root {
+  --ink: #050609; --navy: #07152E; --sapphire: #123FA8; --electric: #087BEE; --cyan: #00C8F0; --white: #FFFFFF; --grey: #B8BCC5;
+  --muted: #8F96A6; --rule: rgba(184,188,197,.16); --panel: #0B1220;
+  --display: "Cormorant Garamond", Georgia, serif; --caps: "Cormorant SC", Georgia, serif; --body: "Manrope", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --grad: linear-gradient(90deg, #087BEE, #00C8F0);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--white); font: 15px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { padding-block: 52px 36px; display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(46px, 7.5vw, 92px); line-height: .92; }
+h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; }
+h3 { font-size: 21px; line-height: 1.2; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font-family: var(--caps); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); }
+.lead { font-size: 18px; color: var(--grey); }
+.muted { color: var(--muted); }
+section { border-top: 1px solid var(--rule); padding-block: 52px; display: grid; gap: 22px; }
+.callout { border-left: 2px solid var(--cyan); padding: 2px 0 2px 18px; display: grid; gap: 8px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; align-content: start; }
+figcaption { font-size: 13px; color: var(--muted); }
+figcaption b { color: var(--white); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 760px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px 11px 0; border-top: 1px solid var(--rule); }
+th { font-family: var(--caps); font-weight: 500; letter-spacing: .18em; font-size: 12px; text-transform: uppercase; color: var(--grey); }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cyan); }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tag.re { background: rgba(0,200,240,.14); color: var(--cyan); }
+.tag.new { background: rgba(8,123,238,.18); color: #6FB5FF; }
+.tag.no { background: rgba(184,188,197,.12); color: var(--grey); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
+ol.dec { margin: 0; padding: 0; list-style: none; }
+ol.dec li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.rec { color: var(--cyan); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-block: 32px 56px; font-size: 13px; color: var(--muted); }
+.thumb { border-radius: 3px; border: 1px solid var(--rule); display: block; width: 100%; height: auto; }
+.thumb.dim { opacity: .55; filter: grayscale(.4); }
+
+/* ── The website: screens drawn in each screen's own container units (1 cqw = 1% of the screen width) ── */
+.scr { position: relative; container-type: inline-size; overflow: hidden; background: #050609; color: #fff; font-family: var(--body); max-width: 100%; }
+.scr.d { aspect-ratio: 16 / 10; }
+.scr.t { aspect-ratio: 834 / 1194; }
+.scr.p { aspect-ratio: 390 / 844; }
+.scr * { position: absolute; margin: 0; }
+.scr .field { inset: 0; background: radial-gradient(120% 95% at 96% 4%, rgba(0,200,240,.5), rgba(8,123,238,.36) 24%, rgba(18,63,168,.32) 46%, rgba(7,21,46,.92) 74%, #050609 100%); }
+.scr svg.edge { inset: 0; width: 100%; height: 100%; }
+.scr .nav { left: 0; right: 0; top: 0; border-bottom: 1px solid rgba(184,188,197,.14); background: #050609; }
+.scr img.logo { height: auto; }
+.scr .desc { font-family: var(--caps); font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+.scr .lnk { color: var(--grey); white-space: nowrap; font-weight: 500; }
+.scr .eb { font-family: var(--caps); font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+.scr .hd { font-family: var(--display); font-weight: 500; line-height: .95; letter-spacing: -.005em; white-space: nowrap; }
+.scr.p .hd { white-space: normal; }
+.scr .hd em, .scr .hd br { position: static; }
+.scr.code pre * { position: static; }
+.scr .hd em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.scr .pos { color: rgba(255,255,255,.86); line-height: 1.45; font-weight: 500; }
+.scr .cta { display: inline-flex; align-items: center; gap: .55em; background: #fff; color: #050609; font-weight: 700; border-radius: 999px; white-space: nowrap; line-height: 1; }
+.scr .cta::after { content: "\2192"; color: #087BEE; }
+.scr .url { color: var(--grey); white-space: nowrap; }
+.scr .sh { font-family: var(--display); font-weight: 500; line-height: 1; }
+.scr .sv { display: grid; position: absolute; }
+.scr .sv > div { position: relative; border-top: 1px solid rgba(184,188,197,.18); }
+.scr .sv > div > * { position: static; }
+.scr .sv .no { font-family: var(--caps); color: var(--cyan); letter-spacing: .2em; font-weight: 600; display: block; }
+.scr .sv .nm { font-family: var(--display); font-weight: 500; line-height: 1.1; display: block; }
+.scr .sv .st { color: var(--grey); line-height: 1.4; display: block; }
+.scr .menu { color: var(--white); font-weight: 600; white-space: nowrap; }
+/* wireframe */
+.scr.wf { background: #0A0F18; }
+.scr.wf .cols { inset: 0 6cqw; display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.6cqw; }
+.scr.wf .cols span { position: static; background: rgba(0,200,240,.07); border-left: 1px solid rgba(0,200,240,.18); border-right: 1px solid rgba(0,200,240,.18); }
+.scr.wf .bx { border: 1px solid rgba(255,255,255,.42); border-radius: .3cqw; }
+.scr.wf .bar { background: rgba(255,255,255,.34); border-radius: .2cqw; }
+.scr.wf .x { inset: 0; width: 100%; height: 100%; }
+.scr.wf .lb { font-family: var(--body); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); white-space: nowrap; }
+/* code view */
+.scr.code { background: var(--panel); }
+.scr.code .ed { left: 0; top: 0; bottom: 0; width: 57%; background: #0A1020; border-right: 1px solid rgba(184,188,197,.16); overflow: hidden; }
+.scr.code .tabs { left: 0; right: 0; top: 0; height: 3.4cqw; display: flex; gap: 0; border-bottom: 1px solid rgba(184,188,197,.14); }
+.scr.code .tabs span { position: static; font-family: var(--mono); font-size: .95cqw; color: var(--muted); padding: 1cqw 1.6cqw; border-right: 1px solid rgba(184,188,197,.12); white-space: nowrap; }
+.scr.code .tabs span.on { color: #fff; background: #0F1830; box-shadow: inset 0 -.2cqw 0 var(--cyan); }
+.scr.code pre { left: 0; top: 4.4cqw; right: 0; font-family: var(--mono); font-size: 1cqw; line-height: 1.62; color: #DDE3EE; white-space: pre; }
+.scr.code pre i { font-style: normal; color: #5D6578; display: inline-block; width: 3.6cqw; text-align: right; margin-right: 1.4cqw; position: static; }
+.scr.code pre b { font-weight: 400; position: static; }
+.scr.code .k { color: #5EA8FF; } .scr.code .s { color: var(--cyan); } .scr.code .t { color: #fff; } .scr.code .a { color: #9AA7FF; } .scr.code .f { color: #8FE3F5; }
+.scr.code .hl { left: 0; right: 0; height: 1.62cqw; background: rgba(0,200,240,.09); border-left: .25cqw solid var(--cyan); }
+.scr.code .pv { right: 0; top: 0; bottom: 0; width: 43%; background: #050609; }
+.scr.code .pvbar { left: 0; right: 0; top: 0; height: 3.4cqw; border-bottom: 1px solid rgba(184,188,197,.14); font-family: var(--mono); font-size: .9cqw; color: var(--muted); padding: 1.05cqw 1.6cqw; white-space: nowrap; }
+
+/* device frames for the gallery */
+.dev { position: relative; background: #0D1017; border-radius: 10px; padding: 9px; box-shadow: 0 0 0 1px rgba(184,188,197,.18), 0 18px 40px rgba(0,0,0,.5); max-width: 100%; }
+.dev.ph { border-radius: 16px; padding: 7px; }
+.dev .scr { border-radius: 4px; }
+.dev.ph .scr { border-radius: 10px; }
+.gal { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 2.4fr) minmax(0, 1.25fr); gap: 26px; align-items: end; }
+
+/* ── Storyboard frames (schematic, 16:9; 1 cqw = 1% of frame width) ── */
+.frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+.fr { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; border-radius: 3px; background: radial-gradient(90% 80% at 60% 85%, #0D1830, #050609 75%); }
+.fr > * { position: absolute; }
+.fr .dial { left: -20cqw; right: -20cqw; top: 58%; height: 90cqw; border-radius: 50%; background: radial-gradient(closest-side, #0A1426, #070C18 70%, #050609); border-top: 1px solid rgba(18,63,168,.7); }
+.fr .st { left: 4cqw; top: 9cqw; font-family: var(--display); font-size: 4.4cqw; line-height: .95; text-transform: uppercase; }
+.fr .st em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fr .pl { left: 4cqw; bottom: 6cqw; font-family: var(--caps); letter-spacing: .26em; font-size: 1.5cqw; line-height: 1.4; text-transform: uppercase; }
+.fr .pl small { display: block; color: var(--cyan); font-size: 1.3cqw; }
+.fr .lap { transform-origin: 50% 100%; }
+.fr .lid { position: absolute; left: 0; right: 0; bottom: 0; background: #12151C; border-radius: .6cqw .6cqw 0 0; padding: .55cqw .55cqw 0; }
+.fr .lid .scr { width: 100%; }
+.fr .base { position: absolute; left: -3%; right: -3%; height: 1.1cqw; top: 100%; background: linear-gradient(#20242E, #0B0D12); clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%); }
+.fr .riser { position: absolute; left: 1%; right: 1%; top: calc(100% + 1.1cqw); height: 6cqw; background: linear-gradient(#0E121A, #07090E); }
+.fr .tab, .fr .pho { background: #12151C; padding: .45cqw; border-radius: .9cqw; }
+.fr .pho { border-radius: 1.1cqw; padding: .35cqw; }
+.fr .tab .scr, .fr .pho .scr { border-radius: .4cqw; width: 100%; }
+.fr .acr { border: 1px solid rgba(160,220,255,.45); background: linear-gradient(135deg, rgba(160,210,255,.08), rgba(160,210,255,.02)); box-shadow: inset 0 0 1.6cqw rgba(0,200,240,.12); transform: skewY(-4deg); }
+.fr .acr i { position: absolute; background: rgba(0,200,240,.85); height: .18cqw; box-shadow: 0 0 .6cqw rgba(0,200,240,.8); }
+.fr .off { filter: brightness(.18); }
+.fr .groove { height: .35cqw; background: var(--cyan); box-shadow: 0 0 1cqw var(--cyan); border-radius: 1cqw; transform-origin: 0 50%; }
+.fr .lab { left: 2.2cqw; top: 2cqw; font-size: 1.5cqw; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+.fr .bb { border: 1px dashed rgba(0,200,240,.7); }
+
+/* framing diagrams */
+.fram { display: grid; grid-template-columns: minmax(0, 16fr) minmax(0, 6.6fr) minmax(0, 4.6fr); gap: 26px; align-items: end; }
+.fz { position: relative; container-type: inline-size; border: 1px solid rgba(184,188,197,.3); border-radius: 3px; background: #070B14; overflow: hidden; max-width: 100%; }
+.fz > * { position: absolute; border-radius: 2px; font-size: clamp(9px, 2.4cqw, 13px); line-height: 1.2; padding: .6cqw 1cqw; }
+.fz .z-h { background: rgba(184,188,197,.12); color: var(--grey); }
+.fz .z-s { background: rgba(255,255,255,.1); color: #fff; }
+.fz .z-p { background: rgba(0,200,240,.14); color: var(--cyan); }
+.fz .z-o { border: 1px solid rgba(8,123,238,.9); background: rgba(8,123,238,.12); color: #8DC2FF; }
+.fz .z-x { border: 1px dashed rgba(184,188,197,.5); color: var(--muted); }
+
+.plan { width: 100%; height: auto; display: block; background: #070B14; border-radius: 3px; border: 1px solid var(--rule); }
+.plan text { font-family: Manrope, system-ui, sans-serif; }
+.timeline { display: grid; grid-template-columns: 0.6fr 1fr 0.7fr; gap: 3px; font-size: 12px; }
+.timeline div { padding: 10px 12px; background: #0B1220; border-top: 2px solid var(--sapphire); display: grid; gap: 4px; }
+.timeline div:nth-child(2) { border-top-color: var(--electric); }
+.timeline div:nth-child(3) { border-top-color: var(--cyan); }
+.timeline b { font-family: var(--caps); letter-spacing: .2em; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+
+@media (max-width: 880px) {
+  .two, .three, .frames, .gal, .fram { grid-template-columns: minmax(0, 1fr); }
+  .gal > :nth-child(2) { max-width: 300px; }
+  .gal > :nth-child(3) { max-width: 160px; }
+  .fram > :nth-child(2) { max-width: 260px; }
+  .fram > :nth-child(3) { max-width: 180px; }
+  ol.dec li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .timeline { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <span class="eyebrow">Scene 08 · Website Design &amp; Development · proposal for review</span>
+  <h1>Open <em>for business.</em></h1>
+  <p class="lead">The site you are scrolling, built in front of you. Scene 08 shows the new We Do Effects website, the project in <code>WDE Website/new-site/</code>, going through the real stages of the craft on one desk: wireframe, interface, code, and the same page reflowing to tablet and phone. It ends on the site's hero, which becomes the Scene 09 billboard through the approved screen-to-billboard match.</p>
+  <p class="muted">Proposal only: nothing is built. Scenes 01–07 are locked and stay untouched. No live-site captures, no old-site design presented as new, the original logo placed unaltered.</p>
+</header>
+
+<!-- ───────────────────────── 1 · Idea ───────────────────────── -->
+<section>
+  <span class="eyebrow">The idea</span>
+  <h2>One page, through every stage of its making</h2>
+  <div class="two">
+    <div style="display:grid;gap:14px">
+      <p>A laptop with a website on it says "we have a website". The craft is in the stages between an empty grid and a page that works on every screen, so the scene stages those:</p>
+      <ul>
+        <li><b>Wireframe.</b> The page's structure on the site's real 12-column grid, engraved on a clear acrylic sheet and drawn on the laptop at the same time.</li>
+        <li><b>Interface.</b> The design fills the wireframe region by region: header, hero, the nine services. Every colour and type size comes from the site's own tokens, which come from the Brand Book.</li>
+        <li><b>Code.</b> The screen splits into the editor and a live preview. The code is the project's own source, not lorem code, and the line that defines this scene's statement is the one highlighted as "Open for business." appears.</li>
+        <li><b>Responsive.</b> The tablet and then the phone switch on with the same page reflowed from 12 to 8 to 4 columns. The laptop scrolls back to its hero: the site is open.</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <h3>Why it carries the journey</h3>
+      <p>Scene 07's light drops off the campaign rail and runs into sector 08: being found leads somewhere. Scene 08 is where the brand, built in 01–07, becomes a working website. Its hero is a campaign key visual at 2:1, the proportion of the 48-sheet billboard, so the approved 08 → 09 match lifts it off the screen and onto the billboard: the website launches the campaign.</p>
+      <p class="muted">Statement (retained): "Open / for business." Plate: 08 · Website Design &amp; Development.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 2 · Audit ───────────────────────── -->
+<section>
+  <span class="eyebrow">Asset audit</span>
+  <h2>What can be reused, and what has to be made</h2>
+  <p>Searched: the asset inventory (467 files across <code>Downloads/WDE Website</code>, <code>Downloads/WDE</code>, <code>Downloads/WE DO EFFECTS</code>, <code>Downloads/portfolio</code>), the Brand Book exports and the new site's source. The only website-specific WDE file is one earlier concept screen; there are no WDE wireframes, UI kits or Figma files.</p>
+  <div class="three">
+    <figure><img class="thumb" src="img/brand-book-06-typography.webp" alt="Brand Book page 6, typography system" width="900" height="636" loading="lazy"><figcaption><b>Brand Book p. 6 · reused</b> as the type system of every screen: Aderet MF headlines, SiriusW01 caps labels, Manrope body (Cormorant stand-ins until the licences arrive).</figcaption></figure>
+    <figure><img class="thumb" src="img/brand-book-07-graphic-elements.webp" alt="Brand Book page 7, graphic elements and design language" width="900" height="636" loading="lazy"><figcaption><b>Brand Book p. 7 · reused</b> for the hero: one luminous edge on a curved gradient (the page's "correct" example), minimal framing, the content safe zone.</figcaption></figure>
+    <figure><img class="thumb dim" src="img/earlier-concept-ref.webp" alt="Earlier WDE website concept, reference only" width="760" height="360" loading="lazy"><figcaption><b>Earlier website concept · not reused.</b> Off-palette taupe, the old "Where Vision Meets Execution" line, audio and video marketing services (removed by decision 7), third-party chat and WhatsApp widgets. Shown here only as the audit record.</figcaption></figure>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Asset</th><th>Source</th><th>Use</th><th>Where in Scene 08</th></tr></thead>
+    <tbody>
+      <tr><td>Original WDE lockup (white)</td><td><code>brand/originals/</code> via <code>public/brand/logo/</code></td><td><span class="tag re">Reuse unaltered</span></td><td>Site header on all three screens; sign-off in the desktop hero. Uniform scaling only.</td></tr>
+      <tr><td>Brand Book pp. 5–7 (palette, typography, graphic elements)</td><td><code>brand/source/identity/brand-book/</code></td><td><span class="tag re">Reuse as system</span></td><td>The rules every screen is built from. The pages themselves are not shown again (they are Scene 01's).</td></tr>
+      <tr><td>Site copy: name, descriptor, positioning line, nine services and straplines, homepage strings</td><td><code>src/content/site.ts</code>, <code>services.ts</code>, <code>homepage.ts</code></td><td><span class="tag re">Reuse verbatim</span></td><td>All text on the screens. Collaterals &amp; Print has no strapline (content gap), so it shows its name only.</td></tr>
+      <tr><td>Design tokens and breakpoints</td><td><code>src/design-system/tokens.ts</code>, <code>DESIGN-SYSTEM.md</code> §1–5</td><td><span class="tag re">Reuse</span></td><td>Colours, type scale, radii, the 12 / 8 / 4-column grid at <code>lg</code> / <code>md</code> / base.</td></tr>
+      <tr><td>Source code</td><td><code>src/experience/Journey.tsx</code> (<code>ServicesIndex</code>), <code>src/content/homepage.ts</code></td><td><span class="tag re">Reuse verbatim</span></td><td>The editor in the code beat, unedited.</td></tr>
+      <tr><td>Earlier website concept (<code>WE DO EFFECTS/website ui.png</code>)</td><td>Asset audit, category D</td><td><span class="tag no">Not used</span></td><td>Superseded and off-brand (see above).</td></tr>
+      <tr><td>Current live site, its screenshots, sitemap or metadata</td><td><code>WDE Website/site/</code></td><td><span class="tag no">Excluded</span></td><td>By brief.</td></tr>
+      <tr><td>"Startsy" website screens</td><td><code>Downloads/portfolio/</code></td><td><span class="tag no">Not used</span></td><td>Third-party work; attribution and permission needed.</td></tr>
+      <tr><td>Desktop homepage design: header, hero key visual, nine services</td><td>New, built with the site's tokens and copy</td><td><span class="tag new">Create</span></td><td>Laptop. One tall render, so the page can scroll on screen.</td></tr>
+      <tr><td>Wireframe of the same page</td><td>New</td><td><span class="tag new">Create</span></td><td>Laptop (beat 1) and engraved on the acrylic sheet.</td></tr>
+      <tr><td>Code view: editor and live preview</td><td>New frame around real code</td><td><span class="tag new">Create</span></td><td>Laptop (beat 3).</td></tr>
+      <tr><td>Tablet and phone layouts of the page</td><td>New, at the <code>md</code> and base breakpoints</td><td><span class="tag new">Create</span></td><td>Tablet and phone.</td></tr>
+      <tr><td>Hero key visual, 2:1</td><td>New</td><td><span class="tag new">Create</span></td><td>The desktop hero; the same file becomes the Scene 09 billboard (confirmed in the 09 proposal).</td></tr>
+      <tr><td>11" tablet and stand; wireframe acrylic 240 × 150</td><td>New models</td><td><span class="tag new">Create</span></td><td>The desk (below). Laptop, riser and phone are the approved Revision C objects.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ───────────────────────── 3 · The website ───────────────────────── -->
+<section>
+  <span class="eyebrow">The website on the screens</span>
+  <h2>The new site, designed at three breakpoints</h2>
+  <p>These are the screens as they will be rendered (proposal drawings at the real proportions). They use the site's tokens, its fonts and its real copy. Nothing on them is borrowed from the current site or the earlier concept. They are rendered offline to textures, like the Scene 07 creatives, from a source page in <code>brand/source/web/</code>.</p>
+
+  <div class="gal">
+    <figure>
+      <div class="dev"><div class="scr d" id="desk">
+        <div class="field" style="top:4cqw;bottom:auto;height:49.6cqw;left:.3cqw;right:.3cqw"></div>
+        <svg class="edge" style="top:4cqw;height:49.6cqw;left:.3cqw;width:99.4cqw" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M92 101 C 128 86, 160 52, 201 20" fill="none" stroke="#00C8F0" stroke-width=".55" opacity=".95"/><path d="M92 101 C 128 86, 160 52, 201 20" fill="none" stroke="#00C8F0" stroke-width="3" opacity=".12"/></svg>
+        <div class="nav" style="height:4cqw"></div>
+        <img class="logo" src="img/logo-white.webp" alt="We Do Effects" style="left:3cqw;top:.65cqw;width:6.6cqw" width="960" height="395">
+        <span class="desc" style="left:11.2cqw;top:1.5cqw;font-size:.78cqw">Creative Marketing Agency</span>
+        <span class="lnk" style="right:15.4cqw;top:1.35cqw;font-size:.95cqw">Services</span>
+        <span class="cta" style="right:3cqw;top:.85cqw;font-size:.85cqw;padding:.6cqw 1.1cqw">Start a project</span>
+        <span class="eb" style="left:6cqw;top:11cqw;font-size:1cqw">Creative Marketing Agency</span>
+        <div class="hd" style="left:5.6cqw;top:14cqw;font-size:6.2cqw">Bold ideas.<br><em>Thoughtful execution.</em></div>
+        <p class="pos" style="left:6cqw;top:28.6cqw;width:34cqw;font-size:1.45cqw">A creative partner for brands that want to build, grow and stand out.</p>
+        <span class="cta" style="left:6cqw;top:35.2cqw;font-size:1.25cqw;padding:1cqw 1.8cqw">Start a project</span>
+        <span class="url" style="left:6cqw;top:45.2cqw;font-size:1.05cqw">www.wedoeffects.co.uk</span>
+        <img class="logo" src="img/logo-white.webp" alt="" style="right:4cqw;top:41.6cqw;width:11cqw" width="960" height="395">
+        <span class="eb" style="left:6cqw;top:56.4cqw;font-size:.95cqw;color:var(--cyan)">Nine services</span>
+        <span class="pos" style="left:17cqw;top:56cqw;font-size:1.2cqw;color:var(--grey)">Every service has its own page.</span>
+      </div></div>
+      <figcaption><b>Laptop · desktop, 1280 px wide (12 columns).</b> Header with the original lockup, descriptor, "Services" and the "Start a project" button. The hero is the 2:1 key visual: 300 × 150 mm on the 14" screen, exactly the Revision C hero area that matches the billboard.</figcaption>
+    </figure>
+    <figure>
+      <div class="dev"><div class="scr t">
+        <div class="nav" style="height:9cqw"></div>
+        <img class="logo" src="img/logo-white.webp" alt="" style="left:5cqw;top:1.6cqw;width:14.4cqw" width="960" height="395">
+        <span class="menu" style="right:5cqw;top:3cqw;font-size:2.4cqw">Menu</span>
+        <div class="field" style="top:9cqw;height:72cqw;bottom:auto"></div>
+        <svg class="edge" style="top:9cqw;height:72cqw" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true"><path d="M30 73 C 60 64, 84 38, 101 14" fill="none" stroke="#00C8F0" stroke-width=".5"/></svg>
+        <span class="eb" style="left:6cqw;top:17cqw;font-size:2.1cqw">Creative Marketing Agency</span>
+        <div class="hd" style="left:5.6cqw;top:22cqw;font-size:9.6cqw">Bold ideas.<br><em>Thoughtful execution.</em></div>
+        <p class="pos" style="left:6cqw;top:45cqw;width:74cqw;font-size:3cqw">A creative partner for brands that want to build, grow and stand out.</p>
+        <span class="cta" style="left:6cqw;top:58cqw;font-size:2.7cqw;padding:2cqw 3.4cqw">Start a project</span>
+        <div class="sh" style="left:6cqw;top:88cqw;font-size:6.4cqw">Nine services</div>
+        <span class="pos" style="left:6cqw;top:96.4cqw;font-size:2.6cqw;color:var(--grey)">Every service has its own page.</span>
+        <div class="sv" style="left:6cqw;right:6cqw;top:104cqw;grid-template-columns:1fr 1fr;column-gap:5cqw;row-gap:3cqw">
+          <div style="padding-top:2cqw"><span class="no" style="font-size:1.8cqw">01</span><span class="nm" style="font-size:3.6cqw">Branding &amp; Brand Identity</span><span class="st" style="font-size:2.1cqw">Strategy, naming, identity systems and brand books.</span></div>
+          <div style="padding-top:2cqw"><span class="no" style="font-size:1.8cqw">02</span><span class="nm" style="font-size:3.6cqw">Logo Design</span><span class="st" style="font-size:2.1cqw">A distinctive primary logo, or a complete logo suite with secondary marks, icon and usage sheet.</span></div>
+          <div style="padding-top:2cqw"><span class="no" style="font-size:1.8cqw">03</span><span class="nm" style="font-size:3.6cqw">Packaging Design</span></div>
+          <div style="padding-top:2cqw"><span class="no" style="font-size:1.8cqw">04</span><span class="nm" style="font-size:3.6cqw">Marketing Collaterals &amp; Print</span></div>
+        </div>
+      </div></div>
+      <figcaption><b>Tablet · 834 px (8 columns).</b> The hero becomes a taller block with live text; the sign-off lockup and URL drop out because the header carries the brand. Services in two columns.</figcaption>
+    </figure>
+    <figure>
+      <div class="dev ph"><div class="scr p">
+        <div class="nav" style="height:16cqw"></div>
+        <img class="logo" src="img/logo-white.webp" alt="" style="left:6cqw;top:3.2cqw;width:23cqw" width="960" height="395">
+        <span class="menu" style="right:6cqw;top:5.6cqw;font-size:4.2cqw">Menu</span>
+        <div class="field" style="top:16cqw;height:124cqw;bottom:auto"></div>
+        <span class="eb" style="left:7cqw;top:27cqw;font-size:3.3cqw">Creative Marketing Agency</span>
+        <div class="hd" style="left:6.4cqw;top:35cqw;width:86cqw;font-size:13.4cqw">Bold ideas.<br><em>Thoughtful execution.</em></div>
+        <p class="pos" style="left:7cqw;top:86cqw;width:84cqw;font-size:4.6cqw">A creative partner for brands that want to build, grow and stand out.</p>
+        <span class="cta" style="left:7cqw;top:112cqw;font-size:4.4cqw;padding:3.4cqw 5.4cqw">Start a project</span>
+        <div class="sh" style="left:7cqw;top:150cqw;font-size:9cqw">Nine services</div>
+        <div class="sv" style="left:7cqw;right:7cqw;top:164cqw;row-gap:3cqw">
+          <div style="padding-top:3cqw"><span class="no" style="font-size:3cqw">01</span><span class="nm" style="font-size:6cqw">Branding &amp; Brand Identity</span><span class="st" style="font-size:3.6cqw">Strategy, naming, identity systems and brand books.</span></div>
+          <div style="padding-top:3cqw"><span class="no" style="font-size:3cqw">02</span><span class="nm" style="font-size:6cqw">Logo Design</span></div>
+        </div>
+      </div></div>
+      <figcaption><b>Phone · 390 px (4 columns).</b> One column; the headline sets on four lines.</figcaption>
+    </figure>
+  </div>
+
+  <div class="two">
+    <figure>
+      <div class="dev"><div class="scr d wf">
+        <div class="cols"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="bx" style="left:.5cqw;right:.5cqw;top:.5cqw;height:3.2cqw"></div>
+        <div class="bx" style="left:3cqw;top:1cqw;width:6.6cqw;height:2.2cqw"></div>
+        <div class="bar" style="left:11.2cqw;top:1.9cqw;width:12cqw;height:.5cqw"></div>
+        <div class="bx" style="right:3cqw;top:1cqw;width:10cqw;height:2.2cqw;border-radius:2cqw"></div>
+        <div class="bx" style="left:.5cqw;right:.5cqw;top:4.4cqw;height:49cqw"></div>
+        <svg class="x" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 4.4 L99.5 53.4 M99.5 4.4 L.5 53.4" stroke="rgba(255,255,255,.12)" stroke-width=".12" fill="none"/></svg>
+        <div class="bar" style="left:6cqw;top:11cqw;width:16cqw;height:.7cqw"></div>
+        <div class="bar" style="left:6cqw;top:14.4cqw;width:30cqw;height:4.6cqw;background:rgba(255,255,255,.5)"></div>
+        <div class="bar" style="left:6cqw;top:20.6cqw;width:50cqw;height:4.6cqw;background:rgba(255,255,255,.5)"></div>
+        <div class="bar" style="left:6cqw;top:28.8cqw;width:34cqw;height:.9cqw"></div>
+        <div class="bar" style="left:6cqw;top:30.8cqw;width:22cqw;height:.9cqw"></div>
+        <div class="bx" style="left:6cqw;top:35.2cqw;width:15cqw;height:3.4cqw;border-radius:3cqw"></div>
+        <div class="bx" style="right:4cqw;top:41.6cqw;width:11cqw;height:4.6cqw"></div>
+        <div class="bar" style="left:6cqw;top:56.6cqw;width:9cqw;height:.7cqw;background:rgba(0,200,240,.6)"></div>
+        <span class="lb" style="left:1cqw;top:-.1cqw;font-size:.7cqw;display:none">Nav</span>
+        <span class="lb" style="right:1.6cqw;top:5.2cqw;font-size:.85cqw">Hero · 2:1 key visual · 300 × 150 mm</span>
+        <span class="lb" style="right:1.6cqw;top:55.6cqw;font-size:.85cqw">Services · 9 · ordered list</span>
+        <span class="lb" style="left:6cqw;top:59.6cqw;font-size:.8cqw;color:rgba(0,200,240,.7)">12 columns · 96 px margins · 26 px gutters</span>
+      </div></div>
+      <figcaption><b>Beat 1 · wireframe.</b> The same page as structure on the site's 12-column <code>lg</code> grid. The acrylic sheet beside the laptop carries the same drawing, engraved.</figcaption>
+    </figure>
+    <figure>
+      <div class="dev"><div class="scr d code">
+        <div class="ed">
+          <div class="tabs"><span class="on">Journey.tsx</span><span>homepage.ts</span><span>tokens.ts</span></div>
+          <div class="hl" style="top:calc(4.4cqw + 1.62cqw * 8)"></div>
+<pre><i>209</i><b><span class="k">export function</span> <span class="f">ServicesIndex</span>() {</b>
+<i>210</i>  <span class="k">return</span> (
+<i>211</i>    <span class="t">&lt;section</span> <span class="a">id</span>=<span class="s">"after-journey"</span> <span class="a">className</span>=<span class="s">"services-index container"</span> <span class="a">aria-labelledby</span>=<span class="s">"services-index-h"</span> <span class="a">tabIndex</span>={-1}<span class="t">&gt;</span>
+<i>212</i>      <span class="t">&lt;h2</span> <span class="a">id</span>=<span class="s">"services-index-h"</span> <span class="a">className</span>=<span class="s">"type-section-headline"</span><span class="t">&gt;</span>
+<i>213</i>        {homepage.servicesHeading}
+<i>214</i>      <span class="t">&lt;/h2&gt;</span>
+<i>215</i>      <span class="t">&lt;p</span> <span class="a">className</span>=<span class="s">"type-lead services-index__intro"</span><span class="t">&gt;</span>{homepage.servicesIntro}<span class="t">&lt;/p&gt;</span>
+<i>216</i>      <span class="t">&lt;ol</span> <span class="a">className</span>=<span class="s">"services-index__list"</span> <span class="a">role</span>=<span class="s">"list"</span><span class="t">&gt;</span>
+<i>217</i>        {services.<span class="f">map</span>((s) =&gt; (
+<i>218</i>          <span class="t">&lt;li</span> <span class="a">key</span>={s.slug} <span class="a">className</span>=<span class="s">"services-index__item"</span><span class="t">&gt;</span>
+<i>219</i>            <span class="t">&lt;span</span> <span class="a">className</span>=<span class="s">"services-index__num tabular-nums"</span><span class="t">&gt;</span>{s.number}<span class="t">&lt;/span&gt;</span>
+<i>220</i>            <span class="t">&lt;Link</span> <span class="a">to</span>={<span class="f">servicePath</span>(s.slug)} <span class="a">className</span>=<span class="s">"services-index__name"</span><span class="t">&gt;</span>
+<i>221</i>              {s.name}
+<i>222</i>            <span class="t">&lt;/Link&gt;</span>
+<i>223</i>            {s.strapline &amp;&amp; <span class="t">&lt;p</span> <span class="a">className</span>=<span class="s">"services-index__strap"</span><span class="t">&gt;</span>{s.strapline}<span class="t">&lt;/p&gt;</span>}
+<i>224</i>          <span class="t">&lt;/li&gt;</span>
+<i>225</i>        ))}
+<i>226</i>      <span class="t">&lt;/ol&gt;</span>
+<i>227</i>    <span class="t">&lt;/section&gt;</span>
+<i>228</i>  )
+<i>229</i>}</pre>
+        </div>
+        <div class="pv">
+          <div class="pvbar">localhost · preview · 768</div>
+          <div class="sh" style="left:3cqw;top:6.4cqw;font-size:3.1cqw">Nine services</div>
+          <span class="pos" style="left:3cqw;top:10.6cqw;font-size:1.15cqw;color:var(--grey)">Every service has its own page.</span>
+          <div class="sv" style="left:3cqw;right:3cqw;top:14cqw;grid-template-columns:1fr 1fr;column-gap:2cqw;row-gap:1.1cqw">
+            <div style="padding-top:.8cqw"><span class="no" style="font-size:.8cqw">01</span><span class="nm" style="font-size:1.55cqw">Branding &amp; Brand Identity</span><span class="st" style="font-size:.9cqw">Strategy, naming, identity systems and brand books.</span></div>
+            <div style="padding-top:.8cqw"><span class="no" style="font-size:.8cqw">02</span><span class="nm" style="font-size:1.55cqw">Logo Design</span></div>
+            <div style="padding-top:.8cqw"><span class="no" style="font-size:.8cqw">03</span><span class="nm" style="font-size:1.55cqw">Packaging Design</span></div>
+            <div style="padding-top:.8cqw"><span class="no" style="font-size:.8cqw">04</span><span class="nm" style="font-size:1.55cqw">Marketing Collaterals &amp; Print</span></div>
+            <div style="padding-top:.8cqw"><span class="no" style="font-size:.8cqw">05</span><span class="nm" style="font-size:1.55cqw">Graphic &amp; Creative Design</span><span class="st" style="font-size:.9cqw">Pitch decks, presentations, key visuals and communication design.</span></div>
+            <div style="padding-top:.8cqw"><span class="no" style="font-size:.8cqw">06</span><span class="nm" style="font-size:1.55cqw">Social Media Marketing</span></div>
+            <div style="padding-top:.8cqw"><span class="no" style="font-size:.8cqw">07</span><span class="nm" style="font-size:1.55cqw">Digital Marketing &amp; SEO</span></div>
+            <div style="padding-top:.8cqw;outline:1px solid rgba(0,200,240,.5);outline-offset:.3cqw"><span class="no" style="font-size:.8cqw">08</span><span class="nm" style="font-size:1.55cqw">Website Design &amp; Development</span><span class="st" style="font-size:.9cqw">Landing pages, business websites and ecommerce, designed and built.</span></div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>Beat 3 · code.</b> The project's real <code>ServicesIndex</code> component (<code>Journey.tsx</code>, lines 209–229, unedited) beside the list it renders. The tab then switches to <code>homepage.ts</code>, where the line <code>'website-design-development': ['Open', 'for business.']</code> is highlighted as the statement sets. The editor is drawn in WDE's palette; no third-party editor or operating-system interface is shown.</figcaption>
+    </figure>
+  </div>
+
+  <div class="callout">
+    <h3>What is real and what is new</h3>
+    <p>Real: the logo, every word of copy, the code, the tokens, the grid and the breakpoints. New: the visual design of the homepage's header, hero and services index at three breakpoints, which this proposal also puts forward as the design direction for those parts of the site itself. If you approve it here, the same layout can later be built into the real pages, so the scene never shows a website that doesn't exist.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 4 · The desk ───────────────────────── -->
+<section>
+  <span class="eyebrow">Physical elements</span>
+  <h2>One desk, read left to right: structure, design, every screen</h2>
+  <div class="two">
+    <figure>
+      <svg class="plan" viewBox="0 0 680 500" role="img" aria-label="Plan of sector 08 from above: wireframe acrylic on the left, laptop on its riser in the centre, tablet and phone on the right, the groove light arriving from Scene 07 on the right, the camera below.">
+        <defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(184,188,197,.06)"/></pattern></defs>
+        <rect width="680" height="500" fill="url(#g)"/>
+        <!-- 1 m = 600 px; x0 = 340; y = (z + 0.32) * 600 -->
+        <path d="M176 0 L32 480" stroke="rgba(184,188,197,.35)" stroke-dasharray="5 6" fill="none"/>
+        <path d="M504 0 L648 480" stroke="rgba(184,188,197,.35)" stroke-dasharray="5 6" fill="none"/>
+        <text x="140" y="22" fill="#8F96A6" font-size="11">20° boundary</text>
+        <text x="476" y="22" fill="#8F96A6" font-size="11" text-anchor="end">20° boundary</text>
+        <path d="M150 3 Q 340 -50 530 3" stroke="rgba(184,188,197,.25)" fill="none"/>
+        <text x="340" y="14" fill="#8F96A6" font-size="11" text-anchor="middle">hub side (r 0.80 m clear zone)</text>
+        <!-- groove from 07 -->
+        <path d="M680 300 C 600 300, 520 298, 440 272 L 432 266" stroke="#00C8F0" stroke-width="3" fill="none"/>
+        <text x="672" y="292" fill="#00C8F0" font-size="11" text-anchor="end">groove light from 07</text>
+        <!-- riser + laptop -->
+        <rect x="250" y="120" width="180" height="144" fill="#0E1420" stroke="rgba(184,188,197,.4)"/>
+        <rect x="247" y="126" width="186" height="132" fill="#151B28" stroke="rgba(184,188,197,.55)"/>
+        <rect x="247" y="106" width="186" height="22" fill="#087BEE" opacity=".55"/>
+        <text x="340" y="196" fill="#fff" font-size="13" text-anchor="middle" font-weight="600">Laptop 14" on riser</text>
+        <text x="340" y="214" fill="#B8BCC5" font-size="11" text-anchor="middle">lid 100°, screen faces the camera</text>
+        <!-- acrylic -->
+        <g transform="translate(175 264) rotate(-22)"><rect x="-72" y="-10.5" width="144" height="21" fill="rgba(0,200,240,.12)" stroke="#00C8F0"/></g>
+        <text x="150" y="318" fill="#8DE6F7" font-size="12" text-anchor="middle">Wireframe acrylic</text>
+        <text x="150" y="333" fill="#8F96A6" font-size="11" text-anchor="middle">240 × 150, angled 22°</text>
+        <!-- tablet -->
+        <g transform="translate(493 222) rotate(14)"><rect x="-55.5" y="-24" width="111" height="48" fill="#151B28" stroke="rgba(184,188,197,.6)"/></g>
+        <text x="520" y="192" fill="#fff" font-size="12" text-anchor="middle">Tablet 11" on stand</text>
+        <!-- phone -->
+        <g transform="translate(544 324) rotate(12)"><rect x="-24" y="-19.5" width="48" height="39" fill="#151B28" stroke="rgba(184,188,197,.6)"/></g>
+        <text x="548" y="366" fill="#fff" font-size="12" text-anchor="middle">Phone on stand</text>
+        <!-- camera -->
+        <path d="M340 498 L 352 412" stroke="#B8BCC5" stroke-width="1.5" marker-end="url(#ar)"/>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B8BCC5"/></marker></defs>
+        <text x="364" y="470" fill="#B8BCC5" font-size="11">camera at the hold: 1.45 m out, 13° above, looking in</text>
+        <text x="16" y="490" fill="#8F96A6" font-size="11">grid 50 mm · plate edge and Scene 09 billboard lie beyond the hub</text>
+      </svg>
+      <figcaption><b>Sector 08 from above</b> (outside edge at the bottom). Checked against the sector rules: every object inside ±20° (widest 18.1°) and r 0.94–1.36 m, no collisions.</figcaption>
+    </figure>
+    <div class="table-wrap"><table style="min-width:520px">
+      <thead><tr><th>Object</th><th>Size</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Laptop 14", 16:10, on its riser</td><td class="n">310 × 220; riser 300 × 240 × 120</td><td>Approved (Revision C). Opens to 100°; hero area 300 × 150 mm fixed by the 09 match.</td></tr>
+        <tr><td>Tablet 11", portrait, on a low stand leaning 15°</td><td class="n">178 × 250 × 6</td><td>New. 12 mm corner radius, slim even bezel; realistic proportions, never pill-shaped.</td></tr>
+        <tr><td>Phone 2 on stand</td><td class="n">75 × 160 × 8</td><td>Approved; same model as Scene 06 (9 mm corners).</td></tr>
+        <tr><td>Wireframe acrylic on a black foot</td><td class="n">240 × 150 × 6</td><td>Changed: plan had 300 × 200 behind-left, drawing aside. Smaller (16:10 like the screen), moved to the left wing so it stays visible beside the laptop.</td></tr>
+        <tr><td>Groove light</td><td class="n">from Scene 07</td><td>Existing leaf groove, extended to the riser's foot.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="two">
+    <div class="callout"><h3>Materials</h3><p>Devices in dark anodised aluminium (Midnight Black, low gloss), no logos or manufacturer marks. Screens are self-lit and carry a faint glass reflection. The acrylic is clear with engraved lines that light cyan as they draw on, and a luminous edge (Brand Book p. 7). Riser, stands and foot in the dial's matte black. No new decorative objects.</p></div>
+    <div class="callout"><h3>Lighting</h3><p>The screens are the main light: they wake when the groove light reaches the riser. A soft key from high camera-left grazes the lid and the stands; a cool rim from behind separates the devices from the dark hall. The scene stays darker than 07 so the three screens read first.</p></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 5 · Sequence ───────────────────────── -->
+<section>
+  <span class="eyebrow">Sequence</span>
+  <h2>From Scene 07 to the Scene 09 billboard</h2>
+  <div class="timeline" aria-label="Scene 08 pacing">
+    <div><b>Transform · 0.6</b><span>07 → 08: the light runs to sector 08; the lid opens; the screen wakes to the grid.</span></div>
+    <div><b>Develop · 1.0</b><span>Wireframe 0–0.25 · Interface 0.25–0.5 · Code 0.5–0.72 · Responsive 0.72–1.</span></div>
+    <div><b>Hold · 0.7</b><span>Three screens, one site. Still.</span></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Phase</th><th>What happens</th><th>Camera</th></tr></thead>
+    <tbody>
+      <tr><td class="n">08 Transform 0–0.3</td><td>The light leaves the 07 rail's high end (built) and runs along the leaf groove into sector 08. The laptop is closed on its riser; tablet and phone are dark.</td><td>From the 07 hold it rises and turns right over the campaign wall's high end, crossing the rim to the outside of sector 08, looking down along the groove.</td></tr>
+      <tr><td class="n">0.3–1</td><td>The light runs up the riser's front edge; the lid opens to 100° (approved Unfold); the screen wakes to the empty 12-column grid.</td><td>Descends to a three-quarter view from the left, about 25° above, as the lid rises.</td></tr>
+      <tr><td class="n">Develop 0–0.25 · Wireframe</td><td>The acrylic's engraved lines draw on in light; the laptop draws the same wireframe on the grid.</td><td>Holds the acrylic and the screen together, slowly coming round to the front.</td></tr>
+      <tr><td class="n">0.25–0.5 · Interface</td><td>The design fills the wireframe region by region: header, hero, then the page scrolls to the nine services.</td><td>Pushes in until the screen fills about 58% of the frame width, so the copy can be read.</td></tr>
+      <tr><td class="n">0.5–0.72 · Code</td><td>Editor and preview. <code>ServicesIndex</code> renders the list; the tab switches to <code>homepage.ts</code> and the statement line is highlighted. "Open" sets in the type zone.</td><td>Closest point: screen about 70% of the frame width.</td></tr>
+      <tr><td class="n">0.72–1 · Responsive</td><td>The tablet, then the phone switch on with the same page reflowed (8 and 4 columns). The laptop scrolls back to its hero. "for business." sets.</td><td>Pulls back and right past the tablet and phone to the hold.</td></tr>
+      <tr><td class="n">Hold</td><td>Acrylic wireframe, laptop hero, tablet, phone. Nothing moves.</td><td>Still: yaw 6°, 13° above, about 1.45 m, 50 mm.</td></tr>
+      <tr><td class="n">09 Transform 0–0.35</td><td>Tablet and phone dim to 30%, the acrylic lines fade; only the laptop hero stays bright.</td><td>Approved Revision C move: straight from the hold to the match point, where the hero fills 55% of the frame on the billboard's axis.</td></tr>
+      <tr><td class="n">0.35–1</td><td>The billboard across the hall carries the same key visual; the hero hands over to it.</td><td>Approved: pull back along the same line, then crane to the 09 hold.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="frames" id="frames"></div>
+  <p class="muted">Storyboard frames are schematic (positions and proportions, not lighting). They show the screens as designed above.</p>
+</section>
+
+<!-- ───────────────────────── 6 · Camera and framing ───────────────────────── -->
+<section>
+  <span class="eyebrow">Camera, framing and legibility</span>
+  <h2>Desktop, tablet and phone framing</h2>
+  <div class="fram">
+    <figure>
+      <div class="fz" style="aspect-ratio:16/9">
+        <div class="z-h" style="left:0;right:0;top:0;height:11%">Header (protected)</div>
+        <div class="z-s" style="left:6%;top:20%;width:27%;height:30%">Statement<br>OPEN FOR BUSINESS.</div>
+        <div class="z-p" style="left:6%;top:74%;width:24%;height:16%">Plate 08</div>
+        <div class="z-o" style="left:33%;top:42%;width:12%;height:30%">Acrylic</div>
+        <div class="z-o" style="left:46%;top:18%;width:27%;height:58%">Laptop<br>hero</div>
+        <div class="z-o" style="left:75%;top:34%;width:11%;height:32%">Tablet</div>
+        <div class="z-o" style="left:87%;top:50%;width:7%;height:26%">Phone</div>
+      </div>
+      <figcaption><b>Desktop 16:9.</b> Hero zone [32, 14, 64, 72]; statement top left, plate bottom left. Starting values; measured in the build like Scene 07.</figcaption>
+    </figure>
+    <figure>
+      <div class="fz" style="aspect-ratio:3/4">
+        <div class="z-h" style="left:0;right:0;top:0;height:8%">Header</div>
+        <div class="z-s" style="left:7%;top:11%;width:70%;height:15%">Statement</div>
+        <div class="z-o" style="left:6%;top:38%;width:18%;height:20%">Acr.</div>
+        <div class="z-o" style="left:26%;top:30%;width:46%;height:30%">Laptop</div>
+        <div class="z-o" style="left:73%;top:40%;width:17%;height:20%">Tab.</div>
+        <div class="z-o" style="left:78%;top:56%;width:11%;height:15%">Ph.</div>
+        <div class="z-p" style="left:7%;top:80%;width:45%;height:11%">Plate</div>
+      </div>
+      <figcaption><b>Tablet portrait.</b> Statement above, desk across the middle band, plate below.</figcaption>
+    </figure>
+    <figure>
+      <div class="fz" style="aspect-ratio:9/19.5">
+        <div class="z-h" style="left:0;right:0;top:0;height:7%">Hdr</div>
+        <div class="z-s" style="left:8%;top:10%;width:84%;height:13%">Statement</div>
+        <div class="z-o" style="left:8%;top:36%;width:76%;height:18%">Laptop</div>
+        <div class="z-o" style="left:62%;top:50%;width:26%;height:14%">Ph.</div>
+        <div class="z-x" style="left:-30%;top:38%;width:30%;height:14%">acr.</div>
+        <div class="z-x" style="left:100%;top:38%;width:30%;height:14%">tab.</div>
+        <div class="z-p" style="left:8%;top:82%;width:70%;height:9%">Plate</div>
+      </div>
+      <figcaption><b>Phone portrait.</b> Laptop and phone at the hold; the acrylic and tablet are seen during Develop as the camera passes them.</figcaption>
+    </figure>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Moment</th><th>Laptop screen in frame (1440 × 810)</th><th>Readable at that moment</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>Interface close-up</td><td class="n">≈ 58% wide</td><td>Header links, hero headline, positioning line, CTA, service names and straplines</td><td>Body copy ≥ 10 px, CTA ≥ 9 px</td></tr>
+      <tr><td>Code close-up</td><td class="n">≈ 70% wide</td><td>Code, file tabs, preview list</td><td>Code ≥ 11 px</td></tr>
+      <tr><td>Hold</td><td class="n">≈ 21% wide</td><td>Laptop hero headline ≈ 18 px; tablet ≈ 14 px; phone ≈ 9 px. Body text, nav and services read as layout, as screens on a desk do.</td><td>Headlines ≥ 9 px on every screen</td></tr>
+      <tr><td>09 match</td><td class="n">hero 55% wide</td><td>The full key visual</td><td>Approved geometry</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">If you would rather the hold itself carry readable body copy, the alternative is a laptop-only hold (screen about 55% wide) with the tablet and phone seen during Develop only. Recommended: the three-screen hold, because it is the frame that says "responsive".</p>
+</section>
+
+<!-- ───────────────────────── 7 · Pacing, reverse, performance ───────────────────────── -->
+<section>
+  <span class="eyebrow">Behaviour</span>
+  <h2>Pacing, reverse scrolling and performance</h2>
+  <div class="three">
+    <div class="callout"><h3>Pacing</h3><p>0.6 / 1.0 / 0.7 screens (plan 0.5 / 0.9 / 0.6): four beats need a full screen of Develop, and the hold is long enough to take in three screens. The journey goes from 23.5 to 23.8 screens.</p></div>
+    <div class="callout"><h3>Reverse</h3><p>Everything is a function of scroll position, as in 01–07: the page scroll on the laptop, the code highlight, the acrylic lines and the device switch-ons all run backwards exactly; the lid closes when you scroll back into 07. The hold is checked still and the whole scene reversible by <code>check:journey</code>.</p></div>
+    <div class="callout"><h3>Performance</h3><p>Seven pre-rendered textures, about 1.1 MB of WebP (journey total about 5.4 of 14 MB). The laptop and phone pages are single tall renders that scroll by texture offset; the code highlight is a mask. No video, no per-frame canvas drawing, no new runtime dependencies. Screens are hidden when not visible, so draw calls stay near Scene 07's.</p></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 8 · Decisions ───────────────────────── -->
+<section>
+  <span class="eyebrow">Before building</span>
+  <h2>Decisions to approve</h2>
+  <ol class="dec">
+    <li><b>Concept</b><span>The new WDE site in four real stages (wireframe, interface, code, responsive) on one desk, ending on its hero. <span class="rec">Recommended.</span></span></li>
+    <li><b>The screens</b><span>The homepage header, 2:1 hero and nine-service index designed above, at 1280, 834 and 390 px, built from the site's tokens and real copy, plus the wireframe and the real-code view. <span class="rec">Recommended</span>, and proposed as the design direction for those parts of the real site.</span></li>
+    <li><b>Hero key visual</b><span>"Bold ideas. Thoughtful execution." with the positioning line, "Start a project", the URL and the lockup sign-off, on the Brand Book p. 7 curved-gradient field. At 2:1 it is also the 48-sheet billboard in Scene 09; the 09 proposal confirms it. Alternative: the finale line "Let's create something that moves.", not recommended because the finale follows directly after 09.</span></li>
+    <li><b>Objects</b><span>Laptop, riser and phone as approved; add an 11" tablet; the wireframe acrylic becomes 240 × 150 on the left wing (plan: 300 × 200, behind-left).</span></li>
+    <li><b>Pacing</b><span>0.6 / 1.0 / 0.7 screens; the journey becomes 23.8 screens.</span></li>
+    <li><b>Hold</b><span>Three screens with the acrylic (recommended), or a laptop-only hold for readable body copy at the hold.</span></li>
+    <li><b>Code typeface</b><span>JetBrains Mono (SIL Open Font License) used only to render the code texture in <code>brand/source/web/</code>. It is not added to the website or its bundle. Alternative: Manrope, which reads less like code.</span></li>
+    <li><b>Still open (plan §13)</b><span>Where "Start a project" leads. It stays a label in the scene until the contact page exists.</span></li>
+  </ol>
+</section>
+
+<footer>Scene 08 proposal · We Do Effects homepage journey · 22 Nov 2026. Geometry from production plan Revision C (laptop, riser, phone, 08 → 09 match). Copy and code from <code>new-site/src</code>. Brand Book pages from <code>brand/source/identity/</code>.</footer>
+</div>
+
+<script>
+// Storyboard frames: schematic layouts that reuse the screen drawings above (cloned and scaled).
+(function () {
+  const desk = document.getElementById('desk')
+  const wf = document.querySelector('.scr.wf')
+  const code = document.querySelector('.scr.code')
+  const tab = document.querySelector('.scr.t')
+  const pho = document.querySelector('.scr.p')
+  const clone = (el) => { const c = el.cloneNode(true); c.removeAttribute('id'); return c }
+  const host = document.getElementById('frames')
+  const st = (a, b) => `<div class="st">${a}${b ? '<br><em>' + b + '</em>' : ''}</div>`
+  const plate = '<div class="pl"><small>08</small>Website Design<br>&amp; Development</div>'
+  // Laptop at (left %, top cqw, width cqw); screen element; dim flag
+  function laptop(f, left, top, w, screen, closed) {
+    const l = document.createElement('div')
+    l.className = 'lap'
+    l.style.cssText = `left:${left}cqw;top:${top}cqw;width:${w}cqw;height:${w * 0.66}cqw`
+    if (closed) {
+      l.innerHTML = `<div class="base" style="top:${w * 0.62}cqw"></div><div class="riser" style="top:calc(${w * 0.62}cqw + 1.1cqw)"></div>`
+    } else {
+      const lid = document.createElement('div'); lid.className = 'lid'
+      lid.appendChild(screen)
+      l.appendChild(lid)
+      l.insertAdjacentHTML('beforeend', '<div class="base"></div><div class="riser"></div>')
+    }
+    f.appendChild(l)
+  }
+  function device(f, cls, left, top, w, screen, off) {
+    const d = document.createElement('div'); d.className = cls + (off ? ' off' : '')
+    d.style.cssText = `left:${left}cqw;top:${top}cqw;width:${w}cqw`
+    d.appendChild(screen); f.appendChild(d)
+  }
+  function acrylic(f, left, top, w, lit) {
+    const a = document.createElement('div'); a.className = 'acr'
+    a.style.cssText = `left:${left}cqw;top:${top}cqw;width:${w}cqw;height:${w * 0.625}cqw`
+    if (lit) [[6, 8, 88], [6, 22, 40], [6, 34, 60], [6, 46, 30], [6, 70, 88], [60, 60, 30]].forEach(([x, y, ww], i) => {
+      if (i < lit) a.insertAdjacentHTML('beforeend', `<i style="left:${x}%;top:${y}%;width:${ww}%"></i>`)
+    })
+    f.appendChild(a)
+  }
+  const frames = [
+    { cap: '<b>08 Transform 0.2.</b> The light leaves the 07 rail and runs into sector 08. Laptop closed on its riser.', build(f) {
+      f.insertAdjacentHTML('beforeend', '<div class="dial" style="top:46%"></div><div class="groove" style="left:58cqw;top:42cqw;width:44cqw;transform:rotate(-8deg)"></div>')
+      laptop(f, 34, 30, 30, null, true)
+      device(f, 'tab', 68, 26, 11, clone(tab), true); device(f, 'pho', 82, 34, 5.4, clone(pho), true)
+      f.insertAdjacentHTML('beforeend', '<div class="lab">07 → 08</div>')
+    } },
+    { cap: '<b>Transform 1.</b> Lid open at 100°; the screen wakes to the 12-column grid.', build(f) {
+      f.insertAdjacentHTML('beforeend', '<div class="dial"></div>')
+      const g = clone(wf); g.querySelectorAll('.bx,.bar,.lb,svg').forEach((n) => n.remove())
+      laptop(f, 30, 10, 40, g)
+      acrylic(f, 6, 26, 20, 0)
+      device(f, 'tab', 74, 20, 11, clone(tab), true); device(f, 'pho', 87, 31, 5.4, clone(pho), true)
+      f.insertAdjacentHTML('beforeend', '<div class="lab">Lid opens</div>')
+    } },
+    { cap: '<b>Develop 0.2 · wireframe.</b> The acrylic lines draw on in light; the laptop shows the same wireframe.', build(f) {
+      f.insertAdjacentHTML('beforeend', '<div class="dial"></div>')
+      acrylic(f, 8, 22, 26, 6)
+      laptop(f, 38, 8, 46, clone(wf))
+      f.insertAdjacentHTML('beforeend', '<div class="lab">Wireframe</div>')
+    } },
+    { cap: '<b>Develop 0.4 · interface.</b> The design fills the wireframe; the camera is close enough to read it.', build(f) {
+      laptop(f, 18, 3, 64, clone(desk))
+      f.insertAdjacentHTML('beforeend', '<div class="lab">Interface</div>')
+    } },
+    { cap: '<b>Develop 0.62 · code.</b> The real component and its preview; "Open" sets.', build(f) {
+      laptop(f, 26, 4, 70, clone(code))
+      f.insertAdjacentHTML('beforeend', st('Open', '') + '<div class="lab" style="left:auto;right:2.2cqw">Code</div>')
+    } },
+    { cap: '<b>Develop 0.9 · responsive.</b> Tablet, then phone, switch on with the reflowed page; "for business." sets.', build(f) {
+      f.insertAdjacentHTML('beforeend', '<div class="dial"></div>')
+      laptop(f, 36, 10, 34, clone(desk))
+      device(f, 'tab', 73, 14, 13, clone(tab)); device(f, 'pho', 88, 26, 6.6, clone(pho))
+      acrylic(f, 18, 30, 15, 6)
+      f.insertAdjacentHTML('beforeend', st('Open', 'for business.') + '<div class="lab" style="left:auto;right:2.2cqw">Responsive</div>')
+    } },
+    { cap: '<b>Hold.</b> Structure, design and every screen in one still frame, beside the statement and the plate.', build(f) {
+      f.insertAdjacentHTML('beforeend', '<div class="dial"></div>')
+      acrylic(f, 33, 31, 13, 6)
+      laptop(f, 47, 14, 27, clone(desk))
+      device(f, 'tab', 76, 25, 10, clone(tab)); device(f, 'pho', 88, 33, 5, clone(pho))
+      f.insertAdjacentHTML('beforeend', st('Open', 'for business.') + plate)
+    } },
+    { cap: '<b>09 Transform 0.35 · the match.</b> The hero fills 55% of the frame on the billboard\'s axis (dashed: the billboard behind, same size in frame). Then the camera pulls back to Scene 09.', build(f) {
+      const d = clone(desk)
+      laptop(f, 21, 1, 58, d)
+      f.insertAdjacentHTML('beforeend', '<div class="bb" style="left:21.7cqw;top:6cqw;width:56.5cqw;height:28.2cqw"></div><div class="lab">08 → 09</div>')
+    } },
+  ]
+  frames.forEach((fr) => {
+    const fig = document.createElement('figure')
+    const f = document.createElement('div'); f.className = 'fr'
+    fr.build(f)
+    fig.appendChild(f)
+    fig.insertAdjacentHTML('beforeend', `<figcaption>${fr.cap}</figcaption>`)
+    host.appendChild(fig)
+  })
+})()
+</script>

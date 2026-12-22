@@ -1,0 +1,6 @@
+Journey check passed: 23.8 screens, 410 hold samples still, 4401 samples reversible.
+  sectors: 36 objects, 0 conflicts, 4 intentional stacks
+  camera: continuous (fastest 24.8 cm per 0.5% of a screen, at 0.65); lowest over the plate 6.8 cm
+  match: 0.5135 m from the screen, width ratio 1.0000, rim clearance 7.1 cm
+  01→02 match: lockup 23.0% of frame width on both, 0.00% apart, widths within 0.00%
+  05→06 match: post 29.4% of frame width on both, 0.00% apart, widths within 0.00%

@@ -1,0 +1,30 @@
+/*
+ * Brand typography (brand book p.06), using approved Google Fonts fallbacks.
+ *
+ * Brand font            Role                                   Fallback in use
+ * Aderet MF (Regular)   Headlines                              Cormorant Garamond
+ * SiriusW01-CapsRegular Section titles, uppercase labels, IDs  Cormorant SC
+ * Manrope               Body (Regular), subheadings (Semibold) Manrope (the brand font itself)
+ *
+ * Fonts are self-hosted via Fontsource (OFL-1.1), so no request goes to Google.
+ *
+ * When licensed web files for Aderet MF / SiriusW01 arrive: add @font-face rules
+ * for them here and put their names first in the stacks below. Do not list them
+ * before then, or machines with the desktop fonts installed will render differently
+ * from everyone else.
+ */
+@import '@fontsource/gloock';
+@import '@fontsource-variable/manrope';
+
+:root {
+  /* Concept 3: Gloock (a sharp, high-contrast editorial serif) stands in for Aderet MF; labels use Manrope. */
+  --font-display: 'Gloock', Georgia, serif;
+  --font-caps: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+
+  --font-display-weight: 400; /* Gloock has one weight */
+  --font-caps-weight: 600;
+  --font-body-weight: 400;
+  --font-subheading-weight: 600;
+  --font-label-weight: 600;
+}

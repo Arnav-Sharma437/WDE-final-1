@@ -1,0 +1,590 @@
+<meta charset="utf-8">
+<title>WDE Obscura Box</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Cormorant+SC:wght@500&family=Manrope:wght@400;500;600&display=swap">
+<style>
+/* Layout: an art-direction board on the brand's own dark ground. Hero mockup, then the box worked
+   through as a printer would read it: structure, panels, materials, family, then the scene. */
+:root {
+  --ink: #050609;        /* Midnight Black */
+  --navy: #07152E;       /* Deep Navy */
+  --sapphire: #123FA8;   /* Sapphire Blue */
+  --electric: #087BEE;   /* Electric Blue */
+  --cyan: #00C8F0;       /* Cyan Accent */
+  --white: #FFFFFF;      /* Pure White */
+  --grey: #B8BCC5;       /* Cool Grey */
+  --surface: #0A1326;    /* navy-biased panel ground */
+  --muted: #8F96A6;      /* Cool Grey at reading weight on ink */
+  --rule: rgba(184, 188, 197, 0.16);
+  --board: #0B0D12;      /* soft-touch black as rendered */
+  --gradient: radial-gradient(140% 120% at 100% 0%, var(--cyan) 0%, var(--electric) 24%, var(--sapphire) 52%, var(--navy) 84%);
+  --display: "Cormorant Garamond", "Aderet MF", Georgia, serif;
+  --caps: "Cormorant SC", "SiriusW01-CapsRegular", Georgia, serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--white); font-family: var(--body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { padding-block: 72px; border-top: 1px solid var(--rule); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.05; }
+h3 { font-size: 24px; line-height: 1.15; }
+p { margin: 0; max-width: 64ch; }
+.eyebrow { font-family: var(--caps); font-size: 13px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--grey); }
+.lead { font-size: 18px; color: var(--grey); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.stack { display: grid; gap: 16px; }
+.head { display: grid; gap: 14px; margin-bottom: 40px; }
+a { color: var(--cyan); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+/* ── Hero ── */
+.hero { padding-block: 48px 64px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(64px, 10vw, 132px); line-height: 0.9; letter-spacing: -0.01em; }
+.hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--sapphire), var(--electric) 45%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .copy { display: grid; gap: 22px; }
+.status { display: inline-flex; gap: 10px; align-items: center; font-size: 13px; color: var(--grey); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+
+/* ── 3D mockup (CSS 3D; 1 mm = 1.2 px) ── */
+.viewer { position: relative; display: grid; gap: 14px; }
+.stage { height: 470px; perspective: 1500px; perspective-origin: 50% 30%; display: grid; place-items: center; overflow: hidden; border-radius: 4px;
+  background: radial-gradient(60% 55% at 50% 58%, #0E1B38 0%, var(--ink) 75%); touch-action: pan-y; cursor: grab; }
+.stage:active { cursor: grabbing; }
+.rig { position: relative; width: 0; height: 0; transform-style: preserve-3d;
+  transform: translateY(40px) scale(var(--scale, 1)) rotateX(var(--pitch, -24deg)) rotateY(var(--yaw, 32deg)); }
+.rig .f { position: absolute; left: 0; top: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.lid { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform: translateY(-30px) translateZ(-96px) rotateX(var(--lid, 105deg)); transition: transform 1.6s cubic-bezier(.55, 0, .2, 1); }
+.ext { background: var(--board); }
+.ext::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.ext.front::after { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.0) 40%); }
+.ext.side::after { background: linear-gradient(90deg, rgba(255,255,255,.035), rgba(0,0,0,.25)); }
+.ext.top::after { background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.0) 55%); }
+.ext.back::after { background: rgba(0,0,0,.25); }
+.inner-black { background: #07080C; }
+.inner-black::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.35)); }
+.navy { background: var(--navy); }
+.navy.shade::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 90% at 50% 40%, rgba(255,255,255,.04), rgba(0,0,0,.4)); }
+.grad { background: var(--gradient); }
+/* The Ø30 mm notch (r 18 px) cut from the top of the front walls and the rim between them */
+.notched { clip-path: path("M0 0H114A18 18 0 0 0 150 0H264V60H0Z"); }
+.notched-in { clip-path: path("M0 0H111A18 18 0 0 0 147 0H258V60H0Z"); }
+.rim-gap { clip-path: path("M0 0H114V3H0ZM150 0H264V3H150Z"); }
+.rim { background: #1A1D25; }
+.flap { backface-visibility: visible !important; -webkit-backface-visibility: visible !important; background: var(--navy); }
+.lockup { position: absolute; display: block; height: auto; }
+.side-type { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); font-family: var(--caps); font-size: 7px; letter-spacing: 0.34em; color: var(--grey); white-space: nowrap; }
+.lid-line { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--display); color: var(--white); line-height: 1.15; }
+.card { background: #F4F5F7; box-shadow: 0 0 0 0.5px rgba(0,0,0,.2); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.btn { font: 500 13px/1 var(--body); color: var(--ink); background: var(--white); border: 0; border-radius: 999px; padding: 11px 18px; cursor: pointer; }
+.btn.ghost { color: var(--white); background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+.controls label { font-size: 13px; color: var(--grey); display: flex; gap: 10px; align-items: center; }
+.controls input[type="range"] { accent-color: var(--cyan); width: 160px; }
+.caption { font-size: 13px; color: var(--muted); }
+
+/* Blind deboss: the original mark as a mask, uniformly scaled. Shadow on the upper-left inner wall,
+   light on the lower-right, a slightly darker floor (light from the upper left). */
+.deboss { position: absolute; aspect-ratio: 621 / 1024; transform: translate(-50%, -50%); --d: 1px; }
+.deboss > i { position: absolute; inset: 0; --m: url("img/wde-camera-symbol.webp"); }
+.deboss > .fl { background: rgba(0, 4, 16, 0.16); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.deboss > .sh, .deboss > .hl {
+  -webkit-mask-image: var(--m), var(--m); mask-image: var(--m), var(--m);
+  -webkit-mask-size: contain, contain; mask-size: contain, contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-composite: source-out; mask-composite: subtract; }
+.deboss > .sh { background: rgba(0, 3, 12, 0.7); -webkit-mask-position: center, calc(50% + var(--d)) calc(50% + var(--d)); mask-position: center, calc(50% + var(--d)) calc(50% + var(--d)); }
+.deboss > .hl { background: rgba(255, 255, 255, 0.26); -webkit-mask-position: center, calc(50% - var(--d)) calc(50% - var(--d)); mask-position: center, calc(50% - var(--d)) calc(50% - var(--d)); }
+
+/* ── Rationale ── */
+.ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; }
+.idea { display: grid; gap: 10px; align-content: start; }
+.idea h3 { font-size: 28px; }
+
+/* ── Dieline ── */
+.dielines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+figure { margin: 0; display: grid; gap: 12px; align-content: start; min-width: 0; }
+figcaption { font-size: 13px; color: var(--muted); }
+figcaption b { color: var(--white); font-weight: 600; }
+.dl { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--grey); }
+.legend span { display: inline-flex; gap: 8px; align-items: center; }
+.legend svg { flex: none; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); margin-top: 36px; }
+.facts div { background: var(--ink); padding: 16px 16px 18px 0; display: grid; gap: 4px; }
+.facts dt { font-family: var(--caps); font-size: 12px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* ── Panels (elevations at one scale: cell width = 220 mm) ── */
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
+.panel { position: relative; container-type: inline-size; width: calc(var(--pw) / 220 * 100%); aspect-ratio: var(--pw) / var(--ph); overflow: hidden; }
+.panel .deboss { height: calc(100cqw / var(--pw) * 36); --d: 1.3px; }
+.panel .lockup { width: calc(100cqw / var(--pw) * var(--lw)); }
+.panel .pt { position: absolute; font-family: var(--caps); color: var(--grey); letter-spacing: 0.34em; white-space: nowrap; font-size: calc(100cqw / var(--pw) * 4.2); }
+.panel .ed { right: calc(100cqw / var(--pw) * 12); bottom: calc(100cqw / var(--pw) * 7); letter-spacing: 0.2em; font-size: calc(100cqw / var(--pw) * 3.4); }
+.panel .msg { position: absolute; left: 0; right: 0; top: 71%; text-align: center; font-family: var(--display); line-height: 1.15; font-size: calc(100cqw / var(--pw) * 7.4); }
+.panel .back { position: absolute; left: calc(100cqw / var(--pw) * 14); top: 50%; transform: translateY(-50%); display: grid; gap: calc(100cqw / var(--pw) * 1.4); font-size: calc(100cqw / var(--pw) * 3.1); line-height: 1.3; color: var(--grey); font-family: var(--body); }
+.panel .back b { font-family: var(--caps); font-weight: 500; letter-spacing: 0.3em; color: var(--white); font-size: calc(100cqw / var(--pw) * 3.6); }
+.notch { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: calc(100cqw / var(--pw) * 30); aspect-ratio: 2 / 1; border-radius: 0 0 999px 999px; background: radial-gradient(120% 140% at 70% 0%, var(--cyan), var(--electric) 45%, var(--sapphire) 90%); box-shadow: inset 0 3px 4px rgba(0,0,0,.45); }
+.tray { background: var(--navy); }
+.tray::before { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 calc(100cqw / 220 * 2.4) #07080C; }
+.tray .card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(210 / 220 * 100%); aspect-ratio: 210 / 148; display: grid; place-items: center; }
+.tray .card img { width: 42%; height: auto; }
+
+/* ── Specs ── */
+.spec { width: 100%; border-collapse: collapse; font-size: 14px; }
+.spec th, .spec td { text-align: left; vertical-align: top; padding: 14px 18px 14px 0; border-top: 1px solid var(--rule); }
+.spec th { font-family: var(--caps); font-weight: 500; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--grey); width: 24%; }
+.spec td.why { color: var(--muted); width: 38%; }
+.table-wrap { overflow-x: auto; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.swatches { display: grid; gap: 1px; background: var(--rule); }
+.sw { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: center; background: var(--ink); padding: 10px 0; }
+.sw i { height: 40px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.sw div { display: grid; font-size: 13px; color: var(--muted); }
+.sw b { font-weight: 600; color: var(--white); font-size: 14px; }
+.type-rows { display: grid; gap: 22px; }
+.type-rows div { display: grid; gap: 4px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.type-rows .sample { font-size: 30px; line-height: 1.1; }
+
+/* ── Family ── */
+.family svg { width: 100%; height: auto; display: block; }
+.family-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
+
+/* ── Sequence ── */
+.seq { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+.seq figure { gap: 10px; }
+.seq svg { width: 100%; height: auto; background: radial-gradient(70% 80% at 50% 70%, #0C1730, var(--ink)); border-radius: 3px; }
+.seq .when { font-family: var(--caps); font-size: 12px; letter-spacing: 0.24em; color: var(--cyan); }
+.seq h3 { font-size: 21px; }
+
+/* ── Decisions ── */
+.decisions { display: grid; gap: 0; counter-reset: d; }
+.decisions li { list-style: none; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px; padding: 22px 0; border-top: 1px solid var(--rule); }
+.decisions ol { margin: 0; padding: 0; }
+.decisions h3 { font-size: 22px; }
+.rec { color: var(--cyan); font-weight: 600; }
+footer { padding-block: 40px 64px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .hero, .ideas, .dielines, .panels, .two, .family-grid { grid-template-columns: minmax(0, 1fr); }
+  .seq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .decisions li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .stage { height: 400px; }
+}
+@media (max-width: 520px) { .seq { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .lid { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="copy">
+      <span class="eyebrow">We Do Effects · Packaging concept · Scene 03</span>
+      <h1>Obscura<br><em>Box</em></h1>
+      <p class="lead">A black box that keeps the light inside. The camera symbol pressed at the end of Scene 02 is the hallmark you find when it opens.</p>
+      <span class="status">Concept for review. Nothing is in the 3D scene yet.</span>
+    </div>
+    <div class="viewer">
+      <div class="stage" id="stage" aria-label="Interactive mockup of the Obscura presentation box. Drag to turn.">
+        <div class="rig" id="rig">
+          <!-- tray: 220 × 160 × 50 mm inside, double front and side walls, single back wall -->
+          <div class="f ext" style="width:264px;height:192px;margin:-96px 0 0 -132px;transform:translateY(30px) rotateX(-90deg)"></div>
+          <div class="f navy shade" style="width:258px;height:186px;margin:-93px 0 0 -129px;transform:translateY(29px) rotateX(90deg)"></div>
+          <div class="f card" style="width:252px;height:178px;margin:-89px 0 0 -126px;transform:translateY(27.6px) rotateX(90deg);display:grid;place-items:center">
+            <img src="img/wde-lockup-black.webp" alt="" style="width:104px;height:auto">
+          </div>
+          <div class="f ext front notched" style="width:264px;height:60px;margin:-30px 0 0 -132px;transform:translateZ(96px)">
+            <span class="side-type" style="left:auto;right:14px;top:auto;bottom:7px;transform:none;font-size:5px;letter-spacing:.2em">NO. 01</span>
+          </div>
+          <div class="f inner-black notched-in"style="width:258px;height:60px;margin:-30px 0 0 -129px;transform:translateZ(93px) rotateY(180deg)"></div>
+          <div class="f ext back" style="width:264px;height:60px;margin:-30px 0 0 -132px;transform:translateZ(-96px) rotateY(180deg)"></div>
+          <div class="f navy shade" style="width:258px;height:60px;margin:-30px 0 0 -129px;transform:translateZ(-94.5px)"></div>
+          <div class="f ext side" style="width:192px;height:60px;margin:-30px 0 0 -96px;transform:translateX(-132px) rotateY(-90deg)">
+            <span class="side-type">CREATIVE MARKETING AGENCY</span>
+          </div>
+          <div class="f inner-black" style="width:186px;height:60px;margin:-30px 0 0 -93px;transform:translateX(-129px) rotateY(90deg)"></div>
+          <div class="f ext side" style="width:192px;height:60px;margin:-30px 0 0 -96px;transform:translateX(132px) rotateY(90deg)">
+            <span class="side-type">STUDIO WE DO EFFECTS</span>
+          </div>
+          <div class="f inner-black" style="width:186px;height:60px;margin:-30px 0 0 -93px;transform:translateX(129px) rotateY(-90deg)"></div>
+          <div class="f rim rim-gap" style="width:264px;height:3px;margin:-1.5px 0 0 -132px;transform:translateY(-30px) translateZ(94.5px) rotateX(90deg)"></div>
+          <div class="f rim" style="width:3px;height:192px;margin:-96px 0 0 -1.5px;transform:translateY(-30px) translateX(-130.5px) rotateX(90deg)"></div>
+          <div class="f rim" style="width:3px;height:192px;margin:-96px 0 0 -1.5px;transform:translateY(-30px) translateX(130.5px) rotateX(90deg)"></div>
+          <!-- lid, hinged on the back wall; origin at the hinge -->
+          <div class="lid" id="lid">
+            <div class="f ext top" style="width:264px;height:192px;margin:-96px 0 0 -132px;transform:translateY(-1.5px) translateZ(96px) rotateX(90deg)">
+              <img class="lockup" src="img/wde-lockup-white.webp" alt="" style="width:67px;left:17px;bottom:17px">
+            </div>
+            <div class="f grad" style="width:264px;height:192px;margin:-96px 0 0 -132px;transform:translateZ(96px) rotateX(-90deg)">
+              <div class="deboss" style="left:50%;top:50%;height:43px;--d:.8px"><i class="fl"></i><i class="sh"></i><i class="hl"></i></div>
+              <p class="lid-line" style="top:136px;font-size:10px">Bold ideas.<br>Thoughtful execution.</p>
+            </div>
+            <div class="f grad" style="width:252px;height:48px;margin:-24px 0 0 -126px;transform:translateZ(187px) translateY(24px)"></div>
+            <div class="f navy" style="width:252px;height:48px;margin:-24px 0 0 -126px;transform:translateZ(186.4px) translateY(24px) rotateY(180deg)"></div>
+            <div class="f flap" style="width:162px;height:40px;margin:-20px 0 0 -81px;transform:translateX(-127px) translateY(20px) translateZ(96px) rotateY(-90deg)"></div>
+            <div class="f flap" style="width:162px;height:40px;margin:-20px 0 0 -81px;transform:translateX(127px) translateY(20px) translateZ(96px) rotateY(90deg)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="toggle" type="button">Close the lid</button>
+        <label for="yaw">Turn <input id="yaw" type="range" min="-70" max="70" value="32"></label>
+        <button class="btn ghost" id="view-top" type="button">View from above</button>
+      </div>
+      <p class="caption">No. 01, the A5 presentation box, at true proportions (1 mm = 1.2 px). Drag or use the slider to turn it. The logo is the original artwork, scaled uniformly. The deboss and lighting are simulated in the browser.</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">Direction</span>
+      <h2>Dark outside. Light inside.</h2>
+      <p class="lead">A camera obscura is a dark box that holds light. The concept takes that literally. The outside is Midnight Black with almost nothing on it. The inside carries the brand's approved gradient, so opening the box is the effect.</p>
+    </div>
+    <div class="ideas">
+      <div class="idea">
+        <span class="eyebrow">The hallmark</span>
+        <h3>The mark from Scene 02, found inside</h3>
+        <p class="muted">The approved press strikes the face of the flat sheet that faces up, which is the printed inner face. So the camera symbol is debossed into the inside of the lid, 36 mm tall, the size of the die in the transition. The box closes over it, and the mark is the first thing you see when it opens. It is struck blind (no ink), from the original master, against a flat bed, so the outside of the lid stays smooth.</p>
+      </div>
+      <div class="idea">
+        <span class="eyebrow">The light leak</span>
+        <h3>A thumb notch that glows</h3>
+        <p class="muted">A Ø30 mm circle is cut across the roll fold of the front wall. Folded, it becomes a half-moon notch through both layers. Behind it sits the lid's tuck flap, which is printed with the gradient on the face that meets the notch. On a closed box, the only colour is a crescent of light where your thumb goes to open it. It is also the brand book's "luminous edge", made by a cut and not a graphic.</p>
+      </div>
+      <div class="idea">
+        <span class="eyebrow">Restraint</span>
+        <h3>One foil, one deboss, one gradient</h3>
+        <p class="muted">The brand book asks for negative space and "purposeful, clean" use of its elements. Each finish here does one job: white foil identifies, the deboss is the hallmark, and the gradient is the light. Nothing is added for decoration. The exterior type is small, tracked capitals in Cool Grey.</p>
+      </div>
+      <div class="idea">
+        <span class="eyebrow">Construction</span>
+        <h3>A rolled-edge box from one flat sheet</h3>
+        <p class="muted">The box is one die-cut sheet: double front and side walls rolled inward, a hinged lid with a tuck front, and locking lugs instead of glue. It ships flat, assembles in seconds, and is rigid enough to post. It is also exactly what the scene needs: a flat sheet that folds itself into the box after the press.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">Structure</span>
+      <h2>Rolled-edge box, hinged lid, tuck front</h2>
+      <p class="muted">The blank at 1:1 scale in millimetres. The inner face is the one the press strikes, shown as it lies on the dial (front walls towards the viewer). The outer face is the same sheet turned over.</p>
+    </div>
+    <div class="dielines">
+      <figure>
+        <svg class="dl" viewBox="-34 -34 500 590" role="img" aria-labelledby="dl-in-t">
+          <title id="dl-in-t">Dieline, inner face: lid printed with the gradient and the debossed camera symbol, all other panels Deep Navy.</title>
+          <defs>
+            <radialGradient id="g-lid" cx="1" cy="0" r="1.4" gradientUnits="objectBoundingBox">
+              <stop offset="0" stop-color="#00C8F0"/><stop offset=".24" stop-color="#087BEE"/><stop offset=".52" stop-color="#123FA8"/><stop offset=".84" stop-color="#07152E"/>
+            </radialGradient>
+            <path id="outline" d="M106 40V10Q106 0 116 0H304Q314 0 314 10V40H320V52L356 60V185L320 195V203V205L360 209L364 251H320V253H420V280L428 282V298L420 300V366L428 368V384L420 386V413H320V415H364L360 459L320 461V513H270V521H250V513H170V521H150V513H100V461L60 459L56 415H100V413H0V386L-8 384V368L0 366V300L-8 298V282L0 280V253H100V251H56L60 209L100 205V195L64 185V60L100 52V40Z"/>
+            <g id="creases" fill="none" stroke="#00C8F0" stroke-width="0.9" stroke-dasharray="4 3">
+              <path d="M106 40H314M100 203H320M100 253H320M100 413H320M100 253V413M320 253V413M100 52V195M320 52V195M100 205V251M320 205V251M100 415V461M320 415V461"/>
+              <path d="M100 461.8H195M225 461.8H320M100 464.2H195M225 464.2H320M48.8 253V413M51.2 253V413M368.8 253V413M371.2 253V413" stroke-dasharray="1.6 2"/>
+            </g>
+            <g id="cuts" fill="none" stroke="#FFFFFF" stroke-width="0.9">
+              <use href="#outline"/>
+              <circle cx="210" cy="463" r="15"/>
+              <rect x="101.5" y="281" width="2.5" height="18"/><rect x="101.5" y="367" width="2.5" height="18"/>
+              <rect x="316" y="281" width="2.5" height="18"/><rect x="316" y="367" width="2.5" height="18"/>
+              <rect x="150" y="409" width="20" height="2.5"/><rect x="250" y="409" width="20" height="2.5"/>
+            </g>
+          </defs>
+          <use href="#outline" fill="#07152E"/>
+          <rect x="100" y="40" width="220" height="163" fill="url(#g-lid)"/>
+          <circle cx="210" cy="463" r="15" fill="#050609"/>
+          <image href="img/wde-camera-symbol.webp" x="199.09" y="103.5" width="21.83" height="36" opacity=".6"/>
+          <text x="210" y="160" fill="#FFFFFF" font-family="Cormorant Garamond, Georgia, serif" font-size="7.4" text-anchor="middle">Bold ideas.</text>
+          <text x="210" y="168.5" fill="#FFFFFF" font-family="Cormorant Garamond, Georgia, serif" font-size="7.4" text-anchor="middle">Thoughtful execution.</text>
+          <use href="#creases"/><use href="#cuts"/>
+          <g fill="#B8BCC5" font-family="Manrope, sans-serif" font-size="7" letter-spacing="1.2" text-anchor="middle">
+            <text x="210" y="26">TUCK</text><text x="210" y="62">LID · INSIDE</text><text x="210" y="232">BACK WALL</text>
+            <text x="210" y="338">BASE</text><text x="210" y="447">FRONT · OUTER</text><text x="210" y="496">FRONT · INNER</text>
+            <text x="75" y="336">SIDE</text><text x="25" y="336">INNER</text><text x="345" y="336">SIDE</text><text x="395" y="336">INNER</text>
+          </g>
+          <g fill="none" stroke="#8F96A6" stroke-width=".6"><path d="M-8 -16H428M-8 -20V-12M428 -20V-12M444 0V521M440 0H448M440 521H448"/></g>
+          <g fill="#8F96A6" font-family="Manrope, sans-serif" font-size="8" text-anchor="middle">
+            <text x="210" y="-21">436</text><text x="458" y="264" transform="rotate(90 458 264)">521</text>
+          </g>
+          <g fill="#00C8F0" font-family="Manrope, sans-serif" font-size="6.4"><text x="232" y="121">deboss, struck here</text></g>
+        </svg>
+        <figcaption><b>Inner face.</b> Deep Navy flood; the gradient on the lid only. The camera symbol (36 mm) is pressed at the centre of the lid, upright for when the lid stands open.</figcaption>
+      </figure>
+      <figure>
+        <svg class="dl" viewBox="-34 -34 500 590" role="img" aria-labelledby="dl-out-t">
+          <title id="dl-out-t">Dieline, outer face: Midnight Black, white foil lockup on the lid, gradient on the tuck flap, type on the sides and back.</title>
+          <defs>
+            <radialGradient id="g-tuck" cx=".7" cy="0" r="1.2" gradientUnits="objectBoundingBox">
+              <stop offset="0" stop-color="#00C8F0"/><stop offset=".45" stop-color="#087BEE"/><stop offset="1" stop-color="#123FA8"/>
+            </radialGradient>
+          </defs>
+          <g transform="matrix(1 0 0 -1 0 513)"><use href="#outline" fill="#0B0D12"/></g>
+          <path d="M106 473V503Q106 513 116 513H304Q314 513 314 503V473Z" fill="url(#g-tuck)"/>
+          <circle cx="210" cy="50" r="15" fill="#050609"/>
+          <image href="img/wde-lockup-white.webp" x="114" y="435.4" width="56" height="23.6"/>
+          <g fill="#B8BCC5" font-family="Cormorant SC, Georgia, serif" font-size="4.6" letter-spacing="1.6" text-anchor="middle">
+            <text x="75" y="181.6" transform="rotate(-90 75 180)">CREATIVE MARKETING AGENCY</text>
+            <text x="345" y="181.6" transform="rotate(90 345 180)">STUDIO WE DO EFFECTS</text>
+            <text x="306" y="93" font-size="3.6" letter-spacing="0.8" text-anchor="end">NO. 01</text>
+          </g>
+          <g transform="rotate(180 210 285)" fill="#B8BCC5" font-family="Manrope, sans-serif" font-size="3.2">
+            <text x="114" y="276" font-family="Cormorant SC, Georgia, serif" font-size="3.8" letter-spacing="1.2" fill="#FFFFFF">STUDIO WE DO EFFECTS</text>
+            <text x="114" y="282.5">Creative marketing agency</text>
+            <text x="114" y="292">Presentation box No. 01 · A5 · 220 × 160 × 50 mm</text>
+            <text x="114" y="297">Board printed both sides. No film lamination.</text>
+          </g>
+          <g transform="matrix(1 0 0 -1 0 513)"><use href="#creases"/><use href="#cuts"/></g>
+          <g fill="#8F96A6" font-family="Manrope, sans-serif" font-size="7" letter-spacing="1.2" text-anchor="middle">
+            <text x="210" y="33">FRONT · INNER</text><text x="210" y="78">FRONT</text><text x="210" y="182">BASE (UNDERSIDE)</text>
+            <text x="210" y="306">BACK</text><text x="210" y="330">LID</text><text x="210" y="500" fill="#050609">TUCK</text>
+          </g>
+        </svg>
+        <figcaption><b>Outer face.</b> Midnight Black. The lockup in matte white foil on the lid. The tuck flap carries the gradient, seen only through the notch. Side and back type reads the right way up on the assembled box.</figcaption>
+      </figure>
+    </div>
+    <div class="legend" style="margin-top:20px">
+      <span><svg width="28" height="6"><path d="M0 3H28" stroke="#FFFFFF" stroke-width="1.4"/></svg>Cut</span>
+      <span><svg width="28" height="6"><path d="M0 3H28" stroke="#00C8F0" stroke-width="1.4" stroke-dasharray="5 3"/></svg>Crease</span>
+      <span><svg width="28" height="8"><path d="M0 2H28M0 6H28" stroke="#00C8F0" stroke-width="1.2" stroke-dasharray="2 2"/></svg>Roll fold (double crease, 2.4 mm apart for the double wall)</span>
+    </div>
+    <dl class="facts">
+      <div><dt>Inside</dt><dd>220 × 160 × 50 mm</dd></div>
+      <div><dt>Outside</dt><dd>≈ 225 × 165 × 53 mm</dd></div>
+      <div><dt>Blank</dt><dd>436 × 521 mm, one piece</dd></div>
+      <div><dt>Board</dt><dd>1.2 mm solid board</dd></div>
+      <div><dt>Walls</dt><dd>Front and sides double, rolled; back single</dd></div>
+      <div><dt>Lid</dt><dd>Hinged on the back wall, tuck front, two dust flaps</dd></div>
+      <div><dt>Assembly</dt><dd>No glue: four side lugs and two front lugs lock into the base</dd></div>
+      <div><dt>Opening</dt><dd>Thumb in the notch, lift the tuck; the lid rests open at about 105°</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">Graphics</span>
+      <h2>Every face, at one scale</h2>
+      <p class="muted">The finished box, face by face, at the same scale (each cell is 220 mm wide). The exterior is identified by touch and a single foil; colour lives inside.</p>
+    </div>
+    <div class="panels">
+      <figure>
+        <div class="panel ext top" style="--pw:220;--ph:160;--lw:56"><img class="lockup" src="img/wde-lockup-white.webp" alt="We Do Effects lockup" style="left:6.36%;bottom:8.75%"></div>
+        <figcaption><b>Lid, outside.</b> The lockup in matte white foil, 56 mm, set 14 mm from the front-left corner. Everything else is black.</figcaption>
+      </figure>
+      <figure>
+        <div class="panel grad" style="--pw:220;--ph:160"><div class="deboss" style="left:50%;top:50%"><i class="fl"></i><i class="sh"></i><i class="hl"></i></div><p class="msg">Bold ideas.<br>Thoughtful execution.</p></div>
+        <figcaption><b>Lid, inside.</b> The gradient as the brand book's curved gradient, with light rising from the far corner. The camera symbol is a 36 mm blind deboss at the centre. The line is the brand book's sample message (p. 09).</figcaption>
+      </figure>
+      <figure>
+        <div class="panel ext front" style="--pw:220;--ph:50"><span class="notch"></span><span class="pt ed">NO. 01</span></div>
+        <figcaption><b>Front.</b> The notch and its crescent of light. A small edition number for the family.</figcaption>
+      </figure>
+      <figure>
+        <div class="panel ext back" style="--pw:220;--ph:50"><div class="back"><b>STUDIO WE DO EFFECTS</b><span>Creative marketing agency</span><span>Presentation box No. 01 · A5 · 220 × 160 × 50 mm · Board printed both sides. No film lamination.</span></div></div>
+        <figcaption><b>Back.</b> Name, descriptor, and what the box is made of. No claims, no addresses.</figcaption>
+      </figure>
+      <figure>
+        <div class="panel ext side" style="--pw:160;--ph:50"><span class="pt" style="left:8.75%;top:50%;transform:translateY(-50%)">CREATIVE MARKETING AGENCY</span></div>
+        <figcaption><b>Left side.</b> The descriptor, in the caps face, Cool Grey.</figcaption>
+      </figure>
+      <figure>
+        <div class="panel ext side" style="--pw:160;--ph:50"><span class="pt" style="left:8.75%;top:50%;transform:translateY(-50%)">STUDIO WE DO EFFECTS</span></div>
+        <figcaption><b>Right side.</b> The studio name, set the same way.</figcaption>
+      </figure>
+      <figure>
+        <div class="panel tray" style="--pw:220;--ph:160"><div class="card"><img src="img/wde-lockup-black.webp" alt="We Do Effects lockup in black"></div></div>
+        <figcaption><b>Tray, from above.</b> Deep Navy floor framed by the black rolled walls. In it, an A5 card in Pure White with the black lockup. It stands in for whatever WDE delivers in the box.</figcaption>
+      </figure>
+      <figure>
+        <div class="panel" style="--pw:220;--ph:40;background:radial-gradient(120% 160% at 70% 0%, var(--cyan), var(--electric) 40%, var(--sapphire) 85%);border-radius:0 0 8px 8px"></div>
+        <figcaption><b>Tuck flap, outer face.</b> Hidden when the box is closed, except through the notch.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">Colour, type, materials</span>
+      <h2>Only the approved palette and faces</h2>
+    </div>
+    <div class="two">
+      <div class="stack">
+        <h3>Colour on the box</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#050609"></i><div><b>Midnight Black</b>Exterior flood, inner walls</div></div>
+          <div class="sw"><i style="background:#07152E"></i><div><b>Deep Navy</b>Inner face flood: floor, back wall, tuck and flaps</div></div>
+          <div class="sw"><i style="background:var(--gradient)"></i><div><b>Approved gradient</b>Deep Navy → Sapphire → Electric → Cyan: inside the lid, and the tuck flap</div></div>
+          <div class="sw"><i style="background:#FFFFFF"></i><div><b>Pure White</b>Foil lockup, the card</div></div>
+          <div class="sw"><i style="background:#B8BCC5"></i><div><b>Cool Grey</b>Side and back type, edition number</div></div>
+        </div>
+      </div>
+      <div class="stack">
+        <h3>Typography</h3>
+        <div class="type-rows">
+          <div><span class="eyebrow">Aderet MF</span><span class="sample" style="font-family:var(--display)">Bold ideas. Thoughtful execution.</span><span class="small muted">Inside the lid: the one line of display type.</span></div>
+          <div><span class="eyebrow">SiriusW01 Caps</span><span class="sample" style="font-family:var(--caps);letter-spacing:.3em;font-size:20px">STUDIO WE DO EFFECTS</span><span class="small muted">Sides, back heading, edition number. Tracked wide, small.</span></div>
+          <div><span class="eyebrow">Manrope</span><span class="sample" style="font-family:var(--body);font-size:16px">Presentation box No. 01 · A5 · 220 × 160 × 50 mm</span><span class="small muted">Back panel information.</span></div>
+        </div>
+        <p class="small muted">This board shows Cormorant Garamond and Cormorant SC as stand-ins for Aderet MF and SiriusW01 until the licensed fonts are installed.</p>
+      </div>
+    </div>
+    <div class="table-wrap" style="margin-top:48px">
+      <table class="spec">
+        <tr><th>Board</th><td>1.2 mm solid board, two laminated plies, printed on both faces. Cut edges are specified black-cored or edge-inked so they read black at the notch and the lid edge (to confirm with the printer).</td><td class="why">Thick enough for a crisp blind deboss and rigid rolled walls; thin enough to roll and lock without glue.</td></tr>
+        <tr><th>Print, outer face</th><td>Offset litho: Midnight Black double hit; gradient on the tuck flap; type reversed out with a Cool Grey tint.</td><td class="why">A dense, even black is the whole exterior, so it gets two hits.</td></tr>
+        <tr><th>Print, inner face</th><td>Offset litho: Deep Navy flood, gradient on the lid panel, colour-managed and proofed against the brand hex values. If the cyan end falls short in process colour, a cyan spot colour is added and matched on press.</td><td class="why">The brand's Cyan and Electric Blue sit at the edge of what process colour reaches.</td></tr>
+        <tr><th>Coating</th><td>Soft-touch aqueous coating outside; matt aqueous inside.</td><td class="why">A velvet hand without a plastic film.</td></tr>
+        <tr><th>Foil</th><td>Matte white hot foil: the lockup on the lid, 56 mm wide, from the original artwork.</td><td class="why">Opaque white on black that printing ink can't match. One foil, used once.</td></tr>
+        <tr><th>Deboss</th><td>Blind (no ink), single level, about 0.4 mm deep, 36 mm tall, brass die cut from the original master. Struck on the inner face against a flat bed.</td><td class="why">The hallmark from Scene 02. The flat bed keeps the outside of the lid smooth.</td></tr>
+        <tr><th>Die-cut</th><td>Ø30 mm notch across the front roll fold; locking lugs and slots.</td><td class="why">The notch is the finger pull and the light leak.</td></tr>
+        <tr><th>Not used</th><td>Spot UV, emboss on the outside, film lamination, metallic inks.</td><td class="why">Spot UV fights soft-touch and would add a second shine. An outside emboss would need a second strike, and the press in the scene strikes the inside.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="family">
+    <div class="head">
+      <span class="eyebrow">The system</span>
+      <h2>Three boxes, one set of rules</h2>
+      <p class="muted">Every box is black outside and light inside, with the camera symbol debossed inside, a notch that leaks light and the lockup as the only foil. Shown at one scale.</p>
+    </div>
+    <svg viewBox="0 0 760 170" role="img" aria-labelledby="fam-t">
+      <title id="fam-t">Front views of the three boxes at one scale: No. 02 card case, No. 01 presentation box, No. 03 archive box.</title>
+      <defs><radialGradient id="g-n" cx=".7" cy="0" r="1.2"><stop offset="0" stop-color="#00C8F0"/><stop offset=".5" stop-color="#087BEE"/><stop offset="1" stop-color="#123FA8"/></radialGradient></defs>
+      <line x1="0" y1="150" x2="760" y2="150" stroke="#B8BCC5" stroke-opacity=".25"/>
+      <g><rect x="20" y="126" width="96" height="24" fill="#0B0D12" stroke="#B8BCC5" stroke-opacity=".25"/><path d="M20 126h4a0 0 0 0 1 0 0v24h-4z" fill="url(#g-n)"/><path d="M112 126h4v24h-4z" fill="url(#g-n)"/></g>
+      <g><rect x="170" y="97" width="227" height="53" fill="#0B0D12" stroke="#B8BCC5" stroke-opacity=".25"/><path d="M268.5 97a15 15 0 0 0 30 0z" fill="url(#g-n)"/></g>
+      <g><rect x="440" y="86" width="316" height="64" fill="#0B0D12" stroke="#B8BCC5" stroke-opacity=".25"/><path d="M583 86a15 15 0 0 0 30 0z" fill="url(#g-n)"/></g>
+      <g fill="#B8BCC5" font-family="Manrope, sans-serif" font-size="11"><text x="20" y="166">No. 02</text><text x="170" y="166">No. 01</text><text x="440" y="166">No. 03</text></g>
+    </svg>
+    <div class="family-grid">
+      <div class="stack"><h3>No. 02 · Card case</h3><p class="muted small">Business cards (85 × 55). Sleeve and drawer, inside 90 × 60 × 22 mm. Black sleeve with the lockup in foil; semicircular push notches at both ends show the gradient drawer. Camera symbol debossed in the drawer floor, 18 mm.</p></div>
+      <div class="stack"><h3>No. 01 · Presentation box</h3><p class="muted small">A5 contents. The hero of Scene 03 (above).</p></div>
+      <div class="stack"><h3>No. 03 · Archive box</h3><p class="muted small">A4 brand books and print. Same construction as No. 01, inside 310 × 225 × 60 mm, with the 36 mm hallmark.</p></div>
+    </div>
+    <p class="muted small" style="margin-top:20px">In the scene, No. 02 and No. 03 stand closed behind the hero box, where the G1 colourway cartons were. They are revealed by the existing second light.</p>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">Scene 03</span>
+      <h2>From the press to the hero hold</h2>
+      <p class="muted">Side sections of the box through each stage (front to the right). Scroll positions assume the extended timing in decision 3, where Develop runs 6.0–7.2 and the Hold 7.2–8.0. Everything up to the press is the approved transition, unchanged.</p>
+    </div>
+    <div class="seq">
+      <figure>
+        <svg viewBox="-150 -270 570 300" aria-hidden="true">
+          <line x1="-150" y1="0" x2="420" y2="0" stroke="#B8BCC5" stroke-opacity=".2"/>
+          <path d="M-121.5 -2H391.5" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M-81.5 -5.5H81.5" stroke="#087BEE" stroke-width="2.5"/>
+          <path d="M141 -6H289" stroke="#F4F5F7" stroke-width="3"/>
+          <rect x="-18" y="-30" width="36" height="24" fill="#5A6070"/><rect x="-4" y="-260" width="8" height="230" fill="#3A3F4B"/>
+        </svg>
+        <span class="when">5.84–5.95 · APPROVED</span><h3>The deboss is formed</h3>
+        <p class="small muted">The die strikes the camera symbol into the printed inner face of the lid panel. The sheet now shows its print (navy with the gradient lid) where G1 showed blank board.</p>
+      </figure>
+      <figure>
+        <svg viewBox="-150 -270 570 300" aria-hidden="true">
+          <line x1="-150" y1="0" x2="420" y2="0" stroke="#B8BCC5" stroke-opacity=".2"/>
+          <path d="M131.5 -213V-2H291.5V-52M288.5 -52V-4" fill="none" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M131.5 -213V-253" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M135 -52V-213" stroke="#087BEE" stroke-width="2.5"/>
+          <path d="M141 -6H285" stroke="#F4F5F7" stroke-width="3"/>
+        </svg>
+        <span class="when">6.0–6.55 · DEVELOP 0–0.45</span><h3>The structure takes shape</h3>
+        <p class="small muted">Front and side walls rise and roll in, the dust flaps tuck, and the lugs lock. The back wall lifts the lid upright, so its gradient and the fresh deboss face the camera.</p>
+      </figure>
+      <figure>
+        <svg viewBox="-150 -270 570 300" aria-hidden="true">
+          <line x1="-150" y1="0" x2="420" y2="0" stroke="#B8BCC5" stroke-opacity=".2"/>
+          <path d="M131.5 -50V-2H291.5V-52M288.5 -52V-4" fill="none" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M131.5 -52H294.5M287 -52V-12" fill="none" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M134 -49H285" stroke="#087BEE" stroke-width="2.5"/>
+          <circle cx="292" cy="-46" r="4" fill="#00C8F0"/>
+        </svg>
+        <span class="when">6.55–6.86 · DEVELOP 0.45–0.72</span><h3>The exterior appears</h3>
+        <p class="small muted">The lid folds over and the tuck slips inside. The light is shut in, and the black exterior shows: the white foil lockup and the crescent of light at the notch.</p>
+      </figure>
+      <figure>
+        <svg viewBox="-150 -270 570 300" aria-hidden="true">
+          <line x1="-150" y1="0" x2="420" y2="0" stroke="#B8BCC5" stroke-opacity=".2"/>
+          <path d="M131.5 -50V-2H291.5V-52M288.5 -52V-4" fill="none" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M131.5 -50L89.3 -207.4L128 -217.8" fill="none" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M134 -51L92 -206" stroke="#087BEE" stroke-width="2.5"/>
+          <path d="M141 -6H285" stroke="#F4F5F7" stroke-width="3"/>
+        </svg>
+        <span class="when">6.86–7.2 · DEVELOP 0.72–1</span><h3>It opens on the light</h3>
+        <p class="small muted">The lid lifts from the notch and rests at about 105°. The gradient, the deboss and the card are revealed, and the second light picks out No. 02 and No. 03.</p>
+      </figure>
+      <figure>
+        <svg viewBox="-150 -270 570 300" aria-hidden="true">
+          <line x1="-150" y1="0" x2="420" y2="0" stroke="#B8BCC5" stroke-opacity=".2"/>
+          <rect x="-130" y="-66" width="120" height="64" fill="#0B0D12" stroke="#B8BCC5" stroke-opacity=".3"/>
+          <rect x="0" y="-24" width="70" height="22" fill="#0B0D12" stroke="#B8BCC5" stroke-opacity=".3"/>
+          <path d="M131.5 -50V-2H291.5V-52M288.5 -52V-4" fill="none" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M131.5 -50L89.3 -207.4L128 -217.8" fill="none" stroke="#B8BCC5" stroke-width="5"/>
+          <path d="M134 -51L92 -206" stroke="#087BEE" stroke-width="2.5"/>
+          <path d="M141 -6H285" stroke="#F4F5F7" stroke-width="3"/>
+        </svg>
+        <span class="when">7.2–8.0 · HOLD</span><h3>Hero hold</h3>
+        <p class="small muted">Still. Three-quarter front view: open box, inside lid upright with the hallmark and line, front notch and left side visible, the family behind. The statement keeps its zone.</p>
+      </figure>
+    </div>
+    <p class="small muted" style="margin-top:28px">Production adds what the greybox left out: board thickness on every edge, the real hinged folds, soft contact shadows, a soft-touch black that holds detail, and a low-contrast reflection on the foil only.</p>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">For your decision</span>
+      <h2>Before 3D production</h2>
+    </div>
+    <ol class="decisions">
+      <li><h3>1. The Obscura direction</h3><p class="muted">Black outside, gradient inside, the camera symbol as an inside hallmark, a notch that leaks light, and a three-box family. <span class="rec">Approve, or tell me what to change.</span></p></li>
+      <li><h3>2. Hallmark inside the lid</h3><p class="muted">The approved press strikes the face that becomes the inside of the box, so the deboss lives inside and is revealed on opening. A debossed mark on the outside of the lid would need a two-piece box (lid and base), with the lid's walls formed downward after the press. That adds a forming step to the scene. <span class="rec">I recommend inside.</span></p></li>
+      <li><h3>3. Time to see the box</h3><p class="muted">Folding, closing and opening need more than the current 0.9-screen Develop, and the box deserves a longer still. <span class="rec">I recommend Develop 1.2 and Hold 0.8 screens</span>: Scene 03 becomes 3.0 screens and the journey 22.5. The alternative keeps 2.5 screens with brisker folds and the 0.6-screen hold.</p></li>
+      <li><h3>4. Knock-on effects (no action needed now)</h3><p class="muted">The sheet at the press shows its print instead of blank board; the motion and camera of the approved transition are untouched up to the press. The camera then settles into a new 03 Hold composed for the open box. The jar from the G1 placeholder is removed. The plan's 03 → 04 handover ("the lid opens") moves into Scene 03 and will be re-planned with Scene 04.</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    Original concept by We Do Effects for its own brand; not client work. Logo artwork is the original master, cropped and scaled uniformly; nothing redrawn. Dimensions in millimetres.
+  </footer>
+</div>
+
+<script>
+(() => {
+  const rig = document.getElementById('rig');
+  const stage = document.getElementById('stage');
+  const lid = document.getElementById('lid');
+  const yaw = document.getElementById('yaw');
+  const toggle = document.getElementById('toggle');
+  const top = document.getElementById('view-top');
+  let open = true, pitch = -24;
+  const fit = () => rig.style.setProperty('--scale', Math.min(1, stage.clientWidth / 600).toFixed(3));
+  const setYaw = (v) => { rig.style.setProperty('--yaw', v + 'deg'); yaw.value = v; };
+  const setPitch = (v) => { pitch = v; rig.style.setProperty('--pitch', v + 'deg'); };
+  fit(); window.addEventListener('resize', fit);
+  yaw.addEventListener('input', () => setYaw(+yaw.value));
+  toggle.addEventListener('click', () => {
+    open = !open;
+    lid.style.setProperty('--lid', open ? '105deg' : '0deg');
+    toggle.textContent = open ? 'Close the lid' : 'Open the lid';
+  });
+  top.addEventListener('click', () => {
+    const above = pitch > -50;
+    setPitch(above ? -62 : -24);
+    top.textContent = above ? 'View from the front' : 'View from above';
+  });
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, v: +yaw.value }; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', (e) => { if (drag) setYaw(Math.max(-70, Math.min(70, Math.round(drag.v + (e.clientX - drag.x) * 0.35)))); });
+  const end = () => { drag = null; };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+})();
+</script>

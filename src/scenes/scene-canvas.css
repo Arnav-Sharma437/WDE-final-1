@@ -1,0 +1,11 @@
+.scene-canvas {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--wde-midnight-black);
+}
+
+.scene-canvas > div,
+.scene-canvas canvas {
+  display: block;
+}

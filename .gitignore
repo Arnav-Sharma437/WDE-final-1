@@ -1,0 +1,31 @@
+node_modules/
+dist/
+dist-ssr/
+.next/
+.vercel/
+.env*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+# Machine-specific dev server config for the Claude desktop app (absolute Node path)
+.claude/
+
+# Local API data (accounts, bookings, test payments): never committed
+.data/
+
+
+# Kept locally, not in the repository:
+# - the asset audit of the owner's local folders (lists personal and other clients' files)
+# - superseded brand files (replaced by the final logo master; not used by the build)
+docs/asset-audit/
+brand/archive/
+
+.vercel
+.env*
+
+# Redesign review media (renders, contact sheets, preview videos, ~100 MB): kept locally, not in the repository.
+# The written proposal and the Stage 2 notes are committed.
+docs/redesign-2026-12/**
+!docs/redesign-2026-12/**/
+!docs/redesign-2026-12/**/*.md

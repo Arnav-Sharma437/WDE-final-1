@@ -1,0 +1,273 @@
+<meta charset="utf-8">
+<title>Scene 06 Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Cormorant+SC:wght@500&family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* Layout: the idea and the two key frames first (the match, the hold), then the phone screen, the inventory, the storyboard, the details. */
+:root {
+  --ink: #050609; --navy: #07152E; --sapphire: #123FA8; --electric: #087BEE; --cyan: #00C8F0; --white: #FFFFFF; --grey: #B8BCC5;
+  --muted: #8F96A6; --rule: rgba(184,188,197,.16);
+  --display: "Cormorant Garamond", Georgia, serif; --caps: "Cormorant SC", Georgia, serif; --body: "Manrope", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--white); font: 15px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { padding-block: 52px 36px; display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(46px, 7.5vw, 92px); line-height: .92; }
+h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; }
+h3 { font-size: 21px; line-height: 1.2; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font-family: var(--caps); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); }
+.lead { font-size: 18px; color: var(--grey); }
+.muted { color: var(--muted); }
+section { border-top: 1px solid var(--rule); padding-block: 52px; display: grid; gap: 22px; }
+code { font-size: 12.5px; color: var(--grey); word-break: break-word; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.callout { border-left: 2px solid var(--cyan); padding: 2px 0 2px 18px; display: grid; gap: 8px; }
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; align-content: start; }
+figure img { width: 100%; height: auto; display: block; border-radius: 2px; }
+figcaption { font-size: 13px; color: var(--muted); }
+figcaption b { color: var(--white); font-weight: 600; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--rule); color: var(--grey); white-space: nowrap; margin: 2px 4px 0 0; }
+.pill.pick { color: var(--cyan); border-color: rgba(0,200,240,.55); }
+.pill.no { color: var(--muted); }
+.grid-inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 720px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px 11px 0; border-top: 1px solid var(--rule); }
+th { font-family: var(--caps); font-weight: 500; letter-spacing: .18em; font-size: 12px; text-transform: uppercase; color: var(--grey); }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cyan); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
+ol.dec { margin: 0; padding: 0; list-style: none; }
+ol.dec li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.rec { color: var(--cyan); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-block: 32px 56px; font-size: 13px; color: var(--muted); }
+
+/* ── Frames (16:9 stills drawn from the real artwork) ── */
+.frame { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; border-radius: 3px; background: radial-gradient(70% 80% at 55% 60%, #0E1B38, var(--ink) 80%); }
+.frame .abs { position: absolute; }
+.frame .stmt { position: absolute; font-family: var(--display); font-size: 5.2cqw; line-height: .95; color: var(--white); }
+.frame .stmt span { color: var(--cyan); }
+.guide { position: absolute; border: 1px dashed rgba(0,200,240,.8); pointer-events: none; }
+.acrylic { box-shadow: 0 0 0 0.25cqw rgba(255,255,255,.18), 0 1cqw 3cqw rgba(0,0,0,.6); }
+.panel { position: absolute; border-radius: .4cqw; box-shadow: 0 0 0 .25cqw #0B0E15, 0 0 4cqw rgba(8,123,238,.35), 0 2cqw 4cqw rgba(0,0,0,.6); }
+.panel.dim { filter: brightness(.35) saturate(.6); box-shadow: 0 0 0 .25cqw #0B0E15, 0 2cqw 4cqw rgba(0,0,0,.6); }
+
+/* ── The phone (generic black slab; screen drawn from WDE artwork) ── */
+/* The phone's own box uses % (its cqw would refer to the frame); everything inside uses the phone's cqw. */
+.phone { position: absolute; container-type: inline-size; aspect-ratio: 75 / 160; border-radius: 12% / 5.6%; background: #0B0D12; box-shadow: inset 0 0 0 2px #1B1F28, 0 10px 30px rgba(0,0,0,.7); }
+.screen { width: 91%; height: calc(100% - 9cqw); margin: 4.5cqw auto 0; border-radius: 6cqw; overflow: hidden; background: #05070C; color: var(--white); display: grid; grid-template-rows: auto auto 1fr; font-family: var(--body); }
+.prof { display: grid; grid-template-columns: 22cqw 1fr; gap: 4cqw; align-items: center; padding: 9cqw 5cqw 3cqw; }
+.avatar { width: 22cqw; aspect-ratio: 1; border-radius: 50%; background: #000; display: grid; place-items: center; box-shadow: 0 0 0 .7cqw var(--electric); }
+.avatar img { width: 82%; height: auto; }
+.pname { font-weight: 700; font-size: 5.4cqw; line-height: 1.2; }
+.hl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2cqw; padding: 2cqw 4cqw 4cqw; }
+.hl figure { gap: 1.2cqw; justify-items: center; }
+.hl img { width: 15cqw; aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 .5cqw rgba(184,188,197,.5); }
+.hl figcaption { font-size: 2.8cqw; color: var(--white); text-align: center; line-height: 1.1; }
+.feed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8cqw; align-content: start; }
+.feed img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.screen.post { display: grid; place-items: center; grid-template-rows: none; }
+.screen.post img { width: 100%; aspect-ratio: 1; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } ol.dec li { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Scene 06 · Social Media Marketing · Proposal for review</span>
+    <h1>The post goes live</h1>
+    <p class="lead">The square print "A logo isn't a brand." from Scene 05 becomes the same post on a phone screen, then settles into WDE's profile grid as the camera pulls back. Behind the phone, WDE's own stories stand at full scale as three backlit panels that switch on one by one. The phone presents the work; the creatives carry the scene.</p>
+  </header>
+
+  <section>
+    <span class="eyebrow">1 · From Scene 05</span>
+    <h2>One post, from print to screen</h2>
+    <div class="two">
+      <figure>
+        <div class="frame">
+          <img class="abs acrylic" src="img/post-logo.webp" alt="The square post on its acrylic layer, close up" style="left:41cqw; top:9.5cqw; width:37cqw">
+          <div class="guide" style="left:41cqw; top:9.5cqw; width:37cqw; height:37cqw"></div>
+        </div>
+        <figcaption><b>Scene 06 begins (12.3–12.7).</b> From the Scene 05 hold, the camera moves in on "A logo isn't a brand." on the middle acrylic layer. Scene 05 itself doesn't change: only the camera moves.</figcaption>
+      </figure>
+      <figure>
+        <div class="frame">
+          <div class="phone" style="left:39.17cqw; top:-15.4cqw; width:40.66cqw">
+            <div class="screen post"><img src="img/post-logo.webp" alt="The same post full width on the phone"></div>
+          </div>
+          <div class="guide" style="left:41cqw; top:9.5cqw; width:37cqw; height:37cqw"></div>
+        </div>
+        <figcaption><b>The match (12.7–13.1).</b> The camera glides to sector 06 and arrives where the same post, open full-width on the phone, sits exactly where the print was: same screen position, same size (the dashed square), checked by the build like the Scene 01 → 02 match. The print becomes the post.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">2 · The hold</span>
+    <h2>Always on. Always on brand.</h2>
+    <div class="frame" style="max-width: 1000px">
+      <img class="panel" src="img/story-ideas.webp" alt="Story: Ideas that move brands" style="left:6cqw; top:7cqw; width:15cqw">
+      <img class="panel" src="img/story-concept.webp" alt="Story: Concept to campaign" style="left:23.5cqw; top:9cqw; width:14.2cqw">
+      <img class="panel" src="img/story-frame-a.webp" alt="Story: What goes into the frame?" style="left:40cqw; top:11cqw; width:13.4cqw">
+      <div class="phone" style="left:54cqw; top:15cqw; width:14cqw">
+        <div class="screen">
+          <div class="prof"><div class="avatar"><img src="img/logo-white.webp" alt=""></div><div class="pname">We Do Effects</div></div>
+          <div class="hl">
+            <figure><img src="img/post-icon-camera.webp" alt=""><figcaption>Production</figcaption></figure>
+            <figure><img src="img/post-icon-pen.webp" alt=""><figcaption>Branding</figcaption></figure>
+            <figure><img src="img/post-icon-megaphone.webp" alt=""><figcaption>Digital Marketing</figcaption></figure>
+            <figure><img src="img/post-icon-clapper.webp" alt=""><figcaption>BTS</figcaption></figure>
+            <figure><img src="img/post-icon-web.webp" alt=""><figcaption>Campaigns</figcaption></figure>
+          </div>
+          <div class="feed">
+            <img src="img/post-logo.webp" alt=""><img src="img/post-vision.webp" alt=""><img src="img/post-parts.webp" alt="">
+            <img src="img/post-icon-pen.webp" alt=""><img src="img/post-icon-megaphone.webp" alt=""><img src="img/post-icon-web.webp" alt="">
+          </div>
+        </div>
+      </div>
+      <div class="stmt" style="left:72cqw; top:16cqw">Always on.<br><span>Always on brand.</span></div>
+    </div>
+    <p class="muted">A flat mock-up of the hold from the real files (the 3D scene adds the depth, light and perspective). Left: three of WDE's stories as backlit panels, 180 × 320 mm (9:16), standing in a shallow stepped row behind the phone. Right of centre: the phone on its dock, showing WDE's profile. The statement keeps its planned zone on the right.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">3 · The screen</span>
+    <h2>WDE's profile, built only from WDE's artwork</h2>
+    <div class="two">
+      <figure style="max-width: 360px">
+        <div class="frame" style="aspect-ratio: 9 / 16; background: none">
+          <div class="phone" style="left:6cqw; top:2cqw; width:88cqw">
+            <div class="screen">
+              <div class="prof"><div class="avatar"><img src="img/logo-white.webp" alt="WDE logo"></div><div class="pname">We Do Effects</div></div>
+              <div class="hl">
+                <figure><img src="img/post-icon-camera.webp" alt=""><figcaption>Production</figcaption></figure>
+                <figure><img src="img/post-icon-pen.webp" alt=""><figcaption>Branding</figcaption></figure>
+                <figure><img src="img/post-icon-megaphone.webp" alt=""><figcaption>Digital Marketing</figcaption></figure>
+                <figure><img src="img/post-icon-clapper.webp" alt=""><figcaption>BTS</figcaption></figure>
+                <figure><img src="img/post-icon-web.webp" alt=""><figcaption>Campaigns</figcaption></figure>
+              </div>
+              <div class="feed">
+                <img src="img/post-logo.webp" alt="A logo isn't a brand."><img src="img/post-vision.webp" alt="Your vision. Our execution."><img src="img/post-parts.webp" alt="Too many moving parts?">
+                <img src="img/post-icon-pen.webp" alt="Service icon: branding"><img src="img/post-icon-megaphone.webp" alt="Service icon: digital marketing"><img src="img/post-icon-web.webp" alt="Service icon: campaigns">
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>The profile screen at the hold.</figcaption>
+      </figure>
+      <div class="callout" style="align-self: start">
+        <p><b>What is on it.</b> The WDE logo as the profile picture, the name "We Do Effects", the five highlight covers exactly as the brand book (p. 14) labels them, and a two-row grid of WDE's six square posts in the brand book's order.</p>
+        <p><b>What is not.</b> No follower, post or like counts, no handle, no platform name, logo or icons, no buttons, no captions, no comments. The phone body is a plain black slab with no manufacturer details.</p>
+        <p><b>Formats kept intact.</b> The grid uses only the square posts, so nothing is cropped. The stories appear whole, at 9:16, on the panels. The highlight covers are the square icon posts shown in a circle, which is how the brand book presents them.</p>
+        <p><b>On screen, in order.</b> The post open full-width (the match) → it shrinks into its place, top-left in the grid, as the profile appears → still.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">4 · Inventory</span>
+    <h2>WDE's social media artwork, as found</h2>
+    <p class="muted">Checked: <code>Downloads/WDE/</code>, the brand book (16 pages), <code>Downloads/WE DO EFFECTS/</code>, <code>Downloads/portfolio/</code> and every other folder in <code>Downloads/</code>. WDE's own social work is the twelve files below plus brand book p. 14; the brand book page is built from the same files. There are no separate reel covers, highlight-cover files, profile-picture files or other digital banners.</p>
+    <h3>Square posts (1254 × 1254), <code>Downloads/WDE/</code></h3>
+    <div class="grid-inv">
+      <figure><img src="img/post-logo.webp" alt="A logo isn't a brand."><figcaption><b>"A logo isn't a brand."</b> · <code>5f078e63-8554-4704-9563-707804b9659d.png</code><br><span class="pill pick">Match post · grid</span></figcaption></figure>
+      <figure><img src="img/post-vision.webp" alt="Your vision. Our execution."><figcaption><b>"Your vision. Our execution."</b> · <code>976991cc-2c8a-4876-9406-b291b941873c.png</code><br><span class="pill pick">Grid</span></figcaption></figure>
+      <figure><img src="img/post-parts.webp" alt="Too many moving parts?"><figcaption><b>"Too many moving parts?"</b> · <code>ad1364b9-c649-4305-9090-a3b51717d016.png</code><br><span class="pill pick">Grid</span></figcaption></figure>
+      <figure><img src="img/post-icon-pen.webp" alt="Service icon: pen tool"><figcaption>Service icon, branding · <code>2a1f2b34-65c9-47c7-acdc-28ccf143fd7e.png</code><br><span class="pill pick">Grid · highlight</span></figcaption></figure>
+      <figure><img src="img/post-icon-megaphone.webp" alt="Service icon: megaphone"><figcaption>Service icon, digital marketing · <code>7299c412-e443-4933-939f-c52afbfa532f.png</code><br><span class="pill pick">Grid · highlight</span></figcaption></figure>
+      <figure><img src="img/post-icon-web.webp" alt="Service icon: web and ads"><figcaption>Service icon, campaigns · <code>791c7134-b6cf-4a86-9852-78f5af82f7b5.png</code><br><span class="pill pick">Grid · highlight</span></figcaption></figure>
+      <figure><img src="img/post-icon-camera.webp" alt="Service icon: film camera"><figcaption>Service icon, production · <code>8ea0e735-38ba-4eaf-9860-c6b6ce182a54.png</code><br><span class="pill pick">Highlight</span></figcaption></figure>
+      <figure><img src="img/post-icon-clapper.webp" alt="Service icon: clapperboard"><figcaption>Service icon, BTS · <code>34f4a9fc-62b4-461f-9f40-7bf3b9d6bebb.png</code><br><span class="pill pick">Highlight</span></figcaption></figure>
+    </div>
+    <h3>Stories (941 × 1671, 9:16), <code>Downloads/WDE/</code></h3>
+    <div class="grid-inv">
+      <figure><img src="img/story-ideas.webp" alt="Ideas that move brands"><figcaption><b>"Ideas that move brands."</b> · <code>9466fedf-f573-4ddb-935d-6c2471ac4d4d.png</code><br><span class="pill pick">Panel 1</span></figcaption></figure>
+      <figure><img src="img/story-concept.webp" alt="Concept to campaign"><figcaption><b>"Concept to campaign."</b> · <code>f2e979fd-e517-4a14-a7f9-6fd82aae39c8.png</code><br><span class="pill pick">Panel 2</span></figcaption></figure>
+      <figure><img src="img/story-frame-a.webp" alt="What goes into the frame?"><figcaption><b>"What goes into the frame?"</b> · <code>a1b15c8c-7172-4d88-87f2-38755ab6f6dc.png</code><br><span class="pill pick">Panel 3</span></figcaption></figure>
+      <figure><img src="img/story-frame-b.webp" alt="What goes into the frame?, variant"><figcaption>Variant of the same story · <code>b7fab725-e414-4b71-9ba0-d6b9ca79fa55.png</code><br><span class="pill">Alternative for panel 3</span></figcaption></figure>
+    </div>
+    <h3>Reference and other digital pieces</h3>
+    <div class="grid-inv">
+      <figure style="grid-column: span 2"><img src="img/bb-14.webp" alt="Brand book page 14, Digital Identity"><figcaption>Brand book p. 14 · <code>We Do Effects Brand Book/14.png</code>: the grid order, the highlight covers and their labels.</figcaption></figure>
+      <figure><img src="img/ig-profile-mock.webp" alt="WDE profile screen mock-up"><figcaption>Profile mock-up · <code>White and Blue Simple Bordered Beauty and Fashion Instagram Story.png</code><br><span class="pill no">Not used</span> It shows follower and post counts, Instagram's interface, and the handle spelt "wedeeffects_uk".</figcaption></figure>
+      <figure><img src="img/banner.webp" alt="Banner"><figcaption>Banner · <code>Banner.png</code><br><span class="pill no">In Scene 05</span></figcaption></figure>
+      <figure><img src="img/email-signature.webp" alt="Email signature"><figcaption>Email signature · <code>Email Signature.png</code><br><span class="pill no">Not social</span></figcaption></figure>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Also found</th><th>Why it's not used</th></tr>
+        <tr><td><code>Downloads/WE DO EFFECTS/</code> (Indian Dhaba, Pizzavala, Summet Dance posts and stories)</td><td>Client work: needs client permission and belongs on service pages (decision 14).</td></tr>
+        <tr><td><code>Downloads/Expertrons/</code>, <code>Pixel Shark/</code>, <code>LCOG/</code>, <code>LCOCI/</code>, <code>Lyness/</code>, <code>FitSynergy/</code>, <code>Career Saathi/</code></td><td>Social posts, stories and thumbnails for other organisations and other studios: not WDE's own work.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">5 · Storyboard</span>
+    <h2>Sequence in screens</h2>
+    <p class="muted">With the recommended pacing (decision 3), Scene 06 runs 12.3–14.7.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Screens</th><th>Phase</th><th>What happens</th><th>Camera</th></tr>
+        <tr><td class="n">12.3–12.7</td><td>Transform 0–0.5</td><td>The camera moves in on "A logo isn't a brand." on Scene 05's middle layer. In sector 06, the phone dock rides out along the bezel shuttle (the plan's Carry) and stands the phone up; its screen is dark.</td><td>Push-in from the 05 hold to the post, which fills about a third of the frame.</td></tr>
+        <tr><td class="n">12.7–13.1</td><td>Transform 0.5–1</td><td>The phone's screen wakes with the same post open full-width.</td><td>Glides 40° to sector 06 and arrives on the match: the post on screen exactly where the print was.</td></tr>
+        <tr><td class="n">13.1–13.4</td><td>Develop 0–0.35</td><td>On the screen, the post shrinks into its place in the grid as the profile appears: picture, name, highlights, six posts. <b>"Always on."</b></td><td>Pulls back from the screen, revealing the phone on its dock.</td></tr>
+        <tr><td class="n">13.3–13.85</td><td>Develop 0.3–0.95</td><td>Behind the phone, the three story panels switch on one after another, left to right: "Ideas that move brands.", "Concept to campaign.", "What goes into the frame?". <b>"Always on brand."</b> with the last.</td><td>Continues back and to the left so the panels come into frame beside the phone.</td></tr>
+        <tr><td class="n">13.9–14.7</td><td>Hold</td><td>Still: phone with the profile, three lit stories.</td><td>Still.</td></tr>
+        <tr><td class="n">14.7 →</td><td>Exit to 07 (Engrave)</td><td>The dock tilts back until the phone lies face-up (it stays in 06 for the finale), the panels dim to a low glow, and light runs from the dock along the hub-ring groove into sector 07, which the plate already does.</td><td>Follows the light to 07 (designed with Scene 07).</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">6 · Objects, materials, light</span>
+    <h2>Physical and digital elements</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Element</th><th>True size</th><th>Finish</th><th>Role</th></tr>
+        <tr><td>Phone</td><td>75 × 160 × 8 mm</td><td>Plain black glass slab, thin satin metal edge, no branding, no camera bump in view</td><td>Presentation device. Screen self-lit, its brightness tied to the scene light so it never blooms.</td></tr>
+        <tr><td>Dock</td><td>90 × 70 mm, phone at 78°</td><td>Satin black, same family as the Scene 05 plinth</td><td>Arrives on the bezel shuttle; tilts back in the exit.</td></tr>
+        <tr><td>Story panels ×3</td><td>180 × 320 × 20 mm (9:16)</td><td>Backlit light boxes: the story printed on a diffuser face, thin black frame, even light, no glare</td><td>The creatives at scale. Each switches on with its beat; at full brightness they read as lit prints, not screens.</td></tr>
+        <tr><td>Screen content</td><td>Phone screen, 69 × 150 mm</td><td>WDE's files composited live: logo, name, highlight covers, six posts</td><td>The only interface in the scene. No counts, no platform elements.</td></tr>
+      </table>
+    </div>
+    <ul class="muted">
+      <li><b>Light:</b> the stories are the main light sources in the composition. A low key from camera-right separates the phone from the panels; soft contact shadows under the dock and panel feet. The panels' glow falls on the plate in front of them.</li>
+      <li><b>Placement:</b> panels in a shallow stepped row behind-left of the phone (each 60 mm further back than the last); phone in front, right of centre. All within the sector and clear of the 06 → 07 groove.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">7 · Camera, layouts, scrolling</span>
+    <h2>Framing on every screen</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Layout</th><th>Camera at the hold</th><th>Composition</th></tr>
+        <tr><td>Desktop</td><td>10° up, 10° from the left, about 1.1 m, 70 mm lens</td><td>Panels and phone across the left two-thirds (hero zone widened to [10, 12, 58, 78]); statement in its planned zone on the right [64, 24, 30, 34]; service plate bottom-left. The phone's grid reads; the stories read in full.</td></tr>
+        <tr><td>Tablet</td><td>Distance +12%</td><td>Statement above the work; same objects.</td></tr>
+        <tr><td>Mobile (portrait)</td><td>22° up, 6° from the left</td><td>Framed on the phone and the nearest two panels; the third sits at the frame edge. Statement at the top of the work band, service plate in the bottom panel.</td></tr>
+      </table>
+    </div>
+    <ul class="muted">
+      <li><b>Forward:</b> camera, dock, screen content and panel lights are all functions of the scroll position, as in Scenes 01–05.</li>
+      <li><b>Reverse:</b> the exact reverse: panels switch off right to left, the profile zooms back into the single post, the camera returns to the print in Scene 05.</li>
+      <li><b>Stopping:</b> everything stops where the scroll stops; a panel caught mid-fade stays at that brightness. Nothing moves or renders during the hold.</li>
+      <li><b>Reduced motion:</b> the hold appears still, with the usual crossfade.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">For your decision</span>
+    <h2>Before building</h2>
+    <ol class="dec">
+      <li><h3>1. Direction and selection</h3><p class="muted">Print-to-screen match on "A logo isn't a brand.", the profile screen, and three story panels. <span class="rec">Approve, or swap</span> (for example the "What goes into the frame?" variant for panel 3).</p></li>
+      <li><h3>2. Production wording and imagery</h3><p class="muted">As in Scenes 04 and 05, shown as supplied: "Your vision. Our execution." and "Too many moving parts?" use film-set imagery, the highlight labels include "Production" and "BTS", and the stories show photography shoots. The stories also include photographs of people; please confirm they're cleared for the website, as you did for Scene 05.</p></li>
+      <li><h3>3. Pacing</h3><p class="muted">The plan gives Scene 06 0.5 / 0.8 / 0.6. The push-in, the match and the glide need more than 0.5 screens. <span class="rec">I recommend 0.8 / 0.8 / 0.8</span>: Scene 06 becomes 2.4 screens and the journey 23.2.</p></li>
+      <li><h3>4. The profile mock-up</h3><p class="muted">The existing profile image is left out because it shows follower and post counts and the misspelt handle. The screen in this proposal shows no counts and no handle. If you want the handle shown, give me the correct one.</p></li>
+    </ol>
+  </section>
+
+  <footer>Proposal only: nothing has been built. Scenes 01–05 are locked and unchanged. Previews are downscaled copies of the original files. Fonts on this page: Cormorant stands in for Aderet MF and SiriusW01.</footer>
+</div>

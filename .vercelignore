@@ -1,0 +1,11 @@
+# Deployments upload only what the build needs. Review documents stay in the repository but are not uploaded.
+node_modules
+dist
+dist-ssr
+.data
+.env*
+.claude
+docs/*
+!docs/baseline
+brand/archive
+design-system.html

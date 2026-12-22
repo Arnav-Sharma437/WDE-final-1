@@ -1,0 +1,16 @@
+# Text files are stored and checked out with LF line endings (matches Vercel's Linux build).
+* text=auto eol=lf
+
+# Binary assets are never converted. Brand originals must stay byte-identical (brand/originals/SHA256SUMS).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary
+*.glb binary
+*.hdr binary
+*.pdf binary

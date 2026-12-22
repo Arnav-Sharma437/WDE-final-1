@@ -1,0 +1,75 @@
+<!doctype html>
+<!--
+  Scene 08 · the development beat: the homepage's real source beside the real render.
+  scripts/render-web.mjs loads this page, passes it the current text of src/experience/pavilion/Pavilion.tsx
+  (unedited: the homepage tour) and the opening rendered by the running site, and captures it at 1280 × 800.
+  JetBrains Mono (SIL OFL, devDependency) is used for the code only; it is not part of the website.
+  Colours are the WDE palette; no third-party editor or operating-system interface is drawn.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "JetBrains Mono"; src: url("../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Manrope"; src: url("../../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+:root { --ink: #050609; --navy: #07152E; --panel: #0A1020; --electric: #087BEE; --cyan: #00C8F0; --white: #FFFFFF; --grey: #B8BCC5; --muted: #6E7689; --rule: rgba(184,188,197,.14); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1280px; height: 800px; background: var(--ink); overflow: hidden; }
+.ed { position: absolute; left: 0; top: 0; bottom: 0; width: 730px; background: var(--panel); border-right: 1px solid var(--rule); overflow: hidden; }
+.bar { height: 44px; display: flex; border-bottom: 1px solid var(--rule); font: 500 14px/44px "JetBrains Mono", monospace; color: var(--muted); }
+.bar span { padding: 0 22px; border-right: 1px solid var(--rule); white-space: nowrap; }
+.bar span.on { color: var(--white); background: #0F1830; box-shadow: inset 0 -2px 0 var(--cyan); }
+.path { position: absolute; right: 18px; top: 0; font: 400 12px/44px "JetBrains Mono", monospace; color: var(--muted); }
+pre { position: relative; padding-top: 12px; font: 400 15px/22.5px "JetBrains Mono", monospace; color: var(--grey); white-space: pre; }
+.ln { display: block; position: relative; padding-left: 70px; }
+.ln i { position: absolute; left: 0; width: 50px; text-align: right; font-style: normal; color: var(--muted); }
+.ln.hl { background: rgba(0,200,240,.09); box-shadow: inset 3px 0 0 var(--cyan); }
+.ln.hl i { color: var(--cyan); }
+.k { color: #4AA3FF; } .s { color: var(--cyan); } .t { color: var(--white); } .a { color: #9FC4F5; } .c { color: var(--muted); } .p { color: #8E96A8; } .id { color: #E6EAF2; }
+.pv { position: absolute; right: 0; top: 0; bottom: 0; width: 550px; background: var(--ink); overflow: hidden; }
+.pv .bar { justify-content: space-between; padding-right: 18px; }
+.pv .bar span { border: 0; }
+.pv .bar b { font-weight: 400; color: var(--cyan); }
+.frame { position: absolute; left: 25px; top: 72px; width: 500px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(184,188,197,.22); }
+.frame img { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div class="ed">
+  <div class="bar"><span class="on">Pavilion.tsx</span><span>pavilion.css</span><span>driver.ts</span></div>
+  <div class="path">src/experience/pavilion</div>
+  <pre id="code"></pre>
+</div>
+<div class="pv">
+  <div class="bar"><span>Preview</span><span><b>1280</b> px · opening</span></div>
+  <div class="frame"><img id="shot" alt=""></div>
+</div>
+<script>
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const TOKEN = /(\{?\/\*.*?\*\/\}?|\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(<\/?[A-Za-z][\w.]*|\/?>)|\b(import|from|export|function|return|const)\b|([A-Za-z-]+)(?==)|([{}()=.,;])|([A-Za-z_$][\w$]*)/g
+function highlight(line) {
+  let out = '', last = 0
+  line.replace(TOKEN, (m, c, s, t, k, a, p, id, at) => {
+    out += esc(line.slice(last, at))
+    const cls = c ? 'c' : s ? 's' : t ? 't' : k ? 'k' : a ? 'a' : p ? 'p' : 'id'
+    out += `<span class="${cls}">${esc(m)}</span>`
+    last = at + m.length
+    return m
+  })
+  return out + esc(line.slice(last))
+}
+/** Called by scripts/render-web.mjs: the file's text, the first line number to show, the line to highlight, the preview image. */
+window.render = (text, first, hl, shot) => new Promise((done) => {
+  const lines = text.replace(/\r/g, '').split('\n')
+  document.getElementById('code').innerHTML = lines.slice(first - 1, first + 32).map((l, i) => {
+    const n = first + i
+    return `<span class="ln${n === hl ? ' hl' : ''}"><i>${n}</i>${highlight(l)}</span>`
+  }).join('')
+  const img = document.getElementById('shot')
+  img.onload = () => document.fonts.ready.then(() => done(true))
+  img.src = shot
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "name": "we-do-effects-website",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Studio We Do Effects UK: new website (rebuilt from scratch). Vite + React + TypeScript.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "typecheck": "tsc -b",
+    "preview": "vite preview",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check:design": "node scripts/check-tokens.mjs && node scripts/check-contrast.mjs && node scripts/check-content.mjs && node scripts/check-journey.mjs && node scripts/check-assets.mjs && node scripts/render-web.mjs --check && node scripts/baseline-journey.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "brand:assets": "node scripts/brand-assets.mjs",
+    "check:journey": "node scripts/check-journey.mjs",
+    "campaign:render": "node scripts/render-campaign.mjs",
+    "assets:journey": "node scripts/journey-assets.mjs",
+    "check:assets": "node scripts/check-assets.mjs",
+    "web:render": "node scripts/render-web.mjs",
+    "check:web": "node scripts/render-web.mjs --check",
+    "check:baseline": "node scripts/baseline-journey.mjs",
+    "services:render": "node scripts/render-service-scenes.mjs",
+    "check:homepage": "node scripts/homepage-baseline.mjs --render"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "5.3.0",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/cormorant-sc": "5.3.0",
+    "@fontsource/gloock": "5.3.1",
+    "@fontsource/newsreader": "5.3.1",
+    "@gsap/react": "2.1.2",
+    "@react-three/fiber": "9.8.2",
+    "gsap": "3.15.1",
+    "lenis": "^1.3.28",
+    "motion": "14.14.0",
+    "postgres": "^3.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "sharp": "0.35.5",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -1,0 +1,295 @@
+<meta charset="utf-8">
+<title>Scene 07 Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Cormorant+SC:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: the campaign first (idea, then every creative at its real format), then the campaign wall and the growth line, the sequence, the details, the decisions. */
+:root {
+  --ink: #050609; --navy: #07152E; --sapphire: #123FA8; --electric: #087BEE; --cyan: #00C8F0; --white: #FFFFFF; --grey: #B8BCC5;
+  --muted: #8F96A6; --rule: rgba(184,188,197,.16);
+  --display: "Cormorant Garamond", Georgia, serif; --caps: "Cormorant SC", Georgia, serif; --body: "Manrope", system-ui, sans-serif;
+  --grad: linear-gradient(90deg, #087BEE, #00C8F0);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--white); font: 15px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { padding-block: 52px 36px; display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(46px, 7.5vw, 92px); line-height: .92; }
+h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; }
+h3 { font-size: 21px; line-height: 1.2; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font-family: var(--caps); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); }
+.lead { font-size: 18px; color: var(--grey); }
+.muted { color: var(--muted); }
+section { border-top: 1px solid var(--rule); padding-block: 52px; display: grid; gap: 22px; }
+.callout { border-left: 2px solid var(--cyan); padding: 2px 0 2px 18px; display: grid; gap: 8px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; align-content: start; }
+figcaption { font-size: 13px; color: var(--muted); }
+figcaption b { color: var(--white); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 720px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px 11px 0; border-top: 1px solid var(--rule); }
+th { font-family: var(--caps); font-weight: 500; letter-spacing: .18em; font-size: 12px; text-transform: uppercase; color: var(--grey); }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cyan); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
+ol.dec { margin: 0; padding: 0; list-style: none; }
+ol.dec li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.rec { color: var(--cyan); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-block: 32px 56px; font-size: 13px; color: var(--muted); }
+
+/* ── The creatives (every size in the ad's own container units, so each format renders at any scale) ── */
+.ad { position: relative; container-type: inline-size; overflow: hidden; background: #050609; color: #fff; font-family: var(--body); }
+.ad .field { position: absolute; inset: 0; background: radial-gradient(130% 90% at 100% 0%, rgba(0,200,240,.55), rgba(8,123,238,.38) 22%, rgba(18,63,168,.35) 45%, rgba(7,21,46,.9) 72%, #050609 100%); }
+.ad .field.low { background: radial-gradient(120% 120% at 100% 100%, rgba(0,200,240,.45), rgba(8,123,238,.35) 25%, rgba(18,63,168,.3) 50%, #07152E 78%, #050609 100%); }
+.ad .line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ad .logo { position: absolute; height: auto; }
+.ad .tag { position: absolute; font-family: var(--caps); font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+.ad .hd { position: absolute; font-family: var(--display); font-weight: 500; line-height: .92; letter-spacing: -.005em; }
+.ad .hd em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ad .sub { position: absolute; font-family: var(--display); color: #fff; }
+.ad .body { position: absolute; color: rgba(255,255,255,.82); line-height: 1.38; }
+.ad .cta { position: absolute; display: inline-flex; align-items: center; gap: .6em; background: #fff; color: #050609; font-weight: 700; border-radius: 999px; white-space: nowrap; }
+.ad .cta::after { content: "→"; color: #087BEE; }
+.ad .url { position: absolute; color: var(--grey); white-space: nowrap; }
+
+/* Search ad concept: a copy deliverable, shown in WDE's own type, not any platform's interface */
+.search { background: #0B1220; border: 1px solid rgba(184,188,197,.2); border-radius: 10px; container-type: inline-size; padding: 6% 7%; display: grid; gap: 2.2cqw; font-family: var(--body); }
+.search .k { font-family: var(--caps); letter-spacing: .26em; font-size: 4.4cqw; color: var(--grey); }
+.search .u { color: var(--grey); font-size: 5cqw; }
+.search .h { color: #087BEE; font-weight: 600; font-size: 7.2cqw; line-height: 1.25; }
+.search .h span { color: var(--grey); font-weight: 400; }
+.search .d { color: rgba(255,255,255,.85); font-size: 5.6cqw; line-height: 1.45; }
+.search .spec { display: flex; flex-wrap: wrap; gap: 1.6cqw; margin-top: 1cqw; }
+.search .spec span { font-size: 4cqw; color: var(--muted); border: 1px solid rgba(184,188,197,.25); border-radius: 999px; padding: .4cqw 2cqw; }
+
+.gallery { display: grid; grid-template-columns: 1.15fr .75fr 1fr; gap: 26px; align-items: start; }
+.suite { display: grid; gap: 12px; }
+.suite .row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.stack { display: grid; gap: 12px; }
+
+/* ── Campaign wall elevation (1 cqw = 10 mm; 760 × 420 mm window) ── */
+.wall { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 760 / 420; background: radial-gradient(70% 90% at 55% 70%, #0D1830, #050609 80%); border-radius: 3px; overflow: hidden; }
+.wall .mm { position: absolute; }
+.wall .panel { box-shadow: 0 0 0 .35cqw #10141C, 0 0 0 .5cqw rgba(184,188,197,.18), 0 1.6cqw 3cqw rgba(0,0,0,.6); }
+.wall .rail { background: #0B0E15; border-top: 1px solid rgba(184,188,197,.25); }
+.wall svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wall .cap { position: absolute; font-family: var(--caps); letter-spacing: .3em; font-size: 1.2cqw; transform: rotate(-9.9deg); transform-origin: left top; color: #8F96A6; color: var(--grey); white-space: nowrap; }
+.wall .stage { position: absolute; font-family: var(--caps); letter-spacing: .26em; font-size: 1.15cqw; color: var(--cyan); white-space: nowrap; }
+@media (max-width: 900px) { .two, .gallery { grid-template-columns: minmax(0, 1fr); } ol.dec li { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Scene 07 · Digital Marketing &amp; SEO · Revised proposal for review</span>
+    <h1>Be Found.</h1>
+    <p class="lead">A demonstration digital campaign that We Do Effects designs for itself, shown as a connected set of real ad formats: display ads, a story ad, a feed ad and a search ad. They stand on one rising, lit rail, so the campaign reads as a single path from reach to search. The light from Scene 06 travels up that line, switching each ad on as it reaches it, and leaves at the line's arrow for the website in Scene 08.</p>
+  </header>
+
+  <section>
+    <span class="eyebrow">1 · The campaign</span>
+    <h2>One idea, carried across every format</h2>
+    <div class="two">
+      <div class="callout">
+        <p><b>The idea.</b> Great work only works if people find it. "Be Found." is WDE's own campaign line for its digital marketing and SEO service, written in the brand's voice and paired with its brand-book line "Bold ideas. Thoughtful execution."</p>
+        <p><b>The growth line.</b> Every creative carries the same thin Cyan line, rising from lower left to its call to action. In the scene the same line becomes the rail the ads stand on: one lit edge rising from reach, through engagement, to search intent, ending in an arrow that points to the website. It is the campaign's graphic device, used on purpose, not decoration.</p>
+      </div>
+      <div class="callout">
+        <p><b>Made by WDE, shown as a demonstration.</b> These are original concepts created for this website, not published campaigns. They carry no "Sponsored" labels, no platform interfaces, no performance figures, no client names. A caption engraved on the wall's rail reads "Be Found · a demonstration campaign by We Do Effects".</p>
+        <p><b>Brand only.</b> Midnight Black and Deep Navy grounds, the approved gradient as light, Electric Blue and Cyan accents, Pure White type; the headline face (Aderet MF, shown here in its stand-in), caps labels (SiriusW01 Caps, stand-in), Manrope for copy; the original lockup, unaltered. No photography, so nothing needs image rights.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">2 · The creatives</span>
+    <h2>Six formats, each a real deliverable</h2>
+    <div class="gallery" id="gallery"></div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Creative</th><th>Format</th><th>Copy</th><th>What it communicates</th></tr>
+        <tr><td>Feed ad (hero)</td><td>1080 × 1350 (4:5)</td><td>"Be found." · "Bold ideas. Thoughtful execution." · "Campaigns, search and content that put your brand in front of the people already looking for it." · Start a project</td><td>The campaign line at full scale; what the service does, in one sentence.</td></tr>
+        <tr><td>Story ad</td><td>1080 × 1920 (9:16)</td><td>"Great work deserves to be found." · Start a project</td><td>Why it matters, in the vertical format people swipe through.</td></tr>
+        <tr><td>Leaderboard</td><td>728 × 90</td><td>"Be found by the people looking for you." · Start a project</td><td>Reach: the line at a glance, across sites.</td></tr>
+        <tr><td>Medium rectangle</td><td>300 × 250</td><td>"Make your brand the one they find." · Start a project</td><td>Reach: the same promise, in the most common display size.</td></tr>
+        <tr><td>Skyscraper</td><td>160 × 600</td><td>"Be seen. Be found." · Start a project</td><td>Reach: the line distilled for a narrow format.</td></tr>
+        <tr><td>Mobile banner</td><td>320 × 50</td><td>"Be found." · Start</td><td>Reach on phones.</td></tr>
+        <tr><td>Search ad concept</td><td>3 headlines (≤ 30 characters) + description (≤ 90)</td><td>"Creative Marketing Agency | Brand, Design &amp; Digital | Start Your Project Today" · "Bold ideas, thoughtful execution. Strategy, design and campaigns that get brands found."</td><td>Intent: the moment someone searches, and the ad that answers.</td></tr>
+      </table>
+    </div>
+    <p class="muted">The display ads are presented together as one "display suite" board, the way an agency delivers them. The search ad is presented as a copy deliverable in WDE's own type, with its character limits, not as any search engine's page.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">3 · In the scene</span>
+    <h2>The campaign wall: reach to search, rising</h2>
+    <div class="wall" id="wall" aria-label="Front elevation of the campaign wall at true proportions"></div>
+    <p class="muted">Front elevation at true proportions (the full window is 760 × 420 mm), as the camera sees it. Four slim display panels stand on short posts on one black rail that rises 10° from left to right: the display suite (Reach), the story ad and the feed ad (Engage), the search ad (Intent). The rail's top edge is the growth line, lit: it climbs out of the dial at the left, runs under every panel and ends in the arrow at the right, where it drops back into the dial as the leaf groove to Scene 08. Each creative repeats the same rising line in its own layout, ending at its call to action.</p>
+    <div class="callout"><p><b>Why the camera looks outward here.</b> Seen from outside the dial, Scene 06 lies to the right of sector 07 and Scene 08 to the left, which would make a left-to-right growth line run against the journey. So the wall stands near the outer edge of the sector facing the hub, and the camera looks at it from inside the dial: Scene 06's light comes in from the left, the line rises to the right, and the arrow points at Scene 08. The background behind the wall is the dark hall, nothing else. This is the journey's only outward-looking hold, and it fits the scene: the work faces out into the world.</p></div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Element</th><th>True size</th><th>Finish</th></tr>
+        <tr><td>Display suite panel</td><td>200 × 200 mm</td><td>Slim display: thin black bezel, self-lit screen (like the Scene 06 panels, but cooler and screen-flat)</td></tr>
+        <tr><td>Story ad panel</td><td>112 × 200 mm</td><td>As above</td></tr>
+        <tr><td>Feed ad panel (hero)</td><td>176 × 220 mm</td><td>As above</td></tr>
+        <tr><td>Search ad card</td><td>170 × 128 mm</td><td>As above</td></tr>
+        <tr><td>Rail</td><td>About 750 mm long, rising 10°, 20 mm deep</td><td>Satin black; its top edge a lit line (Cyan at the head of the light, Electric Blue behind it), ending in the arrow; the caption engraved on its face</td></tr>
+        <tr><td>Placement</td><td>Outer part of sector 07 (about r 1.3 m), facing the hub</td><td>Panels 6 mm thick, on 12 mm posts so each stands level</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">4 · Sequence</span>
+    <h2>From Scene 06 to Scene 08</h2>
+    <p class="muted">With the recommended pacing (decision 4), Scene 07 runs 14.7–17.0.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Screens</th><th>Phase</th><th>What happens</th><th>Camera</th></tr>
+        <tr><td class="n">14.7–15.3</td><td>Transform (Engrave)</td><td>Scene 06's approved handover: the phone tips back face up, the story panels dim, and the light runs along the hub-ring groove into sector 07. It turns off the ring, crosses the dial to the rail's low end and climbs into the growth line. The panels are dark glass.</td><td>Rises from the 06 hold and crosses over the dial, following the light along the hub-ring groove, and turns outward to face the wall from inside the dial.</td></tr>
+        <tr><td class="n">15.3–15.55</td><td>Develop 0–0.28</td><td>The light runs up the line into the display suite: it switches on (<b>Reach</b>).</td><td>Tracks left to right along the wall, following the light, slowly rising.</td></tr>
+        <tr><td class="n">15.5–15.95</td><td>0.22–0.7</td><td>On through the story ad, then the feed ad, each switching on as the line reaches it (<b>Engage</b>). <b>"Built to"</b> appears with the feed ad.</td><td>"</td></tr>
+        <tr><td class="n">15.9–16.15</td><td>0.66–0.95</td><td>The search ad switches on (<b>Intent</b>), the arrow lights, and <b>"be found."</b> completes the statement.</td><td>Settles on the hold.</td></tr>
+        <tr><td class="n">16.2–17.0</td><td>Hold</td><td>Still: the whole campaign lit, the line continuous from the dial to the arrow.</td><td>Still.</td></tr>
+        <tr><td class="n">17.0 →</td><td>Exit to 08 (Unfold)</td><td>The light leaves the arrow, drops into the dial and runs along the leaf groove into sector 08 to the closed laptop: the campaign leads to the website. The ads stay lit for the finale.</td><td>Follows the leaf groove (designed with Scene 08).</td></tr>
+      </table>
+    </div>
+    <ul class="muted">
+      <li><b>Why it reads as digital marketing at once:</b> recognisable ad formats (banners, story, feed, search), a call to action on every one, and a visible path from reach to the moment of search, with the website as the destination.</li>
+      <li><b>Continuity:</b> the same light that left Scene 06 drives this scene, and the same light carries on into Scene 08.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">5 · Camera, light, layouts, scrolling</span>
+    <h2>Framing and behaviour</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Layout</th><th>Camera at the hold</th><th>Composition</th></tr>
+        <tr><td>Desktop</td><td>From inside the dial looking out: 8° above the rail, 10° from the left, about 1.6 m, 50 mm lens</td><td>The wall across the right of the frame (planned hero zone [32, 32, 62, 60]); the rising line reads left to right; "Built to be found." top left [8, 16, 50, 16]; service plate bottom left.</td></tr>
+        <tr><td>Tablet</td><td>Distance +12%</td><td>Statement above the wall; same objects.</td></tr>
+        <tr><td>Mobile (portrait)</td><td>16° up, 4° from the left</td><td>Framed on the Engage and Intent panels (feed ad, story ad, search ad) with the line entering from the left edge and the arrow inside the frame; the display suite sits just outside.</td></tr>
+      </table>
+    </div>
+    <ul class="muted">
+      <li><b>Light:</b> the ads are the main light sources. A soft key from camera-left grazes the black glass so the cut line and the bezels read; the line itself glows Cyan at its head and settles to Electric Blue behind it. Both fade as Scene 08 begins.</li>
+      <li><b>Forward and reverse:</b> the light's position along the line, each panel's brightness and the camera are functions of the scroll position; scrolling back pulls the light back down the line and switches the panels off in reverse.</li>
+      <li><b>Stopping:</b> the light stops where the scroll stops; nothing moves or renders during the hold. Reduced motion shows the hold still, with the usual crossfade.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">For your decision</span>
+    <h2>Before building</h2>
+    <ol class="dec">
+      <li><h3>1. The campaign</h3><p class="muted">"Be Found." with the creatives above: feed ad (hero), story ad, display suite (leaderboard, medium rectangle, skyscraper, mobile banner) and the search ad concept. <span class="rec">Approve the concept, layouts and copy, or mark changes.</span></p></li>
+      <li><h3>2. Call to action</h3><p class="muted">"Start a project" and the address wedoeffects.co.uk on the creatives. Confirm both, or give me the CTA you prefer.</p></li>
+      <li><h3>3. Demonstration label</h3><p class="muted">The engraved caption "Be Found · a demonstration campaign by We Do Effects" on the rail, plus the journey's existing line "Shown on our own brand". Approve the wording.</p></li>
+      <li><h3>4. Pacing</h3><p class="muted"><span class="rec">I recommend 0.6 / 0.9 / 0.8 screens</span> (plan 0.6 / 0.8 / 0.6) so all four panels can be read: the journey becomes 23.5 screens.</p></li>
+      <li><h3>5. Production</h3><p class="muted">On approval, the creatives are built as HTML in <code>brand/source/campaign/</code> and rendered to images by the same reproducible browser render used for the PDFs, with the original lockup placed unaltered; the textures then go through the usual asset checks.</p></li>
+    </ol>
+  </section>
+
+  <footer>Proposal only: nothing has been built. Scenes 01–06 are locked and unchanged. The creatives are original demonstration concepts for We Do Effects. Fonts on this page: Cormorant Garamond and Cormorant SC stand in for Aderet MF and SiriusW01.</footer>
+</div>
+
+<script>
+(() => {
+  const LOGO = 'img/logo-white.webp'
+  const LOGO_R = 960 / 395 // lockup width / height
+  // The growth line inside a creative: from (x0, y0) to the call to action (x1, y1), in % of the ad.
+  const line = (x0, y0, x1, y1, w = 0.55) => `<svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${x0} ${y0} C ${x0 + (x1 - x0) * .55} ${y0}, ${x0 + (x1 - x0) * .45} ${y1}, ${x1} ${y1}" fill="none" stroke="#00C8F0" stroke-width="${w}" vector-effect="non-scaling-stroke" style="stroke-width:${w * 3}px"/></svg>`
+  const A = {
+    feed: () => `<div class="ad" style="aspect-ratio:1080/1350">
+      <div class="field"></div>${line(-2, 92, 66, 84.6, .7)}
+      <img class="logo" src="${LOGO}" alt="" style="left:7cqw;top:6.5cqw;width:24cqw">
+      <span class="tag" style="right:7cqw;top:8.6cqw;font-size:2.1cqw">Digital Marketing &amp; SEO</span>
+      <div class="hd" style="left:7cqw;top:30cqw;font-size:27cqw">Be<br><em>found.</em></div>
+      <div class="sub" style="left:7.4cqw;top:84cqw;font-size:5.6cqw">Bold ideas. Thoughtful execution.</div>
+      <div class="body" style="left:7.4cqw;top:95cqw;width:72cqw;font-size:3.2cqw">Campaigns, search and content that put your brand in front of the people already looking for it.</div>
+      <span class="cta" style="left:7.4cqw;top:111cqw;font-size:3.2cqw;padding:2.2cqw 4cqw">Start a project</span>
+      <span class="url" style="right:7cqw;top:113.4cqw;font-size:2.6cqw">wedoeffects.co.uk</span></div>`,
+    story: () => `<div class="ad" style="aspect-ratio:1080/1920">
+      <div class="field low"></div>${line(-2, 96, 50, 83, .7)}
+      <img class="logo" src="${LOGO}" alt="" style="left:32cqw;top:10cqw;width:36cqw">
+      <div class="hd" style="left:9cqw;top:40cqw;font-size:17.5cqw">Great work<br>deserves<br>to be <em>found.</em></div>
+      <div class="body" style="left:9.4cqw;top:107cqw;width:80cqw;font-size:4.6cqw">Strategy, search and campaigns that put your brand in front of the right people.</div>
+      <span class="cta" style="left:50%;transform:translateX(-50%);top:142cqw;font-size:5cqw;padding:3.4cqw 7cqw">Start a project</span>
+      <span class="url" style="left:50%;transform:translateX(-50%);top:160cqw;font-size:3.8cqw">wedoeffects.co.uk</span></div>`,
+    leader: () => `<div class="ad" style="aspect-ratio:728/90">
+      <div class="field"></div>${line(-1, 100, 80, 88, .6)}
+      <img class="logo" src="${LOGO}" alt="" style="left:2cqw;top:50%;transform:translateY(-50%);width:11cqw">
+      <div class="hd" style="left:17cqw;top:50%;transform:translateY(-50%);font-size:3.8cqw;line-height:1">Be <em>found</em> by the people looking for you.</div>
+      <span class="cta" style="right:2.2cqw;top:50%;transform:translateY(-50%);font-size:1.5cqw;padding:1cqw 1.9cqw">Start a project</span></div>`,
+    mpu: () => `<div class="ad" style="aspect-ratio:300/250">
+      <div class="field"></div>${line(-2, 95, 56, 78, .7)}
+      <img class="logo" src="${LOGO}" alt="" style="left:8cqw;top:8cqw;width:28cqw">
+      <div class="hd" style="left:8cqw;top:25cqw;font-size:12.8cqw">Make your brand the one they <em>find.</em></div>
+      <span class="cta" style="left:8cqw;top:64cqw;font-size:4.3cqw;padding:2.6cqw 5cqw">Start a project</span></div>`,
+    sky: () => `<div class="ad" style="aspect-ratio:160/600">
+      <div class="field low"></div>${line(-3, 97, 70, 80, .7)}
+      <div class="hd" style="left:12cqw;top:22cqw;font-size:27cqw">Be<br>seen.<br>Be<br><em>found.</em></div>
+      <span class="cta" style="left:12cqw;top:272cqw;font-size:8cqw;padding:5cqw 8cqw">Start</span>
+      <img class="logo" src="${LOGO}" alt="" style="left:12cqw;top:330cqw;width:76cqw"></div>`,
+    mobile: () => `<div class="ad" style="aspect-ratio:320/50">
+      <div class="field"></div>${line(-1, 100, 74, 88, .6)}
+      <img class="logo" src="${LOGO}" alt="" style="left:3cqw;top:50%;transform:translateY(-50%);width:20cqw">
+      <div class="hd" style="left:28cqw;top:50%;transform:translateY(-50%);font-size:7.4cqw;line-height:1">Be <em>found.</em></div>
+      <span class="cta" style="right:3cqw;top:50%;transform:translateY(-50%);font-size:3.6cqw;padding:2cqw 3.6cqw">Start</span></div>`,
+    search: () => `<div class="search">
+      <span class="k">Search ad · concept</span>
+      <span class="u">wedoeffects.co.uk/digital-marketing</span>
+      <span class="h">Creative Marketing Agency <span>|</span> Brand, Design &amp; Digital <span>|</span> Start Your Project Today</span>
+      <span class="d">Bold ideas, thoughtful execution. Strategy, design and campaigns that get brands found.</span>
+      <span class="spec"><span>Headlines 25 / 23 / 24 of 30</span><span>Description 87 of 90</span></span></div>`,
+  }
+  // ── Gallery: each creative at its real format ──
+  const g = document.getElementById('gallery')
+  const fig = (html, cap, style = '') => `<figure style="${style}"><div>${html}</div><figcaption>${cap}</figcaption></figure>`
+  g.innerHTML =
+    fig(A.feed(), '<b>Feed ad</b> · 1080 × 1350 (4:5) · the hero') +
+    `<div class="stack">${fig(A.story(), '<b>Story ad</b> · 1080 × 1920 (9:16)')}</div>` +
+    `<div class="stack">
+      ${fig(A.leader(), '<b>Leaderboard</b> · 728 × 90')}
+      <div class="suite"><div class="row">
+        <div style="width:26%">${fig(A.sky(), '<b>Skyscraper</b> · 160 × 600')}</div>
+        <div class="stack">${fig(A.mpu(), '<b>Medium rectangle</b> · 300 × 250')}${fig(A.mobile(), '<b>Mobile banner</b> · 320 × 50')}</div>
+      </div></div>
+      ${fig(A.search(), '<b>Search ad concept</b> · copy deliverable')}
+    </div>`
+
+  // ── Campaign wall: true proportions; window 760 × 420 mm, x −380…380, y up from the dial ──
+  const W = document.getElementById('wall')
+  const X0 = -380, H = 420
+  const K = 7.6 // mm per cqw (the 760 mm window is 100 cqw wide)
+  const box = (x, y, w, h) => `left:${(x - X0) / K}cqw;top:${(H - y - h) / K}cqw;width:${w / K}cqw;height:${h / K}cqw`
+  const put = (html, x, y, w, h, cls = 'mm panel') => { const d = document.createElement('div'); d.className = cls; d.setAttribute('style', box(x, y, w, h) + ';overflow:hidden'); d.innerHTML = html; W.appendChild(d); return d }
+  // The rail: one straight bar rising 10° left to right; its lit top edge is the growth line.
+  const RY = (x) => 20 + (x + 375) * (130 / 747)
+  const P = (x, y) => `${(x - X0) / 10} ${(H - y) / 10}`
+  W.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 76 42" preserveAspectRatio="none">
+    <path d="M ${P(-375, 0)} L ${P(-375, RY(-375))} L ${P(372, RY(372))} L ${P(372, 0)} Z" fill="#0B0E15"/>
+    <path d="M ${P(-380, 6)} Q ${P(-380, RY(-375))} ${P(-375, RY(-375))} L ${P(366, RY(366))}" fill="none" stroke="#00C8F0" stroke-width=".22"/>
+    <path d="M ${P(358, RY(358) + 8)} L ${P(372, RY(372))} L ${P(360, RY(360) - 9)}" fill="none" stroke="#00C8F0" stroke-width=".22"/>
+  </svg>`)
+  // Display suite board 200 × 200 (the four display ads at one scale)
+  const suite = `<div style="position:absolute;inset:0;background:#0B0E15;container-type:inline-size">
+    <div style="position:absolute;left:4.5cqw;top:4.5cqw;width:91cqw">${A.leader()}</div>
+    <div style="position:absolute;left:4.5cqw;top:20cqw;width:20cqw">${A.sky()}</div>
+    <div style="position:absolute;left:28.5cqw;top:20cqw;width:37.5cqw">${A.mpu()}</div>
+    <div style="position:absolute;left:28.5cqw;top:55cqw;width:40cqw">${A.mobile()}</div>
+    <div style="position:absolute;left:70cqw;top:20cqw;width:25.5cqw;font:600 2.6cqw/1.4 Manrope,sans-serif;color:#8F96A6;letter-spacing:.08em">DISPLAY SUITE<br><span style="font-weight:400">728 × 90<br>300 × 250<br>160 × 600<br>320 × 50</span></div></div>`
+  // Panels stand on short posts so their bottoms are level; the rail rises beneath them.
+  const panels = [[suite, -360, 200, 200], [A.story(), -128, 112, 200], [A.feed(), 4, 176, 220],
+    [`<div style="container-type:inline-size;height:100%">${A.search().replace('class="search"', 'class="search" style="height:100%;border-radius:0"')}</div>`, 196, 170, 128]]
+  panels.forEach(([html, x, w, h]) => {
+    const y = RY(x + w / 2) + 12
+    put('', x + w / 2 - 4, RY(x + w / 2), 8, 12, 'mm rail')
+    put(html, x, y, w, h)
+  })
+  const cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = 'BE FOUND · A DEMONSTRATION CAMPAIGN BY WE DO EFFECTS'; cap.style.left = `${(-360 - X0) / K}cqw`; cap.style.top = `${(H - 15) / K}cqw`; W.appendChild(cap)
+  ;[['REACH', -360, 270], ['ENGAGE', -128, 330], ['INTENT', 196, 290]].forEach(([t, x, y]) => { const s = document.createElement('span'); s.className = 'stage'; s.textContent = t; s.style.left = `${(x - X0) / K}cqw`; s.style.top = `${(H - y) / K}cqw`; W.appendChild(s) })
+})()
+</script>
