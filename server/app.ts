@@ -31,6 +31,17 @@ import { cancelCheckout, projectCheckout, quoteCheckout, stripeWebhook } from '.
 import { quoteFromLink, saveDraftQuote, sendQuote, voidQuote } from './quotes.ts'
 import { consultationTypes, getAvailability, getSettings, meetingTypes, priceBook, saveAvailability, saveSettings, type Availability, type Settings } from './settings.ts'
 import { stripeMode, stripeReady } from './stripe.ts'
+import {
+  addServiceImage, archiveService, createCategory, createService, deleteCategory,
+  getAdminDashboard, getCustomerDetails, getServiceByIdOrSlug, getStoreSettings,
+  listCategories, listCmsContent, listCustomers, listPayments, listServices,
+  removeServiceImage, updateCategory, updateService, updateStoreSettings,
+  upsertCmsContent, upsertServicePrice,
+} from './cms.ts'
+import {
+  addCartItem, clearCart, createOrderFromCart, getCart, getOrderByRef,
+  listAllOrders, listCustomerOrders, removeCartItem, updateOrderStatus,
+} from './ecommerce.ts'
 
 type Handler = (ctx: { req: Request; url: URL; params: string[] }) => Promise<Response>
 const routes: [string, RegExp, Handler][] = []
@@ -215,6 +226,170 @@ route('POST', new RegExp(`^/api/admin/bookings/${REF}$`), async ({ req, params }
   if (!['confirmed', 'declined', 'cancelled', 'completed'].includes(status)) throw new HttpError(422, 'invalid', 'Choose confirm, decline, cancel or completed.')
   await setBookingStatus(params[0], status, str(body.note, 300) || `Set by the studio (${admin.email}).`)
   return json(await ownProject(admin, params[0], true))
+})
+
+// ── E-commerce & Catalog (public + customer) ───────────────────────────────────────────────────────────
+route('GET', /^\/api\/services$/, async ({ url }) => {
+  return json({
+    services: await listServices({
+      category: url.searchParams.get('category') ?? undefined,
+      type: url.searchParams.get('type') ?? undefined,
+      search: url.searchParams.get('search') ?? undefined,
+    }),
+  })
+})
+route('GET', /^\/api\/services\/([a-z0-9-]+)$/, async ({ params }) => {
+  return json({ service: await getServiceByIdOrSlug(params[0]) })
+})
+route('GET', /^\/api\/categories$/, async () => {
+  return json({ categories: await listCategories(false) })
+})
+route('GET', /^\/api\/content$/, async () => {
+  return json({ content: await listCmsContent(false) })
+})
+route('GET', /^\/api\/store-settings$/, async () => {
+  return json({ settings: await getStoreSettings() })
+})
+
+route('GET', /^\/api\/cart$/, async ({ req }) => {
+  const u = await requireUser(req)
+  return json(await getCart(u))
+})
+route('POST', /^\/api\/cart\/items$/, async ({ req }) => {
+  const u = await requireUser(req)
+  return json(await addCartItem(u, await readJson(req)), 201)
+})
+route('DELETE', /^\/api\/cart\/items\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  const u = await requireUser(req)
+  return json(await removeCartItem(u, params[0]))
+})
+route('DELETE', /^\/api\/cart$/, async ({ req }) => {
+  const u = await requireUser(req)
+  return json(await clearCart(u))
+})
+
+route('GET', /^\/api\/orders$/, async ({ req }) => {
+  const u = await requireUser(req)
+  return json({ orders: await listCustomerOrders(u) })
+})
+route('POST', /^\/api\/orders$/, async ({ req }) => {
+  const u = await requireUser(req)
+  const body = await readJson(req)
+  return json(await createOrderFromCart(u, str(body.notes, 1000)), 201)
+})
+route('GET', /^\/api\/orders\/(ORD-[A-Z0-9]{6})$/, async ({ req, params }) => {
+  const u = await requireUser(req)
+  return json(await getOrderByRef(u, params[0], false))
+})
+
+// ── Admin CMS ──────────────────────────────────────────────────────────────────────────────────────────
+route('GET', /^\/api\/admin\/dashboard$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json(await getAdminDashboard())
+})
+
+route('GET', /^\/api\/admin\/categories$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ categories: await listCategories(true) })
+})
+route('POST', /^\/api\/admin\/categories$/, async ({ req }) => {
+  const admin = await requireAdmin(req)
+  return json({ category: await createCategory(admin, await readJson(req), req) }, 201)
+})
+route('PUT', /^\/api\/admin\/categories\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json({ category: await updateCategory(admin, params[0], await readJson(req), req) })
+})
+route('DELETE', /^\/api\/admin\/categories\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json(await deleteCategory(admin, params[0], req))
+})
+
+route('GET', /^\/api\/admin\/services$/, async ({ req, url }) => {
+  await requireAdmin(req)
+  return json({
+    services: await listServices({
+      includeAll: true,
+      category: url.searchParams.get('category') ?? undefined,
+      type: url.searchParams.get('type') ?? undefined,
+      search: url.searchParams.get('search') ?? undefined,
+    }),
+  })
+})
+route('POST', /^\/api\/admin\/services$/, async ({ req }) => {
+  const admin = await requireAdmin(req)
+  return json({ service: await createService(admin, await readJson(req), req) }, 201)
+})
+route('GET', /^\/api\/admin\/services\/([0-9a-z-]+)$/i, async ({ req, params }) => {
+  await requireAdmin(req)
+  return json({ service: await getServiceByIdOrSlug(params[0], true) })
+})
+route('PUT', /^\/api\/admin\/services\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json({ service: await updateService(admin, params[0], await readJson(req), req) })
+})
+route('DELETE', /^\/api\/admin\/services\/([0-9a-f-]+)$/i, async ({ req, url, params }) => {
+  const admin = await requireAdmin(req)
+  const hard = url.searchParams.get('hard') === 'true'
+  return json(await archiveService(admin, params[0], hard, req))
+})
+route('POST', /^\/api\/admin\/services\/([0-9a-f-]+)\/images$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json({ image: await addServiceImage(admin, params[0], await readJson(req), req) }, 201)
+})
+route('DELETE', /^\/api\/admin\/images\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json(await removeServiceImage(admin, params[0], req))
+})
+route('PUT', /^\/api\/admin\/services\/([0-9a-f-]+)\/price$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json({ price: await upsertServicePrice(admin, params[0], await readJson(req), req) })
+})
+
+route('GET', /^\/api\/admin\/orders$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ orders: await listAllOrders() })
+})
+route('GET', /^\/api\/admin\/orders\/(ORD-[A-Z0-9]{6})$/, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json(await getOrderByRef(admin, params[0], true))
+})
+route('POST', /^\/api\/admin\/orders\/(ORD-[A-Z0-9]{6})\/status$/, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  const body = await readJson(req)
+  return json({ order: await updateOrderStatus(admin, params[0], str(body.status, 30), req) })
+})
+
+route('GET', /^\/api\/admin\/customers$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ customers: await listCustomers() })
+})
+route('GET', /^\/api\/admin\/customers\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  await requireAdmin(req)
+  return json(await getCustomerDetails(params[0]))
+})
+
+route('GET', /^\/api\/admin\/payments$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ payments: await listPayments() })
+})
+
+route('GET', /^\/api\/admin\/content$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ content: await listCmsContent(true) })
+})
+route('PUT', /^\/api\/admin\/content\/([a-z0-9._-]+)$/, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json({ content: await upsertCmsContent(admin, params[0], await readJson(req), req) })
+})
+
+route('GET', /^\/api\/admin\/store-settings$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ settings: await getStoreSettings() })
+})
+route('PUT', /^\/api\/admin\/store-settings$/, async ({ req }) => {
+  const admin = await requireAdmin(req)
+  return json({ settings: await updateStoreSettings(admin, await readJson(req), req) })
 })
 
 // Admin input cleaning: only known fields, integers for money (minor units), sane ranges.
