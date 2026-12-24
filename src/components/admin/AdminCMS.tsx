@@ -1,0 +1,826 @@
+/**
+ * Isolated WDE Admin CMS UI connected directly to /api/admin/* endpoints.
+ * Uses existing HttpOnly session cookies and the required X-WDE: 1 header via src/lib/api.ts.
+ * Zero mock data, zero automatic price approval, zero modifications to public pages.
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { AuthPanel } from '../account/AuthPanel'
+import { api, ApiFailure } from '../../lib/api'
+import { useSite } from '../../project/SiteContext'
+import './admin-cms.css'
+
+type Section =
+  | 'dashboard'
+  | 'services'
+  | 'categories'
+  | 'pricing'
+  | 'orders'
+  | 'customers'
+  | 'payments'
+  | 'content'
+  | 'settings'
+
+type DashboardData = {
+  services: { total: number; published: number; draft: number; archived: number }
+  customers: number
+  orders: { total: number; paid: number; pending: number; revenueMinor: number }
+  payments: { status: string; count: number; totalMinor: number }[]
+  recentOrders: { id: string; ref: string; status: string; payment_status: string; currency: string; total_minor: number; created_at: string; customer_email: string; customer_name: string }[]
+}
+
+type CategoryRow = { id: string; slug: string; name: string; description: string; parent_service_slug: string | null; sort_order: number; is_active: boolean }
+type PriceRow = { id: string; field_id: string; currency: string; amount_minor: number | null; sale_amount_minor: number | null; discount_label: string | null; approved: boolean }
+type ImageRow = { id: string; url: string; alt_text: string; is_primary: boolean }
+type ServiceRow = {
+  id: string; slug: string; code: string | null; name: string; description: string; strapline: string | null
+  category_id: string | null; category_name: string | null; service_type: string; status: string
+  is_visible: boolean; is_available: boolean; sort_order: number
+  seo_title: string | null; seo_description: string | null; seo_slug: string | null
+  images: ImageRow[]; prices: PriceRow[]
+}
+type OrderRow = { id: string; ref: string; status: string; payment_status: string; currency: string; total_minor: number; created_at: string; customer_email: string; customer_name: string; items: { id: string; service_name: string; quantity: number; months: number; line_amount_minor: number }[] }
+type CustomerRow = { id: string; email: string; name: string; phone: string; company: string; role: string; order_count: number; total_spent_minor: string; created_at: string }
+type PaymentRow = { id: string; project_id: string | null; purpose: string; amount_minor: number; currency: string; status: string; provider: string; stripe_checkout_session_id: string | null; stripe_payment_intent_id: string | null; created_at: string }
+type ContentRow = { id: string; key: string; section: string; title: string; body: string; status: 'draft' | 'published'; updated_at: string }
+type StoreSettings = { store_name: string; currency: string; tax_enabled: boolean; tax_label: string; tax_percent: string | number | null; tax_inclusive: boolean; support_email: string; support_phone: string; checkout_enabled: boolean }
+
+const NAV: { id: Section; label: string }[] = [
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'services', label: 'Services' },
+  { id: 'categories', label: 'Categories' },
+  { id: 'pricing', label: 'Pricing Management' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'customers', label: 'Customers' },
+  { id: 'payments', label: 'Payments' },
+  { id: 'content', label: 'Website Content / SEO' },
+  { id: 'settings', label: 'Store Settings' },
+]
+
+const gbp = (minor: number | null | undefined, currency = 'GBP') =>
+  minor === null || minor === undefined ? 'Unset' : `${currency} ${(Number(minor) / 100).toFixed(2)}`
+
+const toMajor = (minor: number | null | undefined) => (minor === null || minor === undefined ? '' : String(Number(minor) / 100))
+const toMinor = (major: string) => (major.trim() === '' || Number.isNaN(Number(major)) ? null : Math.round(Number(major) * 100))
+
+export function AdminCMS() {
+  const site = useSite()
+  const [section, setSection] = useState<Section>('dashboard')
+  const [navOpen, setNavOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null)
+  const [services, setServices] = useState<ServiceRow[]>([])
+  const [categories, setCategories] = useState<CategoryRow[]>([])
+  const [orders, setOrders] = useState<OrderRow[]>([])
+  const [customers, setCustomers] = useState<CustomerRow[]>([])
+  const [payments, setPayments] = useState<PaymentRow[]>([])
+  const [content, setContent] = useState<ContentRow[]>([])
+  const [settings, setSettings] = useState<StoreSettings | null>(null)
+
+  // Filters & editors
+  const [svcSearch, setSvcSearch] = useState('')
+  const [svcCatFilter, setSvcCatFilter] = useState('')
+  const [svcStatusFilter, setSvcStatusFilter] = useState('')
+  const [custSearch, setCustSearch] = useState('')
+  const [editingSvc, setEditingSvc] = useState<Partial<ServiceRow> | null>(null)
+  const [editingCat, setEditingCat] = useState<Partial<CategoryRow> | null>(null)
+  const [editingContent, setEditingContent] = useState<Partial<ContentRow> | null>(null)
+  const [priceDraft, setPriceDraft] = useState<Record<string, { amount: string; sale: string; approved: boolean }>>({})
+  const [newImgUrl, setNewImgUrl] = useState('')
+  const [newImgAlt, setNewImgAlt] = useState('')
+
+  const flash = (kind: 'ok' | 'err', text: string) => {
+    setNotice({ kind, text })
+    if (kind === 'ok') setTimeout(() => setNotice(null), 4000)
+  }
+
+  const loadSection = useCallback(async (target: Section) => {
+    if (!site.user?.admin) return
+    setLoading(true)
+    setNotice(null)
+    try {
+      if (target === 'dashboard') {
+        const d = await api<DashboardData>('/api/admin/dashboard')
+        setDashboard(d)
+      } else if (target === 'services' || target === 'pricing') {
+        const [s, c] = await Promise.all([
+          api<{ services: ServiceRow[] }>('/api/admin/services'),
+          api<{ categories: CategoryRow[] }>('/api/admin/categories'),
+        ])
+        setServices(s.services)
+        setCategories(c.categories)
+      } else if (target === 'categories') {
+        const c = await api<{ categories: CategoryRow[] }>('/api/admin/categories')
+        setCategories(c.categories)
+      } else if (target === 'orders') {
+        const o = await api<{ orders: OrderRow[] }>('/api/admin/orders')
+        setOrders(o.orders)
+      } else if (target === 'customers') {
+        const c = await api<{ customers: CustomerRow[] }>('/api/admin/customers')
+        setCustomers(c.customers)
+      } else if (target === 'payments') {
+        const p = await api<{ payments: PaymentRow[] }>('/api/admin/payments')
+        setPayments(p.payments)
+      } else if (target === 'content') {
+        const c = await api<{ content: ContentRow[] }>('/api/admin/content')
+        setContent(c.content)
+      } else if (target === 'settings') {
+        const s = await api<{ settings: StoreSettings }>('/api/admin/store-settings')
+        setSettings(s.settings)
+      }
+    } catch (e) {
+      flash('err', (e as ApiFailure).message || 'Failed to load data.')
+    } finally {
+      setLoading(false)
+    }
+  }, [site.user?.admin])
+
+  useEffect(() => {
+    if (site.user?.admin) void loadSection(section)
+  }, [section, site.user?.admin, loadSection])
+
+  const filteredServices = useMemo(() => {
+    const q = svcSearch.trim().toLowerCase()
+    return services.filter((s) => {
+      if (svcCatFilter && s.category_id !== svcCatFilter) return false
+      if (svcStatusFilter && s.status !== svcStatusFilter) return false
+      if (q && !s.name.toLowerCase().includes(q) && !s.slug.toLowerCase().includes(q)) return false
+      return true
+    })
+  }, [services, svcSearch, svcCatFilter, svcStatusFilter])
+
+  const filteredCustomers = useMemo(() => {
+    const q = custSearch.trim().toLowerCase()
+    return q ? customers.filter((c) => c.email.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)) : customers
+  }, [customers, custSearch])
+
+  const handleLogout = async () => {
+    try {
+      await api('/api/auth/logout', { method: 'POST' })
+      await site.refresh()
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  // ── Auth gates ──────────────────────────────────────────────────────────────────────────────────────
+  if (!site.user) {
+    return (
+      <div className="wde-cms-auth-wrap">
+        <div className="wde-cms-auth-card">
+          <h1 style={{ margin: '0 0 6px', fontSize: 22, color: '#07152e' }}>WDE Admin CMS</h1>
+          <p style={{ margin: '0 0 20px', fontSize: 13.5, color: '#475569' }}>
+            Sign in with your studio admin account to manage services, pricing, orders, and content.
+          </p>
+          <AuthPanel intro="Sign in with your studio admin account." />
+        </div>
+      </div>
+    )
+  }
+
+  if (!site.user.admin) {
+    return (
+      <div className="wde-cms-auth-wrap">
+        <div className="wde-cms-auth-card">
+          <h1 style={{ margin: '0 0 8px', fontSize: 22, color: '#991b1b' }}>Access Denied (403)</h1>
+          <p style={{ margin: '0 0 18px', fontSize: 14, color: '#475569' }}>
+            Signed in as <strong>{site.user.email}</strong>. This area requires an authorized administrator role.
+          </p>
+          <div className="wde-cms-actions">
+            <Link className="wde-cms-btn is-ghost" to="/">Return to site</Link>
+            <button className="wde-cms-btn is-danger" onClick={handleLogout}>Sign out</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ── Mutations ───────────────────────────────────────────────────────────────────────────────────────
+  const saveService = async () => {
+    if (!editingSvc) return
+    try {
+      const payload = {
+        slug: editingSvc.slug,
+        name: editingSvc.name,
+        description: editingSvc.description ?? '',
+        categoryId: editingSvc.category_id || null,
+        serviceType: editingSvc.service_type || 'offering',
+        status: editingSvc.status || 'draft',
+        isVisible: editingSvc.is_visible ?? true,
+        isAvailable: editingSvc.is_available ?? true,
+        seoTitle: editingSvc.seo_title || null,
+        seoDescription: editingSvc.seo_description || null,
+        seoSlug: editingSvc.seo_slug || null,
+      }
+      if (editingSvc.id) {
+        await api(`/api/admin/services/${editingSvc.id}`, { method: 'PUT', body: payload })
+        flash('ok', 'Service updated.')
+      } else {
+        await api('/api/admin/services', { method: 'POST', body: payload })
+        flash('ok', 'Service created.')
+      }
+      setEditingSvc(null)
+      await loadSection('services')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const archiveService = async (svc: ServiceRow) => {
+    if (!window.confirm(`Archive "${svc.name}"? It will be hidden from customers.`)) return
+    try {
+      await api(`/api/admin/services/${svc.id}`, { method: 'DELETE' })
+      flash('ok', 'Service archived.')
+      await loadSection('services')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const addImage = async (serviceId: string) => {
+    if (!newImgUrl.trim()) return
+    try {
+      await api(`/api/admin/services/${serviceId}/images`, { method: 'POST', body: { url: newImgUrl.trim(), altText: newImgAlt.trim() } })
+      setNewImgUrl('')
+      setNewImgAlt('')
+      flash('ok', 'Image added.')
+      await loadSection('services')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const saveCategory = async () => {
+    if (!editingCat) return
+    try {
+      const payload = {
+        slug: editingCat.slug,
+        name: editingCat.name,
+        description: editingCat.description ?? '',
+        sortOrder: Number(editingCat.sort_order ?? 0),
+        isActive: editingCat.is_active ?? true,
+      }
+      if (editingCat.id) {
+        await api(`/api/admin/categories/${editingCat.id}`, { method: 'PUT', body: payload })
+        flash('ok', 'Category updated.')
+      } else {
+        await api('/api/admin/categories', { method: 'POST', body: payload })
+        flash('ok', 'Category created.')
+      }
+      setEditingCat(null)
+      await loadSection('categories')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const deleteCategory = async (cat: CategoryRow) => {
+    if (!window.confirm(`Delete category "${cat.name}"?`)) return
+    try {
+      await api(`/api/admin/categories/${cat.id}`, { method: 'DELETE' })
+      flash('ok', 'Category deleted.')
+      await loadSection('categories')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const savePrice = async (svc: ServiceRow, price: PriceRow) => {
+    const key = price.id
+    const draft = priceDraft[key] ?? { amount: toMajor(price.amount_minor), sale: toMajor(price.sale_amount_minor), approved: price.approved }
+    const amountMinor = toMinor(draft.amount)
+    const saleAmountMinor = toMinor(draft.sale)
+    if (draft.approved && amountMinor === null) {
+      flash('err', 'Cannot approve a price without entering an amount.')
+      return
+    }
+    try {
+      await api(`/api/admin/services/${svc.id}/price`, {
+        method: 'PUT',
+        body: {
+          fieldId: price.field_id,
+          currency: price.currency || 'GBP',
+          amountMinor,
+          saleAmountMinor,
+          approved: Boolean(draft.approved && amountMinor !== null),
+        },
+      })
+      flash('ok', `Saved price for ${svc.name} (${draft.approved && amountMinor !== null ? 'approved' : 'unapproved'}).`)
+      await loadSection('pricing')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const updateOrderStatus = async (ref: string, status: string) => {
+    try {
+      await api(`/api/admin/orders/${ref}/status`, { method: 'POST', body: { status } })
+      flash('ok', `Order ${ref} updated to ${status}.`)
+      await loadSection('orders')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const saveContent = async () => {
+    if (!editingContent?.key) return
+    try {
+      await api(`/api/admin/content/${encodeURIComponent(editingContent.key)}`, {
+        method: 'PUT',
+        body: {
+          section: editingContent.section || 'general',
+          title: editingContent.title || '',
+          body: editingContent.body || '',
+          status: editingContent.status || 'draft',
+        },
+      })
+      flash('ok', 'Content saved.')
+      setEditingContent(null)
+      await loadSection('content')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const saveSettings = async () => {
+    if (!settings) return
+    try {
+      const r = await api<{ settings: StoreSettings }>('/api/admin/store-settings', {
+        method: 'PUT',
+        body: {
+          storeName: settings.store_name,
+          currency: settings.currency,
+          taxEnabled: settings.tax_enabled,
+          taxLabel: settings.tax_label,
+          taxPercent: settings.tax_percent === '' ? null : Number(settings.tax_percent),
+          taxInclusive: settings.tax_inclusive,
+          supportEmail: settings.support_email,
+          supportPhone: settings.support_phone,
+          checkoutEnabled: settings.checkout_enabled,
+        },
+      })
+      setSettings(r.settings)
+      flash('ok', 'Store settings saved.')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  // ── Layout ──────────────────────────────────────────────────────────────────────────────────────────
+  const activeLabel = NAV.find((n) => n.id === section)?.label ?? 'Admin CMS'
+
+  return (
+    <div className="wde-cms">
+      <aside className={`wde-cms-sidebar${navOpen ? ' is-open' : ''}`}>
+        <div className="wde-cms-brand">
+          <div className="wde-cms-brand-title">Studio We Do Effects</div>
+          <div className="wde-cms-brand-sub">Admin CMS</div>
+        </div>
+        <nav className="wde-cms-nav" aria-label="Admin navigation">
+          {NAV.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={section === item.id ? 'is-active' : ''}
+              onClick={() => { setSection(item.id); setNavOpen(false) }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <div className="wde-cms-logout">
+          <button type="button" onClick={handleLogout}>Logout</button>
+        </div>
+      </aside>
+
+      <div className="wde-cms-main">
+        <header className="wde-cms-topbar">
+          <div className="wde-cms-topbar-left">
+            <button type="button" className="wde-cms-menu-btn" onClick={() => setNavOpen((v) => !v)}>Menu</button>
+            <h1>{activeLabel}</h1>
+          </div>
+          <div className="wde-cms-user">
+            <span>{site.user.email}</span>
+            <Link to="/">View site</Link>
+          </div>
+        </header>
+
+        <main className="wde-cms-content">
+          {notice && (
+            <div className={`wde-cms-banner ${notice.kind === 'ok' ? 'is-ok' : 'is-err'}`} role="status">
+              {notice.text}
+            </div>
+          )}
+
+          {loading && <div className="wde-cms-card"><div className="wde-cms-empty">Loading…</div></div>}
+
+          {/* 1. Dashboard */}
+          {!loading && section === 'dashboard' && dashboard && (
+            <>
+              <div className="wde-cms-stats">
+                <div className="wde-cms-stat">
+                  <div className="wde-cms-stat-label">Total Services</div>
+                  <div className="wde-cms-stat-val">{dashboard.services.total}</div>
+                  <div className="wde-cms-stat-sub">{dashboard.services.published} published · {dashboard.services.draft} draft</div>
+                </div>
+                <div className="wde-cms-stat">
+                  <div className="wde-cms-stat-label">Customers</div>
+                  <div className="wde-cms-stat-val">{dashboard.customers}</div>
+                </div>
+                <div className="wde-cms-stat">
+                  <div className="wde-cms-stat-label">Orders</div>
+                  <div className="wde-cms-stat-val">{dashboard.orders.total}</div>
+                  <div className="wde-cms-stat-sub">{dashboard.orders.paid} paid · {dashboard.orders.pending} pending</div>
+                </div>
+                <div className="wde-cms-stat">
+                  <div className="wde-cms-stat-label">Paid Revenue</div>
+                  <div className="wde-cms-stat-val">{gbp(dashboard.orders.revenueMinor)}</div>
+                </div>
+              </div>
+              <div className="wde-cms-card">
+                <h2>Recent Orders</h2>
+                {dashboard.recentOrders.length === 0 ? (
+                  <div className="wde-cms-empty">No orders yet.</div>
+                ) : (
+                  <div className="wde-cms-table-wrap">
+                    <table className="wde-cms-table">
+                      <thead><tr><th>Ref</th><th>Customer</th><th>Status</th><th>Payment</th><th>Total</th></tr></thead>
+                      <tbody>
+                        {dashboard.recentOrders.map((o) => (
+                          <tr key={o.id}>
+                            <td><strong>{o.ref}</strong></td>
+                            <td>{o.customer_name || o.customer_email}</td>
+                            <td><span className="wde-cms-badge is-muted">{o.status}</span></td>
+                            <td><span className="wde-cms-badge is-warn">{o.payment_status}</span></td>
+                            <td>{gbp(o.total_minor, o.currency)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* 2. Services */}
+          {!loading && section === 'services' && (
+            <>
+              <div className="wde-cms-toolbar">
+                <div className="wde-cms-filters">
+                  <input className="wde-cms-input" placeholder="Search services…" value={svcSearch} onChange={(e) => setSvcSearch(e.target.value)} />
+                  <select className="wde-cms-select" value={svcCatFilter} onChange={(e) => setSvcCatFilter(e.target.value)}>
+                    <option value="">All categories</option>
+                    {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                  <select className="wde-cms-select" value={svcStatusFilter} onChange={(e) => setSvcStatusFilter(e.target.value)}>
+                    <option value="">All statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+                <button className="wde-cms-btn" onClick={() => setEditingSvc({ name: '', slug: '', service_type: 'offering', status: 'draft', is_visible: true, is_available: true })}>
+                  + New Service
+                </button>
+              </div>
+
+              {editingSvc && (
+                <div className="wde-cms-card">
+                  <h2>{editingSvc.id ? `Edit: ${editingSvc.name}` : 'Create Service'}</h2>
+                  <div className="wde-cms-form-grid">
+                    <div className="wde-cms-field"><label>Name</label><input className="wde-cms-input" value={editingSvc.name ?? ''} onChange={(e) => setEditingSvc({ ...editingSvc, name: e.target.value })} /></div>
+                    <div className="wde-cms-field"><label>Slug</label><input className="wde-cms-input" value={editingSvc.slug ?? ''} onChange={(e) => setEditingSvc({ ...editingSvc, slug: e.target.value })} /></div>
+                    <div className="wde-cms-field">
+                      <label>Category</label>
+                      <select className="wde-cms-select" value={editingSvc.category_id ?? ''} onChange={(e) => setEditingSvc({ ...editingSvc, category_id: e.target.value || null })}>
+                        <option value="">None</option>
+                        {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="wde-cms-field">
+                      <label>Status</label>
+                      <select className="wde-cms-select" value={editingSvc.status ?? 'draft'} onChange={(e) => setEditingSvc({ ...editingSvc, status: e.target.value })}>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                        <option value="archived">Archived</option>
+                      </select>
+                    </div>
+                    <div className="wde-cms-field"><label>SEO Title</label><input className="wde-cms-input" value={editingSvc.seo_title ?? ''} onChange={(e) => setEditingSvc({ ...editingSvc, seo_title: e.target.value })} /></div>
+                    <div className="wde-cms-field"><label>SEO Description</label><input className="wde-cms-input" value={editingSvc.seo_description ?? ''} onChange={(e) => setEditingSvc({ ...editingSvc, seo_description: e.target.value })} /></div>
+                  </div>
+                  <div className="wde-cms-field" style={{ marginBottom: 12 }}>
+                    <label>Description</label>
+                    <textarea className="wde-cms-textarea" value={editingSvc.description ?? ''} onChange={(e) => setEditingSvc({ ...editingSvc, description: e.target.value })} />
+                  </div>
+                  {editingSvc.id && (
+                    <div style={{ marginBottom: 14, paddingTop: 10, borderTop: '1px solid #e2e8f0' }}>
+                      <strong style={{ fontSize: 12.5 }}>Add Image URL</strong>
+                      <div className="wde-cms-actions" style={{ marginTop: 6 }}>
+                        <input className="wde-cms-input" placeholder="https://..." value={newImgUrl} onChange={(e) => setNewImgUrl(e.target.value)} />
+                        <input className="wde-cms-input" placeholder="Alt text" value={newImgAlt} onChange={(e) => setNewImgAlt(e.target.value)} />
+                        <button className="wde-cms-btn is-ghost is-sm" onClick={() => addImage(editingSvc.id!)}>Add</button>
+                      </div>
+                    </div>
+                  )}
+                  <div className="wde-cms-actions">
+                    <button className="wde-cms-btn" onClick={saveService}>Save Service</button>
+                    <button className="wde-cms-btn is-ghost" onClick={() => setEditingSvc(null)}>Cancel</button>
+                  </div>
+                </div>
+              )}
+
+              <div className="wde-cms-card">
+                <div className="wde-cms-table-wrap">
+                  <table className="wde-cms-table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Category</th><th>Status</th><th>Price</th><th>Actions</th></tr></thead>
+                    <tbody>
+                      {filteredServices.map((s) => {
+                        const pr = s.prices?.[0]
+                        return (
+                          <tr key={s.id}>
+                            <td><strong>{s.name}</strong><div style={{ fontSize: 11.5, color: '#64748b' }}>{s.slug}</div></td>
+                            <td>{s.service_type}</td>
+                            <td>{s.category_name ?? '—'}</td>
+                            <td><span className={`wde-cms-badge ${s.status === 'published' ? 'is-ok' : s.status === 'archived' ? 'is-err' : 'is-warn'}`}>{s.status}</span></td>
+                            <td>{pr?.approved ? gbp(pr.amount_minor, pr.currency) : <span className="wde-cms-badge is-muted">Unpriced</span>}</td>
+                            <td className="wde-cms-actions">
+                              <button className="wde-cms-btn is-ghost is-sm" onClick={() => setEditingSvc(s)}>Edit</button>
+                              <button className="wde-cms-btn is-danger is-sm" onClick={() => archiveService(s)}>Archive</button>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* 3. Categories */}
+          {!loading && section === 'categories' && (
+            <>
+              <div className="wde-cms-toolbar">
+                <div />
+                <button className="wde-cms-btn" onClick={() => setEditingCat({ name: '', slug: '', description: '', sort_order: 0, is_active: true })}>+ New Category</button>
+              </div>
+              {editingCat && (
+                <div className="wde-cms-card">
+                  <h2>{editingCat.id ? `Edit: ${editingCat.name}` : 'Create Category'}</h2>
+                  <div className="wde-cms-form-grid">
+                    <div className="wde-cms-field"><label>Name</label><input className="wde-cms-input" value={editingCat.name ?? ''} onChange={(e) => setEditingCat({ ...editingCat, name: e.target.value })} /></div>
+                    <div className="wde-cms-field"><label>Slug</label><input className="wde-cms-input" value={editingCat.slug ?? ''} onChange={(e) => setEditingCat({ ...editingCat, slug: e.target.value })} /></div>
+                    <div className="wde-cms-field"><label>Sort Order</label><input type="number" className="wde-cms-input" value={editingCat.sort_order ?? 0} onChange={(e) => setEditingCat({ ...editingCat, sort_order: Number(e.target.value) })} /></div>
+                  </div>
+                  <div className="wde-cms-field" style={{ marginBottom: 12 }}><label>Description</label><textarea className="wde-cms-textarea" value={editingCat.description ?? ''} onChange={(e) => setEditingCat({ ...editingCat, description: e.target.value })} /></div>
+                  <div className="wde-cms-actions">
+                    <button className="wde-cms-btn" onClick={saveCategory}>Save Category</button>
+                    <button className="wde-cms-btn is-ghost" onClick={() => setEditingCat(null)}>Cancel</button>
+                  </div>
+                </div>
+              )}
+              <div className="wde-cms-card">
+                <div className="wde-cms-table-wrap">
+                  <table className="wde-cms-table">
+                    <thead><tr><th>Name</th><th>Slug</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                      {categories.map((c) => (
+                        <tr key={c.id}>
+                          <td><strong>{c.name}</strong></td>
+                          <td>{c.slug}</td>
+                          <td><span className={`wde-cms-badge ${c.is_active ? 'is-ok' : 'is-muted'}`}>{c.is_active ? 'Active' : 'Inactive'}</span></td>
+                          <td className="wde-cms-actions">
+                            <button className="wde-cms-btn is-ghost is-sm" onClick={() => setEditingCat(c)}>Edit</button>
+                            <button className="wde-cms-btn is-danger is-sm" onClick={() => deleteCategory(c)}>Delete</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* 4. Pricing Management */}
+          {!loading && section === 'pricing' && (
+            <div className="wde-cms-card">
+              <h2>Pricing Management (GBP)</h2>
+              <p style={{ margin: '0 0 14px', fontSize: 13, color: '#475569' }}>
+                Prices remain unapproved and checkout is blocked until an administrator enters an amount and explicitly checks <strong>Approved</strong>.
+              </p>
+              <div className="wde-cms-table-wrap">
+                <table className="wde-cms-table">
+                  <thead><tr><th>Service</th><th>Field ID</th><th>Regular (£)</th><th>Sale (£)</th><th>Approved</th><th>Status</th><th>Save</th></tr></thead>
+                  <tbody>
+                    {services.flatMap((s) =>
+                      (s.prices ?? []).map((p) => {
+                        const d = priceDraft[p.id] ?? { amount: toMajor(p.amount_minor), sale: toMajor(p.sale_amount_minor), approved: p.approved }
+                        return (
+                          <tr key={p.id}>
+                            <td><strong>{s.name}</strong></td>
+                            <td style={{ fontSize: 12, color: '#64748b' }}>{p.field_id}</td>
+                            <td>
+                              <input className="wde-cms-input" style={{ width: 96 }} placeholder="Unset" value={d.amount}
+                                onChange={(e) => setPriceDraft({ ...priceDraft, [p.id]: { ...d, amount: e.target.value } })} />
+                            </td>
+                            <td>
+                              <input className="wde-cms-input" style={{ width: 96 }} placeholder="—" value={d.sale}
+                                onChange={(e) => setPriceDraft({ ...priceDraft, [p.id]: { ...d, sale: e.target.value } })} />
+                            </td>
+                            <td>
+                              <input type="checkbox" checked={d.approved}
+                                onChange={(e) => setPriceDraft({ ...priceDraft, [p.id]: { ...d, approved: e.target.checked } })} />
+                            </td>
+                            <td>
+                              <span className={`wde-cms-badge ${p.approved ? 'is-ok' : 'is-warn'}`}>
+                                {p.approved ? 'Approved' : p.amount_minor === null ? 'Unpriced' : 'Pending'}
+                              </span>
+                            </td>
+                            <td><button className="wde-cms-btn is-sm" onClick={() => savePrice(s, p)}>Save</button></td>
+                          </tr>
+                        )
+                      }),
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* 5. Orders */}
+          {!loading && section === 'orders' && (
+            <div className="wde-cms-card">
+              <h2>Orders</h2>
+              {orders.length === 0 ? (
+                <div className="wde-cms-empty">No orders placed yet.</div>
+              ) : (
+                <div className="wde-cms-table-wrap">
+                  <table className="wde-cms-table">
+                    <thead><tr><th>Ref</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+                    <tbody>
+                      {orders.map((o) => (
+                        <tr key={o.id}>
+                          <td><strong>{o.ref}</strong></td>
+                          <td>{o.customer_name || o.customer_email}</td>
+                          <td>{(o.items ?? []).length}</td>
+                          <td>{gbp(o.total_minor, o.currency)}</td>
+                          <td><span className="wde-cms-badge is-warn">{o.payment_status}</span></td>
+                          <td>
+                            <select className="wde-cms-select" value={o.status} onChange={(e) => updateOrderStatus(o.ref, e.target.value)}>
+                              {['pending', 'awaiting_payment', 'paid', 'in_progress', 'completed', 'cancelled', 'refunded'].map((st) => (
+                                <option key={st} value={st}>{st}</option>
+                              ))}
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 6. Customers */}
+          {!loading && section === 'customers' && (
+            <div className="wde-cms-card">
+              <div className="wde-cms-toolbar">
+                <h2 style={{ margin: 0 }}>Customers</h2>
+                <input className="wde-cms-input" placeholder="Search customers…" value={custSearch} onChange={(e) => setCustSearch(e.target.value)} />
+              </div>
+              {filteredCustomers.length === 0 ? (
+                <div className="wde-cms-empty">No customers found.</div>
+              ) : (
+                <div className="wde-cms-table-wrap">
+                  <table className="wde-cms-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Orders</th><th>Spent</th></tr></thead>
+                    <tbody>
+                      {filteredCustomers.map((c) => (
+                        <tr key={c.id}>
+                          <td><strong>{c.name || '—'}</strong></td>
+                          <td>{c.email}</td>
+                          <td><span className={`wde-cms-badge ${c.role === 'admin' ? 'is-ok' : 'is-muted'}`}>{c.role}</span></td>
+                          <td>{c.order_count}</td>
+                          <td>{gbp(Number(c.total_spent_minor))}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 7. Payments */}
+          {!loading && section === 'payments' && (
+            <div className="wde-cms-card">
+              <h2>Payments (Stripe)</h2>
+              {payments.length === 0 ? (
+                <div className="wde-cms-empty">No payment records yet.</div>
+              ) : (
+                <div className="wde-cms-table-wrap">
+                  <table className="wde-cms-table">
+                    <thead><tr><th>Purpose</th><th>Amount</th><th>Status</th><th>Stripe Session</th><th>Payment Intent</th></tr></thead>
+                    <tbody>
+                      {payments.map((p) => (
+                        <tr key={p.id}>
+                          <td>{p.purpose}</td>
+                          <td>{gbp(p.amount_minor, p.currency)}</td>
+                          <td><span className={`wde-cms-badge ${p.status === 'succeeded' ? 'is-ok' : 'is-warn'}`}>{p.status}</span></td>
+                          <td style={{ fontSize: 12 }}>{p.stripe_checkout_session_id ?? '—'}</td>
+                          <td style={{ fontSize: 12 }}>{p.stripe_payment_intent_id ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 8. Website Content / SEO */}
+          {!loading && section === 'content' && (
+            <>
+              <div className="wde-cms-toolbar">
+                <div />
+                <button className="wde-cms-btn" onClick={() => setEditingContent({ key: '', section: 'seo', title: '', body: '', status: 'draft' })}>+ New Content Block</button>
+              </div>
+              {editingContent && (
+                <div className="wde-cms-card">
+                  <h2>Edit Content / SEO</h2>
+                  <div className="wde-cms-form-grid">
+                    <div className="wde-cms-field"><label>Key</label><input className="wde-cms-input" placeholder="page.home.meta" value={editingContent.key ?? ''} onChange={(e) => setEditingContent({ ...editingContent, key: e.target.value })} /></div>
+                    <div className="wde-cms-field"><label>Section</label><input className="wde-cms-input" value={editingContent.section ?? 'general'} onChange={(e) => setEditingContent({ ...editingContent, section: e.target.value })} /></div>
+                    <div className="wde-cms-field"><label>Title</label><input className="wde-cms-input" value={editingContent.title ?? ''} onChange={(e) => setEditingContent({ ...editingContent, title: e.target.value })} /></div>
+                    <div className="wde-cms-field">
+                      <label>Status</label>
+                      <select className="wde-cms-select" value={editingContent.status ?? 'draft'} onChange={(e) => setEditingContent({ ...editingContent, status: e.target.value as 'draft' | 'published' })}>
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="wde-cms-field" style={{ marginBottom: 12 }}><label>Body / Meta Description</label><textarea className="wde-cms-textarea" value={editingContent.body ?? ''} onChange={(e) => setEditingContent({ ...editingContent, body: e.target.value })} /></div>
+                  <div className="wde-cms-actions">
+                    <button className="wde-cms-btn" onClick={saveContent}>Save</button>
+                    <button className="wde-cms-btn is-ghost" onClick={() => setEditingContent(null)}>Cancel</button>
+                  </div>
+                </div>
+              )}
+              <div className="wde-cms-card">
+                {content.length === 0 ? (
+                  <div className="wde-cms-empty">No CMS content blocks created yet.</div>
+                ) : (
+                  <div className="wde-cms-table-wrap">
+                    <table className="wde-cms-table">
+                      <thead><tr><th>Key</th><th>Section</th><th>Title</th><th>Status</th><th>Edit</th></tr></thead>
+                      <tbody>
+                        {content.map((c) => (
+                          <tr key={c.id}>
+                            <td><strong>{c.key}</strong></td>
+                            <td>{c.section}</td>
+                            <td>{c.title}</td>
+                            <td><span className={`wde-cms-badge ${c.status === 'published' ? 'is-ok' : 'is-warn'}`}>{c.status}</span></td>
+                            <td><button className="wde-cms-btn is-ghost is-sm" onClick={() => setEditingContent(c)}>Edit</button></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* 9. Store Settings */}
+          {!loading && section === 'settings' && settings && (
+            <div className="wde-cms-card">
+              <h2>Store Settings</h2>
+              <div className="wde-cms-form-grid">
+                <div className="wde-cms-field"><label>Store Name</label><input className="wde-cms-input" value={settings.store_name} onChange={(e) => setSettings({ ...settings, store_name: e.target.value })} /></div>
+                <div className="wde-cms-field"><label>Currency</label><input className="wde-cms-input" value={settings.currency} onChange={(e) => setSettings({ ...settings, currency: e.target.value.toUpperCase() })} /></div>
+                <div className="wde-cms-field"><label>Tax Label</label><input className="wde-cms-input" value={settings.tax_label} onChange={(e) => setSettings({ ...settings, tax_label: e.target.value })} /></div>
+                <div className="wde-cms-field"><label>Tax Percent (%)</label><input type="number" className="wde-cms-input" value={settings.tax_percent ?? ''} onChange={(e) => setSettings({ ...settings, tax_percent: e.target.value })} /></div>
+                <div className="wde-cms-field"><label>Support Email</label><input className="wde-cms-input" value={settings.support_email} onChange={(e) => setSettings({ ...settings, support_email: e.target.value })} /></div>
+                <div className="wde-cms-field"><label>Support Phone</label><input className="wde-cms-input" value={settings.support_phone} onChange={(e) => setSettings({ ...settings, support_phone: e.target.value })} /></div>
+              </div>
+              <div className="wde-cms-actions" style={{ marginBottom: 14 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                  <input type="checkbox" checked={settings.tax_enabled} onChange={(e) => setSettings({ ...settings, tax_enabled: e.target.checked })} /> Tax enabled
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                  <input type="checkbox" checked={settings.checkout_enabled} onChange={(e) => setSettings({ ...settings, checkout_enabled: e.target.checked })} /> Checkout enabled
+                </label>
+              </div>
+              <button className="wde-cms-btn" onClick={saveSettings}>Save Store Settings</button>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}
