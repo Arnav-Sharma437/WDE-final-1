@@ -216,7 +216,7 @@ try {
             slug, code, name, description, service_type, parent_id,
             unit, control, max_qty, features, sort_order, status, is_visible, is_available, seo_slug
           ) values (
-            ${itemSlug}, ${p.id}, ${p.name}, ${p.summary ?? ''},
+            ${itemSlug}, ${p.id}, ${p.name ?? p.label ?? p.title ?? p.id}, ${p.summary ?? ''},
             'package', ${parentRow.id}, ${p.unit ?? 'per project'}, 'once', 1,
             ${tx.json(p.includes ?? [])}, ${itemOrder}, 'published', true, true, ${itemSlug}
           )
