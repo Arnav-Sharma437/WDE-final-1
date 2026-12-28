@@ -38,21 +38,6 @@ create table if not exists {{schema}}.site_section_images (
 );
 create index if not exists site_section_images_key_idx on {{schema}}.site_section_images (section_key, sort_order);
 
--- Seed real existing homepage/service cover image slots once (idempotent)
-insert into {{schema}}.site_section_images (section_key, section_label, title, image_url, alt_text, sort_order)
-select v.section_key, v.section_label, v.title, v.image_url, v.alt_text, v.sort_order
-from (values
-  ('hero-branding',    'Section 01 · Branding',                        'Branding Cover',                        '/c2/covers/branding.webp',                        'Branding visual cover',                        10),
-  ('hero-packaging',   'Section 02 · Packaging',                       'Packaging Cover',                       '/c2/covers/packaging-design.webp',                'Packaging visual cover',                       20),
-  ('hero-graphic',     'Section 03 · Graphic Designing',               'Graphic Designing Cover',               '/c2/covers/graphic-creative-design.webp',         'Graphic Designing visual cover',               30),
-  ('hero-digital',     'Section 04 · Digital & Social Media Marketing','Digital & Social Cover',                '/c2/covers/digital-social-media-marketing.webp',  'Digital & Social Media Marketing cover',       40),
-  ('hero-websites',    'Section 05 · Website Design & Development',    'Website Design & Development Cover',    '/c2/covers/website-design-development.webp',      'Website Design & Development cover',           50),
-  ('hero-campaigns',   'Section 06 · Ads & Campaigns',                 'Ads & Campaigns Cover',                 '/c2/covers/advertising-campaigns.webp',           'Ads & Campaigns visual cover',                 60)
-) as v(section_key, section_label, title, image_url, alt_text, sort_order)
-where not exists (
-  select 1 from {{schema}}.site_section_images s where s.section_key = v.section_key
-);
-
 -- Allow direct image uploads (data:image/... base64) in service_images as well as HTTPS / relative URLs
 alter table {{schema}}.service_images drop constraint if exists service_images_url_check;
 alter table {{schema}}.service_images add constraint service_images_url_check
