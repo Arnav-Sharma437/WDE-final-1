@@ -3,9 +3,8 @@
  * Uses existing HttpOnly session cookies and the required X-WDE: 1 header via src/lib/api.ts.
  * Zero mock data, zero automatic price approval, zero modifications to public pages.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { AuthPanel } from '../account/AuthPanel'
 import { api, ApiFailure } from '../../lib/api'
 import { useSite } from '../../project/SiteContext'
 import './admin-cms.css'
@@ -16,6 +15,8 @@ type Section =
   | 'categories'
   | 'pricing'
   | 'orders'
+  | 'enquiries'
+  | 'media'
   | 'customers'
   | 'payments'
   | 'content'
@@ -34,11 +35,13 @@ type PriceRow = { id: string; field_id: string; currency: string; amount_minor: 
 type ImageRow = { id: string; url: string; alt_text: string; is_primary: boolean }
 type ServiceRow = {
   id: string; slug: string; code: string | null; name: string; description: string; strapline: string | null
-  category_id: string | null; category_name: string | null; service_type: string; status: string
+  category_id: string | null; category_name: string | null; service_type: string; parent_id: string | null; status: string
   is_visible: boolean; is_available: boolean; sort_order: number
   seo_title: string | null; seo_description: string | null; seo_slug: string | null
   images: ImageRow[]; prices: PriceRow[]
 }
+type EnquiryRow = { id: string; ref: string; name: string; email: string; phone: string; company: string; service_interest: string; message: string; status: string; admin_notes: string; created_at: string }
+type SectionImageRow = { id: string; section_key: string; section_label: string; title: string; image_url: string; alt_text: string; sort_order: number; is_active: boolean }
 type OrderRow = { id: string; ref: string; status: string; payment_status: string; currency: string; total_minor: number; created_at: string; customer_email: string; customer_name: string; items: { id: string; service_name: string; quantity: number; months: number; line_amount_minor: number }[] }
 type CustomerRow = { id: string; email: string; name: string; phone: string; company: string; role: string; order_count: number; total_spent_minor: string; created_at: string }
 type PaymentRow = { id: string; project_id: string | null; purpose: string; amount_minor: number; currency: string; status: string; provider: string; stripe_checkout_session_id: string | null; stripe_payment_intent_id: string | null; created_at: string }
@@ -47,15 +50,25 @@ type StoreSettings = { store_name: string; currency: string; tax_enabled: boolea
 
 const NAV: { id: Section; label: string }[] = [
   { id: 'dashboard', label: 'Dashboard' },
-  { id: 'services', label: 'Services' },
+  { id: 'services', label: 'Services (Main & Sub)' },
   { id: 'categories', label: 'Categories' },
   { id: 'pricing', label: 'Pricing Management' },
   { id: 'orders', label: 'Orders' },
+  { id: 'enquiries', label: 'Enquiries' },
+  { id: 'media', label: 'Homepage Media' },
   { id: 'customers', label: 'Customers' },
   { id: 'payments', label: 'Payments' },
   { id: 'content', label: 'Website Content / SEO' },
   { id: 'settings', label: 'Store Settings' },
 ]
+
+const readFileAsDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Could not read file.'))
+    reader.readAsDataURL(file)
+  })
 
 const gbp = (minor: number | null | undefined, currency = 'GBP') =>
   minor === null || minor === undefined ? 'Unset' : `${currency} ${(Number(minor) / 100).toFixed(2)}`
@@ -74,6 +87,10 @@ export function AdminCMS() {
   const [services, setServices] = useState<ServiceRow[]>([])
   const [categories, setCategories] = useState<CategoryRow[]>([])
   const [orders, setOrders] = useState<OrderRow[]>([])
+  const [enquiries, setEnquiries] = useState<EnquiryRow[]>([])
+  const [sectionImages, setSectionImages] = useState<SectionImageRow[]>([])
+  const [expandedMain, setExpandedMain] = useState<Record<string, boolean>>({})
+  const [editingMedia, setEditingMedia] = useState<Partial<SectionImageRow> | null>(null)
   const [customers, setCustomers] = useState<CustomerRow[]>([])
   const [payments, setPayments] = useState<PaymentRow[]>([])
   const [content, setContent] = useState<ContentRow[]>([])
@@ -90,6 +107,10 @@ export function AdminCMS() {
   const [priceDraft, setPriceDraft] = useState<Record<string, { amount: string; sale: string; approved: boolean }>>({})
   const [newImgUrl, setNewImgUrl] = useState('')
   const [newImgAlt, setNewImgAlt] = useState('')
+  const [loginEmail, setLoginEmail] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
+  const [loginBusy, setLoginBusy] = useState(false)
+  const [loginError, setLoginError] = useState('')
 
   const flash = (kind: 'ok' | 'err', text: string) => {
     setNotice({ kind, text })
@@ -117,6 +138,12 @@ export function AdminCMS() {
       } else if (target === 'orders') {
         const o = await api<{ orders: OrderRow[] }>('/api/admin/orders')
         setOrders(o.orders)
+      } else if (target === 'enquiries') {
+        const eq = await api<{ enquiries: EnquiryRow[] }>('/api/admin/enquiries')
+        setEnquiries(eq.enquiries)
+      } else if (target === 'media') {
+        const m = await api<{ images: SectionImageRow[] }>('/api/admin/section-images')
+        setSectionImages(m.images)
       } else if (target === 'customers') {
         const c = await api<{ customers: CustomerRow[] }>('/api/admin/customers')
         setCustomers(c.customers)
@@ -165,6 +192,24 @@ export function AdminCMS() {
     }
   }
 
+  const handleAdminLogin = async (e: FormEvent) => {
+    e.preventDefault()
+    setLoginError('')
+    setLoginBusy(true)
+    try {
+      await api('/api/auth/login', {
+        method: 'POST',
+        body: { email: loginEmail.trim(), password: loginPassword },
+      })
+      setLoginPassword('')
+      await site.refresh()
+    } catch (err) {
+      setLoginError((err as ApiFailure).message || 'Invalid email or password.')
+    } finally {
+      setLoginBusy(false)
+    }
+  }
+
   // ── Auth gates ──────────────────────────────────────────────────────────────────────────────────────
   if (!site.user) {
     return (
@@ -172,9 +217,41 @@ export function AdminCMS() {
         <div className="wde-cms-auth-card">
           <h1 style={{ margin: '0 0 6px', fontSize: 22, color: '#07152e' }}>WDE Admin CMS</h1>
           <p style={{ margin: '0 0 20px', fontSize: 13.5, color: '#475569' }}>
-            Sign in with your studio admin account to manage services, pricing, orders, and content.
+            Sign in with your authorized studio administrator account. Admin access is provisioned server-side only.
           </p>
-          <AuthPanel intro="Sign in with your studio admin account." />
+          {loginError && (
+            <div className="wde-cms-banner is-err" role="alert">{loginError}</div>
+          )}
+          <form onSubmit={handleAdminLogin}>
+            <div className="wde-cms-field" style={{ marginBottom: 12 }}>
+              <label htmlFor="wde-admin-email">Email</label>
+              <input
+                id="wde-admin-email"
+                type="email"
+                autoComplete="username"
+                required
+                className="wde-cms-input"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="admin@wedoeffects.co.uk"
+              />
+            </div>
+            <div className="wde-cms-field" style={{ marginBottom: 18 }}>
+              <label htmlFor="wde-admin-password">Password</label>
+              <input
+                id="wde-admin-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                className="wde-cms-input"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="wde-cms-btn" style={{ width: '100%', padding: '10px 14px' }} disabled={loginBusy}>
+              {loginBusy ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
         </div>
       </div>
     )
@@ -319,6 +396,81 @@ export function AdminCMS() {
       await api(`/api/admin/orders/${ref}/status`, { method: 'POST', body: { status } })
       flash('ok', `Order ${ref} updated to ${status}.`)
       await loadSection('orders')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const updateEnquiryStatus = async (id: string, status: string) => {
+    try {
+      await api(`/api/admin/enquiries/${id}/status`, { method: 'POST', body: { status } })
+      flash('ok', `Enquiry updated to ${status}.`)
+      await loadSection('enquiries')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const uploadServiceImageFile = async (serviceId: string, file: File) => {
+    if (file.size > 2.5 * 1024 * 1024) {
+      flash('err', 'Please choose an image smaller than 2.5 MB.')
+      return
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file)
+      await api(`/api/admin/services/${serviceId}/images`, {
+        method: 'POST',
+        body: { url: dataUrl, altText: file.name, mimeType: file.type, sizeBytes: file.size },
+      })
+      flash('ok', 'Service image uploaded.')
+      await loadSection('services')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const deleteServiceImage = async (imageId: string) => {
+    if (!window.confirm('Remove this image?')) return
+    try {
+      await api(`/api/admin/images/${imageId}`, { method: 'DELETE' })
+      flash('ok', 'Image removed.')
+      await loadSection('services')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const saveSectionMedia = async () => {
+    if (!editingMedia) return
+    try {
+      const payload = {
+        sectionKey: editingMedia.section_key,
+        sectionLabel: editingMedia.section_label,
+        title: editingMedia.title ?? '',
+        imageUrl: editingMedia.image_url,
+        altText: editingMedia.alt_text ?? '',
+        isActive: editingMedia.is_active ?? true,
+      }
+      if (editingMedia.id) {
+        await api(`/api/admin/section-images/${editingMedia.id}`, { method: 'PUT', body: payload })
+        flash('ok', 'Section image updated.')
+      } else {
+        await api('/api/admin/section-images', { method: 'POST', body: payload })
+        flash('ok', 'Section image added.')
+      }
+      setEditingMedia(null)
+      await loadSection('media')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const deleteSectionMedia = async (img: SectionImageRow) => {
+    if (!window.confirm(`Delete image for "${img.section_label}"?`)) return
+    try {
+      await api(`/api/admin/section-images/${img.id}`, { method: 'DELETE' })
+      flash('ok', 'Section image deleted.')
+      await loadSection('media')
     } catch (e) {
       flash('err', (e as ApiFailure).message)
     }
@@ -517,12 +669,33 @@ export function AdminCMS() {
                   </div>
                   {editingSvc.id && (
                     <div style={{ marginBottom: 14, paddingTop: 10, borderTop: '1px solid #e2e8f0' }}>
-                      <strong style={{ fontSize: 12.5 }}>Add Image URL</strong>
+                      <strong style={{ fontSize: 12.5 }}>Service Images (Upload File or Add URL)</strong>
+                      <div className="wde-cms-actions" style={{ marginTop: 8, marginBottom: 8 }}>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0]
+                            if (f) void uploadServiceImageFile(editingSvc.id!, f)
+                            e.currentTarget.value = ''
+                          }}
+                        />
+                      </div>
                       <div className="wde-cms-actions" style={{ marginTop: 6 }}>
                         <input className="wde-cms-input" placeholder="https://..." value={newImgUrl} onChange={(e) => setNewImgUrl(e.target.value)} />
                         <input className="wde-cms-input" placeholder="Alt text" value={newImgAlt} onChange={(e) => setNewImgAlt(e.target.value)} />
-                        <button className="wde-cms-btn is-ghost is-sm" onClick={() => addImage(editingSvc.id!)}>Add</button>
+                        <button className="wde-cms-btn is-ghost is-sm" onClick={() => addImage(editingSvc.id!)}>Add URL</button>
                       </div>
+                      {(editingSvc.images ?? []).length > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
+                          {(editingSvc.images ?? []).map((img) => (
+                            <div key={img.id} style={{ border: '1px solid #e2e8f0', borderRadius: 6, padding: 6, width: 120, textAlign: 'center' }}>
+                              <img src={img.url} alt={img.alt_text} style={{ width: '100%', height: 70, objectFit: 'cover', borderRadius: 4 }} />
+                              <button className="wde-cms-btn is-danger is-sm" style={{ marginTop: 4, width: '100%' }} onClick={() => deleteServiceImage(img.id)}>Remove</button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                   <div className="wde-cms-actions">
@@ -533,26 +706,65 @@ export function AdminCMS() {
               )}
 
               <div className="wde-cms-card">
+                <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#475569' }}>
+                  <strong>6 Main Services</strong> shown below. Click <strong>Sub-services</strong> to expand offerings, packages, and add-ons under each main service.
+                </p>
                 <div className="wde-cms-table-wrap">
                   <table className="wde-cms-table">
-                    <thead><tr><th>Name</th><th>Type</th><th>Category</th><th>Status</th><th>Price</th><th>Actions</th></tr></thead>
+                    <thead><tr><th>Service</th><th>Type</th><th>Category</th><th>Status</th><th>Price</th><th>Actions</th></tr></thead>
                     <tbody>
-                      {filteredServices.map((s) => {
-                        const pr = s.prices?.[0]
-                        return (
-                          <tr key={s.id}>
-                            <td><strong>{s.name}</strong><div style={{ fontSize: 11.5, color: '#64748b' }}>{s.slug}</div></td>
-                            <td>{s.service_type}</td>
-                            <td>{s.category_name ?? '—'}</td>
-                            <td><span className={`wde-cms-badge ${s.status === 'published' ? 'is-ok' : s.status === 'archived' ? 'is-err' : 'is-warn'}`}>{s.status}</span></td>
-                            <td>{pr?.approved ? gbp(pr.amount_minor, pr.currency) : <span className="wde-cms-badge is-muted">Unpriced</span>}</td>
-                            <td className="wde-cms-actions">
-                              <button className="wde-cms-btn is-ghost is-sm" onClick={() => setEditingSvc(s)}>Edit</button>
-                              <button className="wde-cms-btn is-danger is-sm" onClick={() => archiveService(s)}>Archive</button>
-                            </td>
-                          </tr>
-                        )
-                      })}
+                      {filteredServices
+                        .filter((s) => s.service_type === 'discipline' || !s.parent_id || Boolean(svcSearch || svcCatFilter || svcStatusFilter))
+                        .flatMap((s) => {
+                          const children = s.service_type === 'discipline' ? services.filter((c) => c.parent_id === s.id) : []
+                          const isOpen = !!expandedMain[s.id]
+                          const pr = s.prices?.[0]
+                          const rows = [
+                            <tr key={s.id} style={s.service_type === 'discipline' ? { background: '#f8fafc' } : undefined}>
+                              <td>
+                                <strong>{s.name}</strong>
+                                <div style={{ fontSize: 11.5, color: '#64748b' }}>
+                                  {s.slug}{children.length > 0 ? ` · ${children.length} sub-services` : ''}
+                                </div>
+                              </td>
+                              <td><span className="wde-cms-badge is-muted">{s.service_type}</span></td>
+                              <td>{s.category_name ?? '—'}</td>
+                              <td><span className={`wde-cms-badge ${s.status === 'published' ? 'is-ok' : s.status === 'archived' ? 'is-err' : 'is-warn'}`}>{s.status}</span></td>
+                              <td>{pr?.approved ? gbp(pr.amount_minor, pr.currency) : <span className="wde-cms-badge is-muted">Unpriced</span>}</td>
+                              <td className="wde-cms-actions">
+                                {children.length > 0 && (
+                                  <button className="wde-cms-btn is-ghost is-sm" onClick={() => setExpandedMain({ ...expandedMain, [s.id]: !isOpen })}>
+                                    {isOpen ? 'Hide sub' : `Sub-services (${children.length})`}
+                                  </button>
+                                )}
+                                <button className="wde-cms-btn is-ghost is-sm" onClick={() => setEditingSvc(s)}>Edit</button>
+                                <button className="wde-cms-btn is-danger is-sm" onClick={() => archiveService(s)}>Archive</button>
+                              </td>
+                            </tr>,
+                          ]
+                          if (isOpen && !(svcSearch || svcCatFilter || svcStatusFilter)) {
+                            for (const ch of children) {
+                              const cpr = ch.prices?.[0]
+                              rows.push(
+                                <tr key={ch.id}>
+                                  <td style={{ paddingLeft: 28 }}>
+                                    ↳ {ch.name}
+                                    <div style={{ fontSize: 11, color: '#64748b' }}>{ch.slug}</div>
+                                  </td>
+                                  <td>{ch.service_type}</td>
+                                  <td>{ch.category_name ?? '—'}</td>
+                                  <td><span className={`wde-cms-badge ${ch.status === 'published' ? 'is-ok' : ch.status === 'archived' ? 'is-err' : 'is-warn'}`}>{ch.status}</span></td>
+                                  <td>{cpr?.approved ? gbp(cpr.amount_minor, cpr.currency) : <span className="wde-cms-badge is-muted">Unpriced</span>}</td>
+                                  <td className="wde-cms-actions">
+                                    <button className="wde-cms-btn is-ghost is-sm" onClick={() => setEditingSvc(ch)}>Edit</button>
+                                    <button className="wde-cms-btn is-danger is-sm" onClick={() => archiveService(ch)}>Archive</button>
+                                  </td>
+                                </tr>,
+                              )
+                            }
+                          }
+                          return rows
+                        })}
                     </tbody>
                   </table>
                 </div>
@@ -683,6 +895,112 @@ export function AdminCMS() {
                 </div>
               )}
             </div>
+          )}
+
+          {/* 5b. Enquiries */}
+          {!loading && section === 'enquiries' && (
+            <div className="wde-cms-card">
+              <h2>Website Enquiries</h2>
+              {enquiries.length === 0 ? (
+                <div className="wde-cms-empty">No enquiries received yet.</div>
+              ) : (
+                <div className="wde-cms-table-wrap">
+                  <table className="wde-cms-table">
+                    <thead><tr><th>Ref</th><th>From</th><th>Service</th><th>Message</th><th>Status</th></tr></thead>
+                    <tbody>
+                      {enquiries.map((eq) => (
+                        <tr key={eq.id}>
+                          <td><strong>{eq.ref}</strong></td>
+                          <td>
+                            <strong>{eq.name}</strong>
+                            <div style={{ fontSize: 11.5, color: '#64748b' }}>{eq.email}{eq.phone ? ` · ${eq.phone}` : ''}</div>
+                          </td>
+                          <td>{eq.service_interest || 'General'}</td>
+                          <td style={{ maxWidth: 320 }}>{eq.message}</td>
+                          <td>
+                            <select className="wde-cms-select" value={eq.status} onChange={(e) => updateEnquiryStatus(eq.id, e.target.value)}>
+                              {['new', 'in_review', 'replied', 'archived'].map((st) => (
+                                <option key={st} value={st}>{st}</option>
+                              ))}
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 5c. Homepage Media */}
+          {!loading && section === 'media' && (
+            <>
+              <div className="wde-cms-toolbar">
+                <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
+                  Manage images section-by-section for the homepage. Upload a file or paste a URL to update or delete.
+                </p>
+                <button className="wde-cms-btn" onClick={() => setEditingMedia({ section_key: '', section_label: '', title: '', image_url: '', alt_text: '', is_active: true })}>
+                  + Add Section Image
+                </button>
+              </div>
+              {editingMedia && (
+                <div className="wde-cms-card">
+                  <h2>{editingMedia.id ? `Update: ${editingMedia.section_label}` : 'Add Section Image'}</h2>
+                  <div className="wde-cms-form-grid">
+                    <div className="wde-cms-field"><label>Section Key</label><input className="wde-cms-input" placeholder="hero-branding" value={editingMedia.section_key ?? ''} onChange={(e) => setEditingMedia({ ...editingMedia, section_key: e.target.value })} disabled={Boolean(editingMedia.id)} /></div>
+                    <div className="wde-cms-field"><label>Section Name</label><input className="wde-cms-input" placeholder="Section 01 · Branding" value={editingMedia.section_label ?? ''} onChange={(e) => setEditingMedia({ ...editingMedia, section_label: e.target.value })} /></div>
+                    <div className="wde-cms-field"><label>Alt Text</label><input className="wde-cms-input" value={editingMedia.alt_text ?? ''} onChange={(e) => setEditingMedia({ ...editingMedia, alt_text: e.target.value })} /></div>
+                  </div>
+                  <div className="wde-cms-field" style={{ marginBottom: 10 }}>
+                    <label>Upload New Image File (max 2.5 MB)</label>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0]
+                        if (!f) return
+                        if (f.size > 2.5 * 1024 * 1024) { flash('err', 'Image must be under 2.5 MB.'); return }
+                        const dataUrl = await readFileAsDataUrl(f)
+                        setEditingMedia({ ...editingMedia, image_url: dataUrl, alt_text: editingMedia.alt_text || f.name })
+                      }}
+                    />
+                  </div>
+                  <div className="wde-cms-field" style={{ marginBottom: 12 }}>
+                    <label>Or Image URL</label>
+                    <input className="wde-cms-input" placeholder="/c2/covers/branding.webp or https://..." value={editingMedia.image_url ?? ''} onChange={(e) => setEditingMedia({ ...editingMedia, image_url: e.target.value })} />
+                  </div>
+                  {editingMedia.image_url && (
+                    <img src={editingMedia.image_url} alt={editingMedia.alt_text || ''} style={{ maxWidth: 260, borderRadius: 8, marginBottom: 12, border: '1px solid #e2e8f0' }} />
+                  )}
+                  <div className="wde-cms-actions">
+                    <button className="wde-cms-btn" onClick={saveSectionMedia}>Save Image</button>
+                    <button className="wde-cms-btn is-ghost" onClick={() => setEditingMedia(null)}>Cancel</button>
+                  </div>
+                </div>
+              )}
+              <div className="wde-cms-card">
+                <div className="wde-cms-table-wrap">
+                  <table className="wde-cms-table">
+                    <thead><tr><th>Preview</th><th>Section</th><th>Key</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                      {sectionImages.map((img) => (
+                        <tr key={img.id}>
+                          <td><img src={img.image_url} alt={img.alt_text} style={{ width: 96, height: 58, objectFit: 'cover', borderRadius: 6, border: '1px solid #e2e8f0' }} /></td>
+                          <td><strong>{img.section_label}</strong><div style={{ fontSize: 11.5, color: '#64748b' }}>{img.alt_text}</div></td>
+                          <td style={{ fontSize: 12 }}>{img.section_key}</td>
+                          <td><span className={`wde-cms-badge ${img.is_active ? 'is-ok' : 'is-muted'}`}>{img.is_active ? 'Active' : 'Hidden'}</span></td>
+                          <td className="wde-cms-actions">
+                            <button className="wde-cms-btn is-ghost is-sm" onClick={() => setEditingMedia(img)}>Update</button>
+                            <button className="wde-cms-btn is-danger is-sm" onClick={() => deleteSectionMedia(img)}>Delete</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
           )}
 
           {/* 6. Customers */}

@@ -32,11 +32,11 @@ import { quoteFromLink, saveDraftQuote, sendQuote, voidQuote } from './quotes.ts
 import { consultationTypes, getAvailability, getSettings, meetingTypes, priceBook, saveAvailability, saveSettings, type Availability, type Settings } from './settings.ts'
 import { stripeMode, stripeReady } from './stripe.ts'
 import {
-  addServiceImage, archiveService, createCategory, createService, deleteCategory,
-  getAdminDashboard, getCustomerDetails, getServiceByIdOrSlug, getStoreSettings,
-  listCategories, listCmsContent, listCustomers, listPayments, listServices,
-  removeServiceImage, updateCategory, updateService, updateStoreSettings,
-  upsertCmsContent, upsertServicePrice,
+  addServiceImage, archiveService, createCategory, createEnquiry, createSectionImage, createService,
+  deleteCategory, deleteSectionImage, getAdminDashboard, getCustomerDetails, getServiceByIdOrSlug,
+  getStoreSettings, listCategories, listCmsContent, listCustomers, listEnquiries, listPayments,
+  listSectionImages, listServices, removeServiceImage, updateCategory, updateEnquiryStatus,
+  updateSectionImage, updateService, updateStoreSettings, upsertCmsContent, upsertServicePrice,
 } from './cms.ts'
 import {
   addCartItem, clearCart, createOrderFromCart, getCart, getOrderByRef,
@@ -335,7 +335,7 @@ route('DELETE', /^\/api\/admin\/services\/([0-9a-f-]+)$/i, async ({ req, url, pa
 })
 route('POST', /^\/api\/admin\/services\/([0-9a-f-]+)\/images$/i, async ({ req, params }) => {
   const admin = await requireAdmin(req)
-  return json({ image: await addServiceImage(admin, params[0], await readJson(req), req) }, 201)
+  return json({ image: await addServiceImage(admin, params[0], await readJson(req, 5_000_000), req) }, 201)
 })
 route('DELETE', /^\/api\/admin\/images\/([0-9a-f-]+)$/i, async ({ req, params }) => {
   const admin = await requireAdmin(req)
@@ -390,6 +390,38 @@ route('GET', /^\/api\/admin\/store-settings$/, async ({ req }) => {
 route('PUT', /^\/api\/admin\/store-settings$/, async ({ req }) => {
   const admin = await requireAdmin(req)
   return json({ settings: await updateStoreSettings(admin, await readJson(req), req) })
+})
+
+// ── Enquiries & Homepage Section Media ─────────────────────────────────────────────────────────────────
+route('POST', /^\/api\/enquiries$/, async ({ req }) => {
+  return json({ enquiry: await createEnquiry(await readJson(req)) }, 201)
+})
+route('GET', /^\/api\/section-images$/, async () => {
+  return json({ images: await listSectionImages(false) })
+})
+route('GET', /^\/api\/admin\/enquiries$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ enquiries: await listEnquiries() })
+})
+route('POST', /^\/api\/admin\/enquiries\/([0-9a-f-]+)\/status$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json({ enquiry: await updateEnquiryStatus(admin, params[0], await readJson(req), req) })
+})
+route('GET', /^\/api\/admin\/section-images$/, async ({ req }) => {
+  await requireAdmin(req)
+  return json({ images: await listSectionImages(true) })
+})
+route('POST', /^\/api\/admin\/section-images$/, async ({ req }) => {
+  const admin = await requireAdmin(req)
+  return json({ image: await createSectionImage(admin, await readJson(req, 5_000_000), req) }, 201)
+})
+route('PUT', /^\/api\/admin\/section-images\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json({ image: await updateSectionImage(admin, params[0], await readJson(req, 5_000_000), req) })
+})
+route('DELETE', /^\/api\/admin\/section-images\/([0-9a-f-]+)$/i, async ({ req, params }) => {
+  const admin = await requireAdmin(req)
+  return json(await deleteSectionImage(admin, params[0], req))
 })
 
 // Admin input cleaning: only known fields, integers for money (minor units), sane ranges.

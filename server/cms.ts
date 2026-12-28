@@ -5,8 +5,10 @@
  * Every mutation requires an authenticated admin (requireAdmin) and records an entry
  * in admin_activity_logs. Money is stored in minor units (pence), nullable when unset.
  */
+import { randomBytes } from 'node:crypto'
 import { sql, T, transaction, isConflict } from './db.ts'
-import { HttpError, clientIp, str } from './http.ts'
+import { HttpError, clientIp, str, EMAIL } from './http.ts'
+import { sendMail, studioInbox } from './email.ts'
 import type { User } from './auth.ts'
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,120}$/
@@ -294,8 +296,10 @@ export async function archiveService(admin: User, id: string, hardDelete = false
 // ── Service Images ─────────────────────────────────────────────────────────────────────────────────────
 export async function addServiceImage(admin: User, serviceId: string, body: Record<string, unknown>, req: Request) {
   assertUuid(serviceId, 'service ID')
-  const url = str(body.url, 2000)
-  if (!url || !/^(https?:\/\/|\/)/.test(url)) throw new HttpError(422, 'invalid', 'Image URL must start with https://, http://, or /.')
+  const url = str(body.url, 4_000_000)
+  if (!url || !/^(https?:\/\/|\/|data:image\/(jpeg|png|webp|avif|gif|svg\+xml);base64,)/.test(url)) {
+    throw new HttpError(422, 'invalid', 'Image must be a valid https://, /, or uploaded base64 image.')
+  }
   const altText = str(body.altText, 300)
   const isPrimary = Boolean(body.isPrimary)
   const sortOrder = optInt(body.sortOrder, 0, 10000) ?? 0
@@ -489,4 +493,116 @@ export async function updateStoreSettings(admin: User, body: Record<string, unkn
     returning *`
   await logAdminAction(admin, 'update', 'store_settings', 'singleton', { currency, checkoutEnabled: row.checkout_enabled }, req)
   return row
+}
+
+// ── Enquiries (public submit + email notification + Admin CMS management) ──────────────────────────────
+const ENQUIRY_STATUSES = new Set(['new', 'in_review', 'replied', 'archived'])
+const makeEnquiryRef = () => `ENQ-${randomBytes(4).toString('hex').toUpperCase().slice(0, 6)}`
+
+export async function createEnquiry(body: Record<string, unknown>) {
+  const name = str(body.name, 160)
+  const email = str(body.email, 200).toLowerCase()
+  const phone = str(body.phone, 40)
+  const company = str(body.company, 160)
+  const serviceInterest = str(body.serviceInterest, 200)
+  const message = str(body.message, 5000)
+  if (!name) throw new HttpError(422, 'invalid', 'Name is required.')
+  if (!EMAIL.test(email)) throw new HttpError(422, 'invalid', 'Valid email address is required.')
+  if (!message) throw new HttpError(422, 'invalid', 'Message is required.')
+  const ref = makeEnquiryRef()
+  const [row] = await sql()`
+    insert into ${T('enquiries')} (ref, name, email, phone, company, service_interest, message, status, source)
+    values (${ref}, ${name}, ${email}, ${phone}, ${company}, ${serviceInterest}, ${message}, 'new', ${str(body.source || 'website', 40)})
+    returning *`
+  // Non-blocking email alert to studio inbox (uses existing Resend integration & email_log)
+  void sendMail({
+    to: studioInbox(),
+    subject: `New Enquiry ${ref}: ${serviceInterest || name}`,
+    template: 'enquiry_received',
+    ref,
+    heading: `New website enquiry (${ref})`,
+    paragraphs: [message],
+    rows: [
+      ['Name', name],
+      ['Email', email],
+      ['Phone', phone || '—'],
+      ['Company', company || '—'],
+      ['Service', serviceInterest || 'General'],
+    ],
+  })
+  return row
+}
+
+export async function listEnquiries() {
+  return sql()`select * from ${T('enquiries')} order by created_at desc limit 300`
+}
+
+export async function updateEnquiryStatus(admin: User, id: string, body: Record<string, unknown>, req: Request) {
+  assertUuid(id, 'enquiry ID')
+  const status = str(body.status, 20)
+  if (!ENQUIRY_STATUSES.has(status)) throw new HttpError(422, 'invalid', 'Invalid enquiry status.')
+  const notes = body.adminNotes !== undefined ? str(body.adminNotes, 2000) : undefined
+  const [row] = notes !== undefined
+    ? await sql()`update ${T('enquiries')} set status = ${status}, admin_notes = ${notes}, updated_at = now() where id = ${id} returning *`
+    : await sql()`update ${T('enquiries')} set status = ${status}, updated_at = now() where id = ${id} returning *`
+  if (!row) throw new HttpError(404, 'not_found', 'Enquiry not found.')
+  await logAdminAction(admin, 'update_status', 'enquiry', id, { status }, req)
+  return row
+}
+
+// ── Homepage Section Images (upload / update / delete per section) ─────────────────────────────────────
+export async function listSectionImages(includeInactive = false) {
+  return includeInactive
+    ? sql()`select * from ${T('site_section_images')} order by sort_order asc, section_key asc`
+    : sql()`select * from ${T('site_section_images')} where is_active = true order by sort_order asc, section_key asc`
+}
+
+export async function createSectionImage(admin: User, body: Record<string, unknown>, req: Request) {
+  const sectionKey = str(body.sectionKey, 80).toLowerCase()
+  const sectionLabel = str(body.sectionLabel, 160)
+  const imageUrl = str(body.imageUrl, 4_000_000)
+  if (!/^[a-z0-9][a-z0-9_-]{0,80}$/.test(sectionKey)) throw new HttpError(422, 'invalid', 'Invalid section key.')
+  if (!sectionLabel) throw new HttpError(422, 'invalid', 'Section label is required.')
+  if (!imageUrl || !/^(https?:\/\/|\/|data:image\/(jpeg|png|webp|avif|gif|svg\+xml);base64,)/.test(imageUrl)) {
+    throw new HttpError(422, 'invalid', 'Image must be a valid URL or uploaded image.')
+  }
+  const [row] = await sql()`
+    insert into ${T('site_section_images')} (section_key, section_label, title, image_url, alt_text, sort_order, is_active, updated_by)
+    values (
+      ${sectionKey}, ${sectionLabel}, ${str(body.title, 200)}, ${imageUrl},
+      ${str(body.altText, 300)}, ${optInt(body.sortOrder, 0, 10000) ?? 0},
+      ${body.isActive === undefined ? true : Boolean(body.isActive)}, ${admin.email}
+    ) returning *`
+  await logAdminAction(admin, 'create', 'section_image', String(row.id), { sectionKey, sectionLabel }, req)
+  return row
+}
+
+export async function updateSectionImage(admin: User, id: string, body: Record<string, unknown>, req: Request) {
+  assertUuid(id, 'section image ID')
+  const [prev] = await sql()`select * from ${T('site_section_images')} where id = ${id}`
+  if (!prev) throw new HttpError(404, 'not_found', 'Section image not found.')
+  const imageUrl = body.imageUrl !== undefined ? str(body.imageUrl, 4_000_000) : String(prev.image_url)
+  if (!imageUrl || !/^(https?:\/\/|\/|data:image\/(jpeg|png|webp|avif|gif|svg\+xml);base64,)/.test(imageUrl)) {
+    throw new HttpError(422, 'invalid', 'Image must be a valid URL or uploaded image.')
+  }
+  const [row] = await sql()`
+    update ${T('site_section_images')} set
+      section_label = ${body.sectionLabel !== undefined ? str(body.sectionLabel, 160) : String(prev.section_label)},
+      title = ${body.title !== undefined ? str(body.title, 200) : String(prev.title)},
+      image_url = ${imageUrl},
+      alt_text = ${body.altText !== undefined ? str(body.altText, 300) : String(prev.alt_text)},
+      is_active = ${body.isActive !== undefined ? Boolean(body.isActive) : Boolean(prev.is_active)},
+      updated_by = ${admin.email},
+      updated_at = now()
+    where id = ${id} returning *`
+  await logAdminAction(admin, 'update', 'section_image', id, { sectionKey: row.section_key }, req)
+  return row
+}
+
+export async function deleteSectionImage(admin: User, id: string, req: Request) {
+  assertUuid(id, 'section image ID')
+  const [row] = await sql()`delete from ${T('site_section_images')} where id = ${id} returning id, section_key`
+  if (!row) throw new HttpError(404, 'not_found', 'Section image not found.')
+  await logAdminAction(admin, 'delete', 'section_image', id, { sectionKey: row.section_key }, req)
+  return { deleted: true, id }
 }
