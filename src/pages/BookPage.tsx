@@ -11,14 +11,14 @@
  * published availability no dates are offered.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthPanel } from '../components/account/AuthPanel'
 import { Calendar } from '../components/booking/Calendar'
 import { EstimateLine } from '../components/pricing/Configurator'
 import { PageMeta } from '../components/seo/PageMeta'
 import { describe, EMAIL, Field, PHONE, Stepper, type Errors } from '../components/site/forms'
 import { pricingCopy } from '../content/pricing'
-import { getService } from '../content/services'
+import { getService, services } from '../content/services'
 import { contact } from '../content/site'
 import { api, ApiFailure } from '../lib/api'
 import { describeSelection } from '../pricing/engine'
@@ -35,7 +35,9 @@ export default function BookPage() {
   const site = useSite()
   const project = useProject()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { quote, path } = useProjectQuote()
+  const [selectedServiceSlug, setSelectedServiceSlug] = useState(searchParams.get('service') ?? '')
   const cfg = site.config
   const [step, setStep] = useState(0)
   const [consultation, setConsultation] = useState('discovery')
@@ -119,7 +121,7 @@ export default function BookPage() {
 
   const title = ['Choose your consultation', 'Choose a date', 'Choose a time', 'Your details', 'Review your booking'][step]
   const unpublished = dates !== null && dates.length === 0
-  const noItems = project.ready && project.items.length === 0
+  const noItems = project.ready && project.items.length === 0 && !selectedServiceSlug
 
   return (
     <>
@@ -135,15 +137,19 @@ export default function BookPage() {
         <section className="page-section">
           {noItems ? (
             <div className="panel">
-              <h2 className="type-content-heading">Add a service first</h2>
-              <p>A consultation is booked for your project. Configure at least one service, then come back to choose a time.</p>
-              <div className="btn-row">
-                <Link to="/services" className="btn">
-                  Browse the services
-                </Link>
-                <a href={`mailto:${contact.email}`} className="btn btn--ghost">
-                  Email the studio
-                </a>
+              <h2 className="type-content-heading">Select a service to book your slot</h2>
+              <p>Choose any main service below to open the live calendar and pick your preferred date and time.</p>
+              <div className="btn-row" style={{ flexWrap: 'wrap', gap: 10 }}>
+                {services.map((s) => (
+                  <button
+                    key={s.slug}
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => setSelectedServiceSlug(s.slug)}
+                  >
+                    {s.name}
+                  </button>
+                ))}
               </div>
             </div>
           ) : unpublished ? (

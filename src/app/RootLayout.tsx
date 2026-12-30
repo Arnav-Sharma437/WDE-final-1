@@ -6,6 +6,7 @@ import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { CartToast } from '../components/site/CartToast'
 import { DemoBanner } from '../components/site/DemoMode'
+import { FloatingBookCTA } from '../components/site/FloatingBookCTA'
 import { ProjectProvider } from '../project/ProjectContext'
 import { SiteProvider } from '../project/SiteContext'
 import './layout.css'
@@ -34,6 +35,7 @@ export function RootLayout() {
       <SiteFooter />
       {/* Add-to-cart confirmations (not on the homepage, which has no cart). */}
       {!isHome && <CartToast />}
+      <FloatingBookCTA />
       <RouteAnnouncer mainRef={mainRef} />
       {/* Scroll to top on new pages, restore position on back/forward. */}
       <ScrollRestoration />
