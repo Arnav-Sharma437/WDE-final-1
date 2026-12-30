@@ -20,21 +20,23 @@ import '../styles/c5.css'
 export function RootLayout() {
   const mainRef = useRef<HTMLElement>(null)
   // Every page, the homepage included, uses the standard site header (logo, navigation, project).
-  const isHome = useLocation().pathname === '/'
+  const { pathname } = useLocation()
+  const isHome = pathname === '/'
+  const isAdmin = pathname.startsWith('/admin')
 
   return (
     <SiteProvider>
     <ProjectProvider>
-      <SkipLink />
-      <SiteHeader />
+      {!isAdmin && <SkipLink />}
+      {!isAdmin && <SiteHeader />}
       {/* Only in demo mode (/demo): labels every page as a demonstration with test data. */}
-      <DemoBanner />
-      <main id="main" ref={mainRef} tabIndex={-1} className="site-main">
+      {!isAdmin && <DemoBanner />}
+      <main id="main" ref={mainRef} tabIndex={-1} className={isAdmin ? undefined : 'site-main'}>
         <Outlet />
       </main>
-      <SiteFooter />
+      {!isAdmin && <SiteFooter />}
       {/* Add-to-cart confirmations (not on the homepage, which has no cart). */}
-      {!isHome && <CartToast />}
+      {!isHome && !isAdmin && <CartToast />}
       <FloatingBookCTA />
       <RouteAnnouncer mainRef={mainRef} />
       {/* Scroll to top on new pages, restore position on back/forward. */}

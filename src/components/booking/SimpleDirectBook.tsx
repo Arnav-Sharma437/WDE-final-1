@@ -122,20 +122,39 @@ export function SimpleDirectBook({ initialService = '' }: { initialService?: str
       </div>
 
       <div>
-        <h2 className="type-content-heading" style={{ marginBottom: 8 }}>3. Your details</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-          <input required placeholder="Full name *" value={name} onChange={(e) => setName(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #cbd5e1' }} />
-          <input required type="email" placeholder="Email address *" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #cbd5e1' }} />
-          <input required placeholder="UK phone number *" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #cbd5e1' }} />
-          <input placeholder="Company (optional)" value={company} onChange={(e) => setCompany(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #cbd5e1' }} />
+        <h2 className="type-content-heading" style={{ marginBottom: 14 }}>3. Your details</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#07152e' }}>
+            Full name *
+            <input required placeholder="e.g. Alex Carter" value={name} onChange={(e) => setName(e.target.value)}
+              style={{ background: '#ffffff', color: '#07152e', padding: '11px 14px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14, fontWeight: 400, outlineColor: '#123fa8' }} />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#07152e' }}>
+            Email address *
+            <input required type="email" placeholder="alex@company.co.uk" value={email} onChange={(e) => setEmail(e.target.value)}
+              style={{ background: '#ffffff', color: '#07152e', padding: '11px 14px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14, fontWeight: 400, outlineColor: '#123fa8' }} />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#07152e' }}>
+            UK phone number *
+            <input required placeholder="+44 7700 900123" value={phone} onChange={(e) => setPhone(e.target.value)}
+              style={{ background: '#ffffff', color: '#07152e', padding: '11px 14px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14, fontWeight: 400, outlineColor: '#123fa8' }} />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#07152e' }}>
+            Company (optional)
+            <input placeholder="Your brand or company" value={company} onChange={(e) => setCompany(e.target.value)}
+              style={{ background: '#ffffff', color: '#07152e', padding: '11px 14px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14, fontWeight: 400, outlineColor: '#123fa8' }} />
+          </label>
         </div>
-        <textarea
-          placeholder="Tell us briefly about your project (optional)"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          rows={3}
-          style={{ width: '100%', marginTop: 12, padding: 10, borderRadius: 6, border: '1px solid #cbd5e1' }}
-        />
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#07152e', marginTop: 14 }}>
+          Project brief (optional)
+          <textarea
+            placeholder="Tell us briefly about your goals or timeline…"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={4}
+            style={{ width: '100%', background: '#ffffff', color: '#07152e', padding: '11px 14px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14, fontWeight: 400, outlineColor: '#123fa8', resize: 'vertical' }}
+          />
+        </label>
       </div>
 
       {error && <p role="alert" style={{ color: '#b91c1c', margin: 0 }}>{error}</p>}
