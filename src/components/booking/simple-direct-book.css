@@ -1,0 +1,74 @@
+.wde-direct-book {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 36px rgba(7, 21, 46, 0.06);
+  background: #ffffff;
+  display: grid;
+  gap: 28px;
+}
+
+.wde-direct-book__label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #07152e;
+}
+
+.wde-direct-book__input,
+.wde-direct-book__textarea {
+  width: 100%;
+  background-color: #f8fafc !important;
+  color: #07152e !important;
+  -webkit-text-fill-color: #07152e !important;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wde-direct-book__input::placeholder,
+.wde-direct-book__textarea::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  font-weight: 400;
+}
+
+.wde-direct-book__input:focus,
+.wde-direct-book__textarea:focus {
+  outline: none;
+  background-color: #ffffff !important;
+  border-color: #123fa8;
+  box-shadow: 0 0 0 3px rgba(18, 63, 168, 0.14);
+}
+
+.wde-direct-book__input:-webkit-autofill,
+.wde-direct-book__input:-webkit-autofill:hover,
+.wde-direct-book__input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #07152e !important;
+  caret-color: #07152e;
+}
+
+.wde-direct-book__textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.wde-direct-book__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
