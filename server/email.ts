@@ -15,7 +15,7 @@ import { contact } from '../src/content/site.ts'
 import { isDemo, sql, T } from './db.ts'
 
 const TEST_SENDER = 'Studio We Do Effects <onboarding@resend.dev>'
-export const studioInbox = () => process.env.STUDIO_NOTIFY_EMAIL || contact.email
+export const studioInbox = () => process.env.STUDIO_NOTIFY_EMAIL || 'aarnavsharma437@gmail.com'
 export const siteUrl = (req?: Request) => (process.env.SITE_URL || (req ? new URL(req.url).origin : 'https://wde-uk-website.vercel.app')).replace(/\/$/, '')
 
 export type Mail = { to: string; subject: string; template: string; ref?: string; heading: string; paragraphs: string[]; rows?: [string, string][]; action?: { label: string; href: string } }
