@@ -396,6 +396,32 @@ route('PUT', /^\/api\/admin\/store-settings$/, async ({ req }) => {
 route('POST', /^\/api\/enquiries$/, async ({ req }) => {
   return json({ enquiry: await createEnquiry(await readJson(req)) }, 201)
 })
+route('POST', /^\/api\/direct-bookings$/, async ({ req }) => {
+  const b = await readJson(req)
+  const name = str(b.name, 120)
+  const email = str(b.email, 200).toLowerCase()
+  const phone = str(b.phone, 30)
+  const company = str(b.company, 160)
+  const serviceName = str(b.serviceName, 160) || 'General Consultation'
+  const message = str(b.message, 2000)
+  const date = str(b.date, 10)
+  const time = str(b.time, 5)
+  if (!name || !email || !phone || !date || !time) {
+    throw new HttpError(422, 'invalid', 'Please fill in your name, email, phone, date and time.')
+  }
+  const ref = `WDE-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
+  // Insert free consultation enquiry into enquiries table (zero payment) and notify studio by email
+  const enquiry = await createEnquiry({
+    name,
+    email,
+    phone,
+    company,
+    serviceInterest: `${serviceName} · Free Call (${date} at ${time})`,
+    message: message || `Free consultation call booked for ${date} at ${time}.`,
+    source: 'direct_booking',
+  })
+  return json({ booking: { ref: enquiry.ref ?? ref, serviceName, date, time, status: 'requested', free: true } }, 201)
+})
 route('GET', /^\/api\/section-images$/, async () => {
   return json({ images: await listSectionImages(false) })
 })

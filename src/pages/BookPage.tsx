@@ -14,11 +14,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthPanel } from '../components/account/AuthPanel'
 import { Calendar } from '../components/booking/Calendar'
+import { SimpleDirectBook } from '../components/booking/SimpleDirectBook'
 import { EstimateLine } from '../components/pricing/Configurator'
 import { PageMeta } from '../components/seo/PageMeta'
 import { describe, EMAIL, Field, PHONE, Stepper, type Errors } from '../components/site/forms'
 import { pricingCopy } from '../content/pricing'
-import { getService, services } from '../content/services'
+import { getService } from '../content/services'
 import { contact } from '../content/site'
 import { api, ApiFailure } from '../lib/api'
 import { describeSelection } from '../pricing/engine'
@@ -37,7 +38,7 @@ export default function BookPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { quote, path } = useProjectQuote()
-  const [selectedServiceSlug, setSelectedServiceSlug] = useState(searchParams.get('service') ?? '')
+  const [selectedServiceSlug] = useState(searchParams.get('service') ?? '')
   const cfg = site.config
   const [step, setStep] = useState(0)
   const [consultation, setConsultation] = useState('discovery')
@@ -135,23 +136,8 @@ export default function BookPage() {
 
       <div className="container">
         <section className="page-section">
-          {noItems ? (
-            <div className="panel">
-              <h2 className="type-content-heading">Select a service to book your slot</h2>
-              <p>Choose any main service below to open the live calendar and pick your preferred date and time.</p>
-              <div className="btn-row" style={{ flexWrap: 'wrap', gap: 10 }}>
-                {services.map((s) => (
-                  <button
-                    key={s.slug}
-                    type="button"
-                    className="btn btn--ghost"
-                    onClick={() => setSelectedServiceSlug(s.slug)}
-                  >
-                    {s.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {noItems || (project.ready && project.items.length === 0) ? (
+            <SimpleDirectBook initialService={selectedServiceSlug} />
           ) : unpublished ? (
             <div className="panel">
               <h2 className="type-content-heading">Online scheduling opens soon</h2>
