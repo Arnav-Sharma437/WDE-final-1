@@ -421,8 +421,8 @@ export function AdminCMS() {
   const updateEnquiryStatus = async (id: string, status: string) => {
     try {
       await api(`/api/admin/enquiries/${id}/status`, { method: 'POST', body: { status } })
-      flash('ok', `Enquiry updated to ${status}.`)
-      await loadSection('enquiries')
+      flash('ok', `Updated to ${status}.`)
+      await loadSection(section === 'bookings' ? 'bookings' : 'enquiries')
     } catch (e) {
       flash('err', (e as ApiFailure).message)
     }
