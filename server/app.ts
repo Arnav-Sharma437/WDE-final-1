@@ -420,6 +420,14 @@ route('POST', /^\/api\/direct-bookings$/, async ({ req }) => {
   if (!name || !email || !phone || !date || !time) {
     throw new HttpError(422, 'invalid', 'Please fill in your name, email, phone, date and time.')
   }
+  const existing = await sql()<{ id: string }[]>`
+    select id from ${T('enquiries')}
+    where source = 'direct_booking' and status <> 'archived'
+      and service_interest like ${'%' + date + ' at ' + time + '%'}
+    limit 1`
+  if (existing.length > 0) {
+    throw new HttpError(409, 'slot_taken', `The ${time} slot on ${date} is already booked. Please choose another time.`)
+  }
   const ref = `WDE-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
   // Insert free consultation enquiry into enquiries table (zero payment) and notify studio by email
   const enquiry = await createEnquiry({
