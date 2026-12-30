@@ -15,6 +15,7 @@ type Section =
   | 'categories'
   | 'pricing'
   | 'orders'
+  | 'bookings'
   | 'enquiries'
   | 'media'
   | 'customers'
@@ -42,6 +43,8 @@ type ServiceRow = {
 }
 type EnquiryRow = { id: string; ref: string; name: string; email: string; phone: string; company: string; service_interest: string; message: string; status: string; admin_notes: string; created_at: string }
 type SectionImageRow = { id: string; section_key: string; section_label: string; title: string; image_url: string; alt_text: string; sort_order: number; is_active: boolean }
+type AvailabilityConfig = { published: boolean; timeZone: string; workingDays: number[]; slots: string[]; minNoticeDays: number; horizonDays: number; blackoutDates: string[]; blockedSlots: { date: string; time: string }[]; holdMinutes: number }
+type BookingProjectRow = { ref: string; status: string; customer: string; bookingStatus: string | null; date: string | null; time: string | null; paymentStatus: string | null }
 type OrderRow = { id: string; ref: string; status: string; payment_status: string; currency: string; total_minor: number; created_at: string; customer_email: string; customer_name: string; items: { id: string; service_name: string; quantity: number; months: number; line_amount_minor: number }[] }
 type CustomerRow = { id: string; email: string; name: string; phone: string; company: string; role: string; order_count: number; total_spent_minor: string; created_at: string }
 type PaymentRow = { id: string; project_id: string | null; purpose: string; amount_minor: number; currency: string; status: string; provider: string; stripe_checkout_session_id: string | null; stripe_payment_intent_id: string | null; created_at: string }
@@ -54,6 +57,7 @@ const NAV: { id: Section; label: string }[] = [
   { id: 'categories', label: 'Categories' },
   { id: 'pricing', label: 'Pricing Management' },
   { id: 'orders', label: 'Orders' },
+  { id: 'bookings', label: 'Bookings & Slots' },
   { id: 'enquiries', label: 'Enquiries' },
   { id: 'media', label: 'Homepage Media' },
   { id: 'customers', label: 'Customers' },
@@ -87,6 +91,9 @@ export function AdminCMS() {
   const [services, setServices] = useState<ServiceRow[]>([])
   const [categories, setCategories] = useState<CategoryRow[]>([])
   const [orders, setOrders] = useState<OrderRow[]>([])
+  const [availability, setAvailability] = useState<AvailabilityConfig | null>(null)
+  const [bookingsList, setBookingsList] = useState<BookingProjectRow[]>([])
+  const [slotsText, setSlotsText] = useState('')
   const [enquiries, setEnquiries] = useState<EnquiryRow[]>([])
   const [sectionImages, setSectionImages] = useState<SectionImageRow[]>([])
   const [expandedMain, setExpandedMain] = useState<Record<string, boolean>>({})
@@ -138,6 +145,14 @@ export function AdminCMS() {
       } else if (target === 'orders') {
         const o = await api<{ orders: OrderRow[] }>('/api/admin/orders')
         setOrders(o.orders)
+      } else if (target === 'bookings') {
+        const [st, pr] = await Promise.all([
+          api<{ availability: AvailabilityConfig }>('/api/admin/settings'),
+          api<{ projects: BookingProjectRow[] }>('/api/admin/projects'),
+        ])
+        setAvailability(st.availability)
+        setSlotsText((st.availability.slots ?? []).join(', '))
+        setBookingsList(pr.projects)
       } else if (target === 'enquiries') {
         const eq = await api<{ enquiries: EnquiryRow[] }>('/api/admin/enquiries')
         setEnquiries(eq.enquiries)
@@ -406,6 +421,32 @@ export function AdminCMS() {
       await api(`/api/admin/enquiries/${id}/status`, { method: 'POST', body: { status } })
       flash('ok', `Enquiry updated to ${status}.`)
       await loadSection('enquiries')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const saveAvailabilityConfig = async () => {
+    if (!availability) return
+    try {
+      const parsedSlots = slotsText.split(',').map((t) => t.trim()).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))
+      const r = await api<{ availability: AvailabilityConfig }>('/api/admin/availability', {
+        method: 'PUT',
+        body: { availability: { ...availability, slots: parsedSlots } },
+      })
+      setAvailability(r.availability)
+      setSlotsText((r.availability.slots ?? []).join(', '))
+      flash('ok', 'Availability & time slots saved.')
+    } catch (e) {
+      flash('err', (e as ApiFailure).message)
+    }
+  }
+
+  const updateBookingStatus = async (ref: string, status: 'confirmed' | 'declined' | 'cancelled' | 'completed') => {
+    try {
+      await api(`/api/admin/bookings/${ref}`, { method: 'POST', body: { status } })
+      flash('ok', `Booking ${ref} marked as ${status}.${status === 'cancelled' || status === 'declined' ? ' Slot is now free again.' : ''}`)
+      await loadSection('bookings')
     } catch (e) {
       flash('err', (e as ApiFailure).message)
     }
@@ -895,6 +936,93 @@ export function AdminCMS() {
                 </div>
               )}
             </div>
+          )}
+
+          {/* 5a. Bookings & Availability */}
+          {!loading && section === 'bookings' && availability && (
+            <>
+              <div className="wde-cms-card">
+                <h2>Calendar &amp; Time Slots</h2>
+                <p style={{ margin: '0 0 12px', fontSize: 13, color: '#475569' }}>
+                  Booked slots are automatically blocked by PostgreSQL until an admin cancels or declines the booking.
+                </p>
+                <div className="wde-cms-form-grid">
+                  <div className="wde-cms-field">
+                    <label>Time Zone</label>
+                    <input className="wde-cms-input" value={availability.timeZone} onChange={(e) => setAvailability({ ...availability, timeZone: e.target.value })} />
+                  </div>
+                  <div className="wde-cms-field">
+                    <label>Min Notice (days)</label>
+                    <input type="number" className="wde-cms-input" value={availability.minNoticeDays} onChange={(e) => setAvailability({ ...availability, minNoticeDays: Number(e.target.value) })} />
+                  </div>
+                  <div className="wde-cms-field">
+                    <label>Horizon (days ahead)</label>
+                    <input type="number" className="wde-cms-input" value={availability.horizonDays} onChange={(e) => setAvailability({ ...availability, horizonDays: Number(e.target.value) })} />
+                  </div>
+                </div>
+                <div className="wde-cms-field" style={{ marginBottom: 12 }}>
+                  <label>Working Days</label>
+                  <div className="wde-cms-actions">
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => {
+                      const active = availability.workingDays.includes(i)
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          className={`wde-cms-btn is-sm ${active ? '' : 'is-ghost'}`}
+                          onClick={() => setAvailability({
+                            ...availability,
+                            workingDays: active ? availability.workingDays.filter((x) => x !== i) : [...availability.workingDays, i].sort(),
+                          })}
+                        >
+                          {d}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="wde-cms-field" style={{ marginBottom: 12 }}>
+                  <label>Time Slots (comma separated, HH:MM)</label>
+                  <input className="wde-cms-input" value={slotsText} onChange={(e) => setSlotsText(e.target.value)} placeholder="09:30, 10:30, 11:30, 13:00, 14:00, 15:00, 16:00" />
+                </div>
+                <div className="wde-cms-actions" style={{ marginBottom: 14 }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                    <input type="checkbox" checked={availability.published} onChange={(e) => setAvailability({ ...availability, published: e.target.checked })} />
+                    Published (show calendar &amp; slots on /book)
+                  </label>
+                </div>
+                <button className="wde-cms-btn" onClick={saveAvailabilityConfig}>Save Calendar &amp; Slots</button>
+              </div>
+
+              <div className="wde-cms-card">
+                <h2>Booked Consultation Slots</h2>
+                {bookingsList.filter((b) => b.date).length === 0 ? (
+                  <div className="wde-cms-empty">No consultation slots booked yet.</div>
+                ) : (
+                  <div className="wde-cms-table-wrap">
+                    <table className="wde-cms-table">
+                      <thead><tr><th>Ref</th><th>Customer</th><th>Date</th><th>Time</th><th>Slot Status</th><th>Actions</th></tr></thead>
+                      <tbody>
+                        {bookingsList.filter((b) => b.date).map((b) => (
+                          <tr key={b.ref}>
+                            <td><strong>{b.ref}</strong></td>
+                            <td>{b.customer}</td>
+                            <td>{b.date}</td>
+                            <td>{b.time}</td>
+                            <td><span className={`wde-cms-badge ${b.bookingStatus === 'confirmed' ? 'is-ok' : b.bookingStatus === 'cancelled' || b.bookingStatus === 'declined' ? 'is-muted' : 'is-warn'}`}>{b.bookingStatus}</span></td>
+                            <td className="wde-cms-actions">
+                              <button className="wde-cms-btn is-sm" onClick={() => updateBookingStatus(b.ref, 'confirmed')}>Confirm</button>
+                              <button className="wde-cms-btn is-ghost is-sm" onClick={() => updateBookingStatus(b.ref, 'completed')}>Complete</button>
+                              <button className="wde-cms-btn is-danger is-sm" onClick={() => updateBookingStatus(b.ref, 'cancelled')}>Cancel &amp; Free Slot</button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
           {/* 5b. Enquiries */}
