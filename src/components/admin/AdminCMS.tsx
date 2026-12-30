@@ -1017,7 +1017,11 @@ export function AdminCMS() {
                                 <div style={{ fontSize: 11.5, color: '#64748b' }}>{d.email}{d.phone ? ` · ${d.phone}` : ''}</div>
                               </td>
                               <td>{d.service_interest || 'Free Consultation'}</td>
-                              <td><span className={`wde-cms-badge ${d.status === 'replied' ? 'is-ok' : d.status === 'archived' ? 'is-muted' : 'is-warn'}`}>{d.status}</span></td>
+                              <td>
+                                <span className={`wde-cms-badge ${d.status === 'replied' ? 'is-ok' : d.status === 'archived' ? 'is-muted' : 'is-warn'}`}>
+                                  {d.status === 'replied' ? 'Confirmed' : d.status === 'archived' ? 'Cancelled' : d.status === 'new' ? 'Pending' : d.status}
+                                </span>
+                              </td>
                               <td className="wde-cms-actions">
                                 <button className="wde-cms-btn is-sm" onClick={() => updateEnquiryStatus(d.id, 'replied')}>Confirm</button>
                                 <button className="wde-cms-btn is-danger is-sm" onClick={() => updateEnquiryStatus(d.id, 'archived')}>Cancel &amp; Free</button>
