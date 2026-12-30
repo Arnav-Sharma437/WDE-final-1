@@ -41,7 +41,7 @@ type ServiceRow = {
   seo_title: string | null; seo_description: string | null; seo_slug: string | null
   images: ImageRow[]; prices: PriceRow[]
 }
-type EnquiryRow = { id: string; ref: string; name: string; email: string; phone: string; company: string; service_interest: string; message: string; status: string; admin_notes: string; created_at: string }
+type EnquiryRow = { id: string; ref: string; name: string; email: string; phone: string; company: string; service_interest: string; message: string; status: string; admin_notes: string; source?: string; created_at: string }
 type SectionImageRow = { id: string; section_key: string; section_label: string; title: string; image_url: string; alt_text: string; sort_order: number; is_active: boolean }
 type AvailabilityConfig = { published: boolean; timeZone: string; workingDays: number[]; slots: string[]; minNoticeDays: number; horizonDays: number; blackoutDates: string[]; blockedSlots: { date: string; time: string }[]; holdMinutes: number }
 type BookingProjectRow = { ref: string; status: string; customer: string; bookingStatus: string | null; date: string | null; time: string | null; paymentStatus: string | null }
@@ -146,13 +146,15 @@ export function AdminCMS() {
         const o = await api<{ orders: OrderRow[] }>('/api/admin/orders')
         setOrders(o.orders)
       } else if (target === 'bookings') {
-        const [st, pr] = await Promise.all([
+        const [st, pr, eq] = await Promise.all([
           api<{ availability: AvailabilityConfig }>('/api/admin/settings'),
           api<{ projects: BookingProjectRow[] }>('/api/admin/projects'),
+          api<{ enquiries: EnquiryRow[] }>('/api/admin/enquiries'),
         ])
         setAvailability(st.availability)
         setSlotsText((st.availability.slots ?? []).join(', '))
         setBookingsList(pr.projects)
+        setEnquiries(eq.enquiries)
       } else if (target === 'enquiries') {
         const eq = await api<{ enquiries: EnquiryRow[] }>('/api/admin/enquiries')
         setEnquiries(eq.enquiries)
@@ -996,31 +998,50 @@ export function AdminCMS() {
 
               <div className="wde-cms-card">
                 <h2>Booked Consultation Slots</h2>
-                {bookingsList.filter((b) => b.date).length === 0 ? (
-                  <div className="wde-cms-empty">No consultation slots booked yet.</div>
-                ) : (
-                  <div className="wde-cms-table-wrap">
-                    <table className="wde-cms-table">
-                      <thead><tr><th>Ref</th><th>Customer</th><th>Date</th><th>Time</th><th>Slot Status</th><th>Actions</th></tr></thead>
-                      <tbody>
-                        {bookingsList.filter((b) => b.date).map((b) => (
-                          <tr key={b.ref}>
-                            <td><strong>{b.ref}</strong></td>
-                            <td>{b.customer}</td>
-                            <td>{b.date}</td>
-                            <td>{b.time}</td>
-                            <td><span className={`wde-cms-badge ${b.bookingStatus === 'confirmed' ? 'is-ok' : b.bookingStatus === 'cancelled' || b.bookingStatus === 'declined' ? 'is-muted' : 'is-warn'}`}>{b.bookingStatus}</span></td>
-                            <td className="wde-cms-actions">
-                              <button className="wde-cms-btn is-sm" onClick={() => updateBookingStatus(b.ref, 'confirmed')}>Confirm</button>
-                              <button className="wde-cms-btn is-ghost is-sm" onClick={() => updateBookingStatus(b.ref, 'completed')}>Complete</button>
-                              <button className="wde-cms-btn is-danger is-sm" onClick={() => updateBookingStatus(b.ref, 'cancelled')}>Cancel &amp; Free Slot</button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                {(() => {
+                  const directBookings = enquiries.filter((e) => e.source === 'direct_booking')
+                  const projectBookings = bookingsList.filter((b) => b.date)
+                  if (directBookings.length === 0 && projectBookings.length === 0) {
+                    return <div className="wde-cms-empty">No consultation slots booked yet.</div>
+                  }
+                  return (
+                    <div className="wde-cms-table-wrap">
+                      <table className="wde-cms-table">
+                        <thead><tr><th>Ref</th><th>Customer</th><th>Service / Slot</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                          {directBookings.map((d) => (
+                            <tr key={d.id}>
+                              <td><strong>{d.ref}</strong></td>
+                              <td>
+                                <strong>{d.name}</strong>
+                                <div style={{ fontSize: 11.5, color: '#64748b' }}>{d.email}{d.phone ? ` · ${d.phone}` : ''}</div>
+                              </td>
+                              <td>{d.service_interest || 'Free Consultation'}</td>
+                              <td><span className={`wde-cms-badge ${d.status === 'replied' ? 'is-ok' : d.status === 'archived' ? 'is-muted' : 'is-warn'}`}>{d.status}</span></td>
+                              <td className="wde-cms-actions">
+                                <button className="wde-cms-btn is-sm" onClick={() => updateEnquiryStatus(d.id, 'replied')}>Confirm</button>
+                                <button className="wde-cms-btn is-danger is-sm" onClick={() => updateEnquiryStatus(d.id, 'archived')}>Cancel &amp; Free</button>
+                              </td>
+                            </tr>
+                          ))}
+                          {projectBookings.map((b) => (
+                            <tr key={b.ref}>
+                              <td><strong>{b.ref}</strong></td>
+                              <td>{b.customer}</td>
+                              <td>{b.date} at {b.time}</td>
+                              <td><span className={`wde-cms-badge ${b.bookingStatus === 'confirmed' ? 'is-ok' : b.bookingStatus === 'cancelled' || b.bookingStatus === 'declined' ? 'is-muted' : 'is-warn'}`}>{b.bookingStatus}</span></td>
+                              <td className="wde-cms-actions">
+                                <button className="wde-cms-btn is-sm" onClick={() => updateBookingStatus(b.ref, 'confirmed')}>Confirm</button>
+                                <button className="wde-cms-btn is-ghost is-sm" onClick={() => updateBookingStatus(b.ref, 'completed')}>Complete</button>
+                                <button className="wde-cms-btn is-danger is-sm" onClick={() => updateBookingStatus(b.ref, 'cancelled')}>Cancel &amp; Free Slot</button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
+                })()}
               </div>
             </>
           )}

@@ -100,7 +100,18 @@ route('POST', /^\/api\/quote$/, async ({ req }) => {
 route('GET', /^\/api\/availability$/, async ({ url }) => {
   const a = await getAvailability()
   const date = url.searchParams.get('date')
-  if (date) return json({ date, slots: await slotsFor(a, date, url.searchParams.get('consultation')), timeZone: a.timeZone })
+  if (date) {
+    const slots = await slotsFor(a, date, url.searchParams.get('consultation'))
+    const directBooked = await sql()<{ service_interest: string }[]>`
+      select service_interest from ${T('enquiries')}
+      where source = 'direct_booking' and status <> 'archived' and service_interest like ${'%' + date + '%'}
+    `.catch(() => [])
+    const merged = slots.map((s) => {
+      const takenByDirect = directBooked.some((r) => r.service_interest.includes(`at ${s.time}`))
+      return takenByDirect ? { ...s, available: false } : s
+    })
+    return json({ date, slots: merged, timeZone: a.timeZone })
+  }
   return json({ published: a.published, dates: await datesWithFreeTimes(a), timeZone: a.timeZone })
 })
 
