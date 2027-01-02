@@ -414,6 +414,7 @@ route('POST', /^\/api\/direct-bookings$/, async ({ req }) => {
   const phone = str(b.phone, 30)
   const company = str(b.company, 160)
   const serviceName = str(b.serviceName, 160) || 'General Consultation'
+  const meetingType = str(b.meetingType, 60) || 'Video Meet'
   const message = str(b.message, 2000)
   const date = str(b.date, 10)
   const time = str(b.time, 5)
@@ -435,11 +436,11 @@ route('POST', /^\/api\/direct-bookings$/, async ({ req }) => {
     email,
     phone,
     company,
-    serviceInterest: `${serviceName} · Free Call (${date} at ${time})`,
-    message: message || `Free consultation call booked for ${date} at ${time}.`,
+    serviceInterest: `${serviceName} · ${meetingType} (${date} at ${time})`,
+    message: message || `Free ${meetingType.toLowerCase()} consultation booked for ${date} at ${time}.`,
     source: 'direct_booking',
   })
-  return json({ booking: { ref: enquiry.ref ?? ref, serviceName, date, time, status: 'requested', free: true } }, 201)
+  return json({ booking: { ref: enquiry.ref ?? ref, serviceName, meetingType, date, time, status: 'requested', free: true } }, 201)
 })
 route('GET', /^\/api\/section-images$/, async () => {
   return json({ images: await listSectionImages(false) })

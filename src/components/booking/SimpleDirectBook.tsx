@@ -6,9 +6,12 @@ import './simple-direct-book.css'
 
 type Slot = { time: string; available: boolean }
 
+const MEETING_TYPES = ['Video Meet', 'Phone Call', 'Physical / In-Studio Meet'] as const
+
 /** Simple, free consultation call booking for UK clients. Zero payment, zero prices. */
 export function SimpleDirectBook({ initialService = '' }: { initialService?: string }) {
   const [serviceSlug, setServiceSlug] = useState(initialService)
+  const [meetingType, setMeetingType] = useState<(typeof MEETING_TYPES)[number]>('Video Meet')
   const [dates, setDates] = useState<string[] | null>(null)
   const [date, setDate] = useState('')
   const [slots, setSlots] = useState<Slot[] | null>(null)
@@ -46,9 +49,9 @@ export function SimpleDirectBook({ initialService = '' }: { initialService?: str
     if (!date || !time) return setError('Please choose a date and time slot.')
     setBusy(true)
     try {
-      const r = await api<{ booking: { ref: string; serviceName: string; date: string; time: string } }>('/api/direct-bookings', {
+      const r = await api<{ booking: { ref: string; serviceName: string; meetingType?: string; date: string; time: string } }>('/api/direct-bookings', {
         method: 'POST',
-        body: { serviceSlug, serviceName: selectedService.name, date, time, name, email, phone, company, message },
+        body: { serviceSlug, serviceName: selectedService.name, meetingType, date, time, name, email, phone, company, message },
       })
       setConfirmed(r.booking)
     } catch (err) {
@@ -84,14 +87,35 @@ export function SimpleDirectBook({ initialService = '' }: { initialService?: str
               className={`btn ${serviceSlug === s.slug ? '' : 'btn--ghost'}`}
               onClick={() => setServiceSlug(s.slug)}
             >
-              {s.name}
+              {s.name}{s.slug === 'packaging-design' ? ' (Quote & Booking)' : ''}
+            </button>
+          ))}
+        </div>
+        {serviceSlug === 'packaging-design' && (
+          <p style={{ margin: '10px 0 0', fontSize: 13, color: '#475569' }}>
+            Packaging is priced per project. Book a free consultation or tell us about your project below to receive a tailored quote.
+          </p>
+        )}
+      </div>
+
+      <div>
+        <h2 className="type-content-heading" style={{ marginBottom: 10 }}>2. How would you like to meet?</h2>
+        <div className="btn-row" style={{ flexWrap: 'wrap', gap: 8 }}>
+          {MEETING_TYPES.map((mt) => (
+            <button
+              key={mt}
+              type="button"
+              className={`btn ${meetingType === mt ? '' : 'btn--ghost'}`}
+              onClick={() => setMeetingType(mt)}
+            >
+              {mt}
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <h2 className="type-content-heading" style={{ marginBottom: 10 }}>2. Pick a date &amp; time <span style={{ fontSize: 13, fontWeight: 400, color: '#64748b' }}>(UK · Europe/London)</span></h2>
+        <h2 className="type-content-heading" style={{ marginBottom: 10 }}>3. Pick a date &amp; time <span style={{ fontSize: 13, fontWeight: 400, color: '#64748b' }}>(UK · Europe/London)</span></h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, alignItems: 'start' }}>
           <div>
             {dates === null ? (
@@ -130,7 +154,7 @@ export function SimpleDirectBook({ initialService = '' }: { initialService?: str
       </div>
 
       <div>
-        <h2 className="type-content-heading" style={{ marginBottom: 14 }}>3. Your details</h2>
+        <h2 className="type-content-heading" style={{ marginBottom: 14 }}>4. Your details &amp; project brief</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
           <label className="wde-direct-book__label">
             Full name *
@@ -159,13 +183,13 @@ export function SimpleDirectBook({ initialService = '' }: { initialService?: str
           </label>
         </div>
         <label className="wde-direct-book__label" style={{ marginTop: 14 }}>
-          Project brief (optional)
+          About your project (message)
           <textarea
             className="wde-direct-book__textarea"
-            placeholder="Tell us briefly about your goals or timeline…"
+            placeholder="Tell us about your project, goals, deliverables, or timeline…"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            rows={3}
+            rows={4}
           />
         </label>
       </div>
